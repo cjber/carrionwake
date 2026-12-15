@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.carrionwake.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": ["AnimalDeathMixin"],
+  "injectors": {"defaultRequire": 1}
+}

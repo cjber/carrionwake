@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "carrionwake",
+  "version": "${version}",
+  "name": "Carrionwake",
+  "description": "Harvest fallen animals before their corpses rise as feral zombies.",
+  "authors": ["cjber"],
+  "license": "MIT",
+  "icon": "assets/carrionwake/icon-400.png",
+  "entrypoints": {
+    "main": ["dev.carrionwake.Carrionwake"],
+    "client": ["dev.carrionwake.CarrionwakeClient"]
+  },
+  "mixins": ["carrionwake.mixins.json"],
+  "depends": {"fabricloader": ">=0.20.1", "minecraft": "1.20.1", "java": ">=17", "fabric-api": "*"}
+}

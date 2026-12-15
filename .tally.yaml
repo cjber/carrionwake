@@ -1,0 +1,11 @@
+sources:
+  - github: cjber/carrionwake
+keys:
+  - id: curseforge-token
+    service: curseforge
+    group: carrionwake
+    owner: cjber
+    locations:
+      - github: CURSEFORGE_TOKEN
+    expires: unknown
+    limit: unknown

@@ -6,16 +6,20 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.passive.CowEntity;
+import net.minecraft.entity.passive.SheepEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.DyeColor;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.world.Difficulty;
 
 public final class CorpseGameTests implements FabricGameTest {
     private static final BlockPos SITE = new BlockPos(1, 1, 1);
@@ -53,6 +57,8 @@ public final class CorpseGameTests implements FabricGameTest {
             context.assertTrue(nearby(context, ItemEntity.class).isEmpty(), "Expired corpse released loot");
             PlayerEntity player = context.createMockSurvivalPlayer();
             ZombieEntity zombie = risen.get(0);
+            context.assertTrue(zombie.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED) > 0.3,
+                    "Risen zombie must move faster than an ordinary zombie");
             player.setPosition(zombie.getPos());
             float health = player.getHealth();
             context.assertTrue(zombie.canTarget(player) && zombie.tryAttack(player) && player.getHealth() < health,
@@ -70,6 +76,36 @@ public final class CorpseGameTests implements FabricGameTest {
             context.assertTrue(corpse.getY() < startY, "Corpse must fall with its support gone");
             context.complete();
         });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void deadSheepKeepsItsFleece(TestContext context) {
+        SheepEntity sheep = context.spawnMob(EntityType.SHEEP, SITE);
+        sheep.setColor(DyeColor.PURPLE);
+        sheep.damage(sheep.getDamageSources().generic(), Float.MAX_VALUE);
+        CorpseEntity corpse = reload(context, nearby(context, CorpseEntity.class).get(0));
+        context.assertTrue(corpse.appearance() instanceof SheepEntity model && model.getColor() == DyeColor.PURPLE,
+                "Saved sheep corpse lost its purple fleece");
+        context.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void expiredCorpseDecaysInPeaceful(TestContext context) {
+        CorpseEntity corpse = killCow(context);
+        NbtCompound data = corpse.writeNbt(new NbtCompound());
+        data.putLong("Deadline", context.getWorld().getTime());
+        corpse.readNbt(data);
+        var server = context.getWorld().getServer();
+        Difficulty initial = context.getWorld().getDifficulty();
+        try {
+            server.setDifficulty(Difficulty.PEACEFUL, true);
+            corpse.tick();
+            context.assertTrue(corpse.isRemoved(), "Expired corpse remained in Peaceful");
+            context.assertTrue(nearby(context, ZombieEntity.class).isEmpty(), "Spawned a zombie in Peaceful");
+        } finally {
+            server.setDifficulty(initial, true);
+        }
+        context.complete();
     }
 
     private static CorpseEntity killCow(TestContext context) {

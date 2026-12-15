@@ -3,6 +3,8 @@ package dev.carrionwake;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityDimensions;
+import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -11,7 +13,6 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.passive.AnimalEntity;
-import net.minecraft.entity.passive.SheepEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -21,7 +22,6 @@ import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.DyeColor;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
@@ -32,6 +32,9 @@ public final class CorpseEntity extends Entity {
     public static final int HARVEST_TICKS = 600;
     private static final TrackedData<NbtCompound> LOOK =
             DataTracker.registerData(CorpseEntity.class, TrackedDataHandlerRegistry.NBT_COMPOUND);
+    // These vanilla save fields describe the model. Inventory and owner data stay on the server.
+    private static final List<String> MODEL_FIELDS = List.of("Variant", "variant", "Type", "RabbitType",
+            "Color", "Sheared", "MainGene", "HiddenGene", "HasLeftHorn", "HasRightHorn", "Age");
     private final List<ItemStack> loot = new ArrayList<>();
     private long deadline;
     private AnimalEntity appearance;
@@ -45,11 +48,15 @@ public final class CorpseEntity extends Entity {
         CorpseEntity corpse = new CorpseEntity(Carrionwake.CORPSE, world);
         NbtCompound look = new NbtCompound();
         look.putString("Species", Registries.ENTITY_TYPE.getId(animal.getType()).toString());
-        look.putBoolean("Baby", animal.isBaby());
-        if (animal instanceof SheepEntity sheep) {
-            look.putByte("Color", (byte) sheep.getColor().getId());
-            look.putBoolean("Sheared", sheep.isSheared());
+        look.putFloat("Width", Math.max(animal.getWidth(), animal.getHeight()));
+        look.putFloat("Height", animal.getWidth());
+        NbtCompound animalData = new NbtCompound();
+        animal.writeCustomDataToNbt(animalData);
+        NbtCompound model = new NbtCompound();
+        for (String field : MODEL_FIELDS) {
+            if (animalData.contains(field)) model.put(field, animalData.get(field).copy());
         }
+        look.put("Model", model);
         corpse.dataTracker.set(LOOK, look);
         corpse.refreshPositionAndAngles(animal.getX(), animal.getY(), animal.getZ(), animal.getYaw(), 0);
         return world.spawnEntity(corpse) ? corpse : null;
@@ -67,7 +74,17 @@ public final class CorpseEntity extends Entity {
     @Override
     public void onTrackedDataSet(TrackedData<?> data) {
         super.onTrackedDataSet(data);
-        if (LOOK.equals(data)) appearance = null;
+        if (LOOK.equals(data)) {
+            appearance = null;
+            calculateDimensions();
+        }
+    }
+
+    @Override
+    public EntityDimensions getDimensions(EntityPose pose) {
+        NbtCompound look = dataTracker.get(LOOK);
+        return look.contains("Width") ? EntityDimensions.fixed(look.getFloat("Width"), look.getFloat("Height"))
+                : super.getDimensions(pose);
     }
 
     public AnimalEntity appearance() {
@@ -76,11 +93,7 @@ public final class CorpseEntity extends Entity {
             Identifier species = Identifier.tryParse(look.getString("Species"));
             if (species != null && Registries.ENTITY_TYPE.getOrEmpty(species)
                     .map(type -> type.create(getWorld())).orElse(null) instanceof AnimalEntity animal) {
-                animal.setBaby(look.getBoolean("Baby"));
-                if (animal instanceof SheepEntity sheep) {
-                    sheep.setColor(DyeColor.byId(look.getByte("Color")));
-                    sheep.setSheared(look.getBoolean("Sheared"));
-                }
+                animal.readCustomDataFromNbt(look.getCompound("Model"));
                 appearance = animal;
             }
         }
@@ -90,6 +103,11 @@ public final class CorpseEntity extends Entity {
     @Override
     public boolean canHit() {
         return !isRemoved();
+    }
+
+    @Override
+    public boolean canBeHitByProjectile() {
+        return false;
     }
 
     @Override

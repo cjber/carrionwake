@@ -61,6 +61,17 @@ public final class CorpseGameTests implements FabricGameTest {
         });
     }
 
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void corpseFallsWhenItsSupportIsRemoved(TestContext context) {
+        CorpseEntity corpse = killCow(context);
+        double startY = corpse.getY();
+        context.waitAndRun(5, () -> context.setBlockState(SITE.down(), Blocks.AIR));
+        context.waitAndRun(15, () -> {
+            context.assertTrue(corpse.getY() < startY, "Corpse must fall with its support gone");
+            context.complete();
+        });
+    }
+
     private static CorpseEntity killCow(TestContext context) {
         context.setBlockState(SITE.down(), Blocks.STONE);
         CowEntity cow = context.spawnMob(EntityType.COW, SITE);

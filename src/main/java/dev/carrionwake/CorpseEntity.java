@@ -24,6 +24,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
@@ -113,11 +114,9 @@ public final class CorpseEntity extends Entity {
                 rise(world);
                 return;
             }
-            if (!isOnGround()) {
-                setVelocity(getVelocity().add(0, -0.04, 0));
-                move(MovementType.SELF, getVelocity());
-                setVelocity(getVelocity().multiply(0.98));
-            }
+            setVelocity(getVelocity().add(0, -0.04, 0));
+            move(MovementType.SELF, getVelocity());
+            setVelocity(isOnGround() ? Vec3d.ZERO : getVelocity().multiply(0.98));
         }
     }
 

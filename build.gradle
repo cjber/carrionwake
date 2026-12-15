@@ -1,4 +1,5 @@
 plugins {
+    id "checkstyle"
     id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
 }
 
@@ -29,7 +30,7 @@ loom {
             name 'Carrionwake GameTests'
             source sourceSets.gametest
             vmArg '-Dfabric-api.gametest'
-            vmArg '-Dfabric-api.gametest.report-file=gametest-results.xml'
+            vmArg '-Dfabric-api.gametest.report-file=reports/gametest-results.xml'
             runDir 'build/gametest'
         }
     }
@@ -54,4 +55,12 @@ tasks.withType(JavaCompile).configureEach {
 
 jar {
     from('LICENSE') { rename { 'LICENSE_carrionwake' } }
+}
+
+repositories {
+    mavenCentral()
+}
+
+checkstyle {
+    toolVersion = '10.26.1'
 }

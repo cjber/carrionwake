@@ -70,8 +70,16 @@ public final class CorpseGameTests implements FabricGameTest {
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void corpseFallsWhenItsSupportIsRemoved(TestContext context) {
         CorpseEntity corpse = killCow(context);
+        // Isolate the support above the template floor. A cow spans more than one floor block.
+        BlockPos support = SITE.up(3);
+        context.setBlockState(support, Blocks.STONE);
+        BlockPos start = context.getAbsolutePos(support.up());
+        corpse.setPosition(start.getX() + 0.5, start.getY(), start.getZ() + 0.5);
         double startY = corpse.getY();
-        context.waitAndRun(5, () -> context.setBlockState(SITE.down(), Blocks.AIR));
+        context.waitAndRun(5, () -> {
+            context.assertTrue(corpse.isOnGround(), "Corpse must settle on the isolated block");
+            context.setBlockState(support, Blocks.AIR);
+        });
         context.waitAndRun(15, () -> {
             context.assertTrue(corpse.getY() < startY, "Corpse must fall with its support gone");
             context.complete();

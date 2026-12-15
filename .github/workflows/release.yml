@@ -1,0 +1,61 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      CURSEFORGE_PROJECT_ID: '' # TODO: Fill with the CurseForge project ID before tagging.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check the release and extract its notes
+        id: release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$CURSEFORGE_PROJECT_ID" =~ ^[0-9]+$ ]] || { echo 'Set the CurseForge project ID before releasing.' >&2; exit 1; }
+          version=${GITHUB_REF_NAME#v}
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git merge-base --is-ancestor HEAD origin/main
+          tag_object=$(git rev-parse "refs/tags/$GITHUB_REF_NAME")
+          gh api "repos/$GITHUB_REPOSITORY/git/tags/$tag_object" | jq -e '.verification.verified'
+          grep -Fxq "version=$version" gradle.properties
+          awk -v version="$version" '
+            /^## / { if (found) exit; found = ($2 == "[" version "]"); next }
+            found { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
+          grep -q '[[:alnum:]]' "$RUNNER_TEMP/release-notes.md"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: ./gradlew --no-daemon build runGametest
+      - name: Verify the packaged version
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          unzip -p "build/libs/carrionwake-$VERSION.jar" fabric.mod.json | jq -e --arg v "$VERSION" '.version == $v'
+      - uses: Kir-Antipov/mc-publish@995edadc13559a8b28d0b7e6571229f067ec7659 # v3.3.0
+        with:
+          curseforge-id: ${{ env.CURSEFORGE_PROJECT_ID }}
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          github-token: ${{ github.token }}
+          files: build/libs/carrionwake-${{ steps.release.outputs.version }}.jar
+          version: ${{ steps.release.outputs.version }}
+          changelog-file: ${{ runner.temp }}/release-notes.md
+          loaders: fabric
+          game-versions: 1.20.1
+          dependencies: fabric-api(required){curseforge:306612}

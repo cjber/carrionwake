@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "carrionwake_gametest",
+  "version": "1.0.0",
+  "name": "Carrionwake Game Tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["dev.carrionwake.CorpseGameTests"]
+  },
+  "depends": {
+    "carrionwake": "*",
+    "fabric-gametest-api-v1": "*"
+  }
+}

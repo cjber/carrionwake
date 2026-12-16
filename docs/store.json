@@ -1,0 +1,7 @@
+{
+  "name": "Carrionwake",
+  "summary": "Harvest fallen animals before their corpses rise as feral zombies.",
+  "categories": ["mobs", "game-mechanics", "adventure"],
+  "gameVersions": ["1.20.1"],
+  "loaders": ["fabric"]
+}

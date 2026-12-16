@@ -2,6 +2,8 @@
 
 The build starts from the [Fabric example mod for Minecraft 1.20.1](https://github.com/FabricMC/fabric-example-mod/tree/2a5aeae1acb0cbe33a7c4a27dcfdeb4a39febd9d), distributed under CC0 1.0. Its Gradle wrapper scripts and JAR are distributed by the Gradle authors under the Apache License 2.0.
 
+The mod icon (`media/icon-400.png`) and the screenshots under `docs/screenshots/` are original work by the author. No other third-party code or assets are bundled.
+
 ## Fabric template license
 
 Creative Commons Legal Code

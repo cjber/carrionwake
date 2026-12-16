@@ -7,3 +7,9 @@ A fallen cow, sheep or other animal leaves a body on the ground. Right-click the
 Time keeps passing while you are elsewhere in the world. When you return to an overdue corpse, it rises as soon as the area resumes ticking.
 
 Install Carrionwake and Fabric API on the client and server for Minecraft Java Edition 1.20.1 with Fabric Loader 0.20.1 or newer.
+
+## Screenshots
+
+![A fallen cow on the ground before harvesting](screenshots/fallen-cow.png)
+
+![The feral zombie risen where the cow fell](screenshots/feral-zombie.png)

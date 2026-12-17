@@ -30,7 +30,7 @@ Harvesting three sheep corpses in time drops their wool and mutton and earns the
 
 ![Fire cooks the loot](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/burning-corpse.png)
 
-One cow corpse is on fire. The other has already burned and left steak and leather.
+One cow corpse is on fire. The other has already burned and left its steak.
 
 ![Floating corpse](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/floating-corpse.png)
 

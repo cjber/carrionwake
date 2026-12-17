@@ -58,7 +58,7 @@ public final class CaptureClient implements ClientModInitializer {
     private static final List<Shot> SHOTS = List.of(
             new Shot("feral-zombie", true, 100, Trigger.LUNGE, 0),
             new Shot("countdown-hint", true, 100, Trigger.NONE, 30),
-            new Shot("harvest-loot", false, 100, Trigger.HARVEST, 30),
+            new Shot("harvest-loot", true, 100, Trigger.HARVEST, 60),
             new Shot("burning-corpse", false, 140, Trigger.START, 14),
             new Shot("floating-corpse", false, 180, Trigger.NONE, 5),
             new Shot("config-in-use", false, 100, Trigger.NONE, 5));

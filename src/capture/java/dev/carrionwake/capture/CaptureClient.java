@@ -233,7 +233,7 @@ public final class CaptureClient implements ClientModInitializer {
     }
 
     /**
-     * Runs as each frame finishes drawing. The camera turns with the risen zombie, whose name shows
+     * Runs as each frame finishes drawing. The camera turns and tilts with the risen zombie, whose name shows
      * only while the crosshair is on it, and photographs it at a set distance.
      */
     private static void captureLunge(WorldRenderContext context) {
@@ -253,6 +253,10 @@ public final class CaptureClient implements ClientModInitializer {
             float yaw = (float) Math.toDegrees(Math.atan2(-toZombie.x, toZombie.z));
             client.player.setYaw(yaw);
             client.player.prevYaw = yaw;
+            double toBody = toZombie.y + zombie.getHeight() / 2.0;
+            float pitch = (float) -Math.toDegrees(Math.atan2(toBody, toZombie.horizontalLength()));
+            client.player.setPitch(pitch);
+            client.player.prevPitch = pitch;
         }
     }
 

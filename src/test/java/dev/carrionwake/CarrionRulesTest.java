@@ -49,6 +49,16 @@ class CarrionRulesTest {
     }
 
     @Test
+    void secondsLeftRoundsUpAndNeverGoesNegative() {
+        assertEquals(30, CarrionRules.secondsLeft(600L));
+        assertEquals(30, CarrionRules.secondsLeft(581L));
+        assertEquals(29, CarrionRules.secondsLeft(580L));
+        assertEquals(1, CarrionRules.secondsLeft(1L));
+        assertEquals(0, CarrionRules.secondsLeft(0L));
+        assertEquals(0, CarrionRules.secondsLeft(-40L));
+    }
+
+    @Test
     void warningParticlesRunNearExpiry() {
         assertFalse(CarrionRules.shouldEmitWarningParticles(201));
         assertTrue(CarrionRules.shouldEmitWarningParticles(200));

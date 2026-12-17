@@ -18,7 +18,9 @@ Use JDK 25 or newer to run Gradle. The mod compiles for Java 17 and targets Mine
 - Tunables live in `CarrionConfig` and `config/carrionwake.json`; the mod works with no file present.
 - Client rendering lives in `src/client`; corpse state is synced through the tracked `LOOK` tag.
 - Advancements use `minecraft:impossible` triggers granted explicitly by `CorpseEntity`, because 1.20.1 has no public API to register custom criteria.
-- `AnimalDeathMixin` names why it exists: Fabric API has no event for diverting death loot.
+- Which mobs leave corpses is data: animals by default, `carrionwake:no_corpse` removes a type and `carrionwake:leaves_corpse` adds a non-animal type (1.20.1 tag directory is `tags/entity_types`).
+- Fire (`fireCooksCorpses`) and the aimed-at countdown (`showCountdown`) are server-side only; the countdown is an action bar message from `CorpseEntity`, so the client has no extra code.
+- `CorpseDeathMixin` names why it exists: Fabric API has no event for diverting death loot.
 - Every player-facing change adds a bullet under `## [Unreleased]` in `CHANGELOG.md`.
 
 ## Release

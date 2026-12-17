@@ -51,7 +51,9 @@ public final class CaptureClient implements ClientModInitializer {
         ADVANCEMENT_TOAST,
         FLOATING_CORPSE,
         CONFIG_TAMED_WOLF,
-        FERAL_ZOMBIE
+        FERAL_ZOMBIE,
+        COUNTDOWN,
+        BURNING_CORPSE
     }
 
     private record Shot(String name, Scene scene, boolean showHud, int settleTicks,
@@ -63,7 +65,9 @@ public final class CaptureClient implements ClientModInitializer {
             new Shot("advancement-toast", Scene.ADVANCEMENT_TOAST, true, 40, 14),
             new Shot("floating-corpse", Scene.FLOATING_CORPSE, false, 160, 2),
             new Shot("config-in-use", Scene.CONFIG_TAMED_WOLF, false, 40, 5),
-            new Shot("feral-zombie", Scene.FERAL_ZOMBIE, false, 40, 8));
+            new Shot("feral-zombie", Scene.FERAL_ZOMBIE, false, 40, 8),
+            new Shot("countdown-hint", Scene.COUNTDOWN, true, 40, 20),
+            new Shot("burning-corpse", Scene.BURNING_CORPSE, false, 40, 8));
 
     private static boolean enabled;
     private static int state;
@@ -110,6 +114,9 @@ public final class CaptureClient implements ClientModInitializer {
                             Carrionwake.config().feralZombieSpeed,
                             Carrionwake.config().babyAnimalsLeaveCorpses,
                             Carrionwake.config().tamedAnimalsLeaveCorpses);
+                    LOGGER.info("Capture config: fireCooksCorpses={}, showCountdown={}",
+                            Carrionwake.config().fireCooksCorpses,
+                            Carrionwake.config().showCountdown);
                     state = 2;
                     ticks = 0;
                     shotIndex = 0;
@@ -275,6 +282,7 @@ public final class CaptureClient implements ClientModInitializer {
                 case FLOATING_CORPSE -> setupFloatingCorpse(server, level);
                 case CONFIG_TAMED_WOLF -> setupTamedWolf(server, level);
                 case FERAL_ZOMBIE -> setupFeralZombie(server, level);
+                case COUNTDOWN, BURNING_CORPSE -> setupCowCorpse(server, level);
             }
         });
     }
@@ -322,6 +330,25 @@ public final class CaptureClient implements ClientModInitializer {
         activeCorpse = findCorpse(level);
         if (activeCorpse == null) {
             LOGGER.error("No corpse was left for {}", cow ? "advancement-toast" : "harvest-loot");
+        }
+    }
+
+    private static void setupCowCorpse(MinecraftServer server, ServerWorld level) {
+        decorate(server, -8, -7, 8, -8, new int[][] {
+                {-4, 2}, {3, 3}, {-5, -2}, {4, -3}, {6, 1}, {-2, 6}
+        });
+        execute(server, look(1.5, surface + EYE_HEIGHT, 3.8, 0.5, surface + 0.3, 0.5));
+        CowEntity animal = EntityType.COW.create(level);
+        if (animal == null) {
+            LOGGER.error("Could not create a cow for the corpse shot");
+            return;
+        }
+        animal.refreshPositionAndAngles(0.5, surface, 0.5, 15.0F, 0.0F);
+        level.spawnEntity(animal);
+        animal.damage(animal.getDamageSources().generic(), Float.MAX_VALUE);
+        activeCorpse = findCorpse(level);
+        if (activeCorpse == null) {
+            LOGGER.error("No corpse was left for the cow corpse shot");
         }
     }
 
@@ -464,6 +491,10 @@ public final class CaptureClient implements ClientModInitializer {
                         0.5, surface - 0.3, 0.5));
                 case CONFIG_TAMED_WOLF -> execute(server, look(1.5, surface + EYE_HEIGHT, 3.8,
                         0.5, surface + 0.3, 0.5));
+                case COUNTDOWN -> execute(server, look(1.5, surface + EYE_HEIGHT,
+                        3.8, 0.5, surface + 0.3, 0.5));
+                case BURNING_CORPSE -> execute(server, look(1.5, surface + 1.9, 6.5,
+                        0.5, surface + 0.6, 0.5));
                 case FERAL_ZOMBIE -> {
                     ServerWorld level = server.getOverworld();
                     for (ZombieEntity zombie : level.getEntitiesByClass(ZombieEntity.class,
@@ -479,6 +510,16 @@ public final class CaptureClient implements ClientModInitializer {
     }
 
     private static void triggerShot(MinecraftServer server, Shot shot) {
+        if (shot.scene() == Scene.BURNING_CORPSE) {
+            server.submitAndJoin(() -> {
+                if (activeCorpse == null || activeCorpse.isRemoved()) {
+                    LOGGER.error("No corpse to set alight for {}", shot.name());
+                    return;
+                }
+                activeCorpse.setOnFireFor(3);
+            });
+            return;
+        }
         if (shot.scene() != Scene.HARVEST_LOOT && shot.scene() != Scene.ADVANCEMENT_TOAST) {
             return;
         }

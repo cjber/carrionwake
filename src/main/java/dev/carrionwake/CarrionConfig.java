@@ -8,6 +8,8 @@ public final class CarrionConfig {
     public double feralZombieSpeed = DEFAULT_FERAL_ZOMBIE_SPEED;
     public boolean babyAnimalsLeaveCorpses = true;
     public boolean tamedAnimalsLeaveCorpses = false;
+    public boolean fireCooksCorpses = true;
+    public boolean showCountdown = true;
 
     public static CarrionConfig defaults() {
         return new CarrionConfig();

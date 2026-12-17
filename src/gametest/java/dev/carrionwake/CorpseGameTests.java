@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.block.Blocks;
+import net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ExperienceOrbEntity;
@@ -23,11 +24,14 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableTextContent;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 
 public final class CorpseGameTests implements FabricGameTest {
@@ -319,6 +323,103 @@ public final class CorpseGameTests implements FabricGameTest {
         } finally {
             server.setDifficulty(initial, true);
         }
+        context.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void fireCooksTheLootAndStopsTheRise(TestContext context) {
+        Carrionwake.resetConfig();
+        CorpseEntity corpse = killCow(context);
+        corpse.setOnFireFor(5);
+        corpse.tick();
+        context.assertFalse(corpse.isRemoved(), "A burning corpse smoulders before it is consumed");
+        for (int i = 0; i < 40 && !corpse.isRemoved(); i++) {
+            corpse.tick();
+        }
+        context.assertTrue(corpse.isRemoved(), "A burning corpse must be consumed");
+        context.assertTrue(countOnGround(context, Items.COOKED_BEEF) > 0, "Fire must cook the beef");
+        context.assertTrue(countOnGround(context, Items.BEEF) == 0, "No raw beef may survive the fire");
+        context.assertTrue(nearby(context, ZombieEntity.class).isEmpty(), "A burnt corpse must not rise");
+        context.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void lavaDestroysTheCorpseAndItsLoot(TestContext context) {
+        Carrionwake.resetConfig();
+        CorpseEntity corpse = killCow(context);
+        context.setBlockState(SITE, Blocks.LAVA);
+        corpse.tick();
+        context.assertTrue(corpse.isRemoved(), "Lava must consume the corpse");
+        context.assertTrue(nearby(context, ItemEntity.class).isEmpty(), "Lava must destroy the loot");
+        context.assertTrue(nearby(context, ZombieEntity.class).isEmpty(), "A corpse in lava must not rise");
+        context.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, batchId = "config_fire")
+    public void fireIsIgnoredWhenConfigDisablesIt(TestContext context) {
+        Carrionwake.resetConfig();
+        CarrionConfig config = CarrionConfig.defaults();
+        config.fireCooksCorpses = false;
+        Carrionwake.setConfig(config);
+        CorpseEntity corpse = killCow(context);
+        corpse.setOnFireFor(5);
+        corpse.tick();
+        context.assertTrue(!corpse.isRemoved(), "Fire must leave the corpse alone when the config disables it");
+        Carrionwake.resetConfig();
+        context.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void countdownShowsOnlyToAPlayerAimingAtTheCorpse(TestContext context) {
+        Carrionwake.resetConfig();
+        CorpseEntity corpse = killCow(context);
+        ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+        Vec3d at = corpse.getPos().add(0.0, 0.3, 3.0);
+        player.setPosition(at.x, at.y + 0.5, at.z);
+        player.lookAt(EntityAnchor.EYES, corpse.getPos().add(0.0, 0.3, 0.0));
+        Text hint = corpse.countdownHint(player);
+        context.assertTrue(hint != null && hint.getContent() instanceof TranslatableTextContent content
+                && content.getKey().equals("message.carrionwake.countdown")
+                && content.getArgs()[0] instanceof Integer seconds && seconds >= 29 && seconds <= 30,
+                "A player aiming at a fresh corpse must read about 30 seconds left, got " + hint);
+        player.setYaw(player.getYaw() + 90.0F);
+        player.setHeadYaw(player.getYaw());
+        context.assertTrue(corpse.countdownHint(player) == null, "A player facing away must see no countdown");
+        context.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void tagsDecideWhichMobsLeaveCorpses(TestContext context) {
+        Carrionwake.resetConfig();
+        context.setBlockState(SITE.down(), Blocks.STONE);
+        var pig = context.spawnMob(EntityType.PIG, SITE);
+        pig.damage(pig.getDamageSources().generic(), Float.MAX_VALUE);
+        context.assertTrue(nearby(context, CorpseEntity.class).isEmpty(), "A pig in no_corpse must drop normally");
+        context.assertTrue(countOnGround(context, Items.PORKCHOP) > 0, "A pig in no_corpse must drop its porkchops");
+
+        var golem = context.spawnMob(EntityType.IRON_GOLEM, SITE);
+        golem.damage(golem.getDamageSources().generic(), Float.MAX_VALUE);
+        List<CorpseEntity> corpses = nearby(context, CorpseEntity.class);
+        context.assertTrue(corpses.size() == 1, "An iron golem in leaves_corpse must leave a corpse");
+        corpses.get(0).interact(context.createMockSurvivalPlayer(), Hand.MAIN_HAND);
+        context.assertTrue(countOnGround(context, Items.IRON_INGOT) > 0, "The golem corpse must release its iron");
+        context.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void feralZombieIsNamedAfterItsAnimal(TestContext context) {
+        Carrionwake.resetConfig();
+        CorpseEntity corpse = killCow(context);
+        expire(corpse, context);
+        List<ZombieEntity> zombies = nearby(context, ZombieEntity.class);
+        context.assertTrue(zombies.size() == 1, "The cow corpse must rise");
+        Text name = zombies.get(0).getCustomName();
+        context.assertTrue(name != null && name.getContent() instanceof TranslatableTextContent content
+                && content.getKey().equals("entity.carrionwake.feral")
+                && content.getArgs()[0] instanceof Text animal
+                && animal.getContent() instanceof TranslatableTextContent animalName
+                && animalName.getKey().equals("entity.minecraft.cow"),
+                "The risen zombie must be named Feral Cow, got " + name);
         context.complete();
     }
 

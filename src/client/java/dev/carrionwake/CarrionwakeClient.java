@@ -7,7 +7,7 @@ import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.texture.MissingSprite;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.passive.AnimalEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.RotationAxis;
 
@@ -25,7 +25,7 @@ public final class CarrionwakeClient implements ClientModInitializer {
         @Override
         public void render(CorpseEntity corpse, float yaw, float tickDelta, MatrixStack matrices,
                            VertexConsumerProvider vertices, int light) {
-            AnimalEntity animal = corpse.appearance();
+            LivingEntity animal = corpse.appearance();
             if (animal != null) {
                 matrices.push();
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-yaw));
@@ -39,7 +39,7 @@ public final class CarrionwakeClient implements ClientModInitializer {
 
         @Override
         public Identifier getTexture(CorpseEntity corpse) {
-            AnimalEntity animal = corpse.appearance();
+            LivingEntity animal = corpse.appearance();
             return animal == null ? MissingSprite.getMissingSpriteId() : dispatcher.getRenderer(animal).getTexture(animal);
         }
     }

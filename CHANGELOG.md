@@ -4,6 +4,12 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+- A burning corpse no longer rises and its loot is cooked as it drops; lava destroys the corpse and its loot. Turn this off with `fireCooksCorpses`.
+- Aiming at a corpse from within five blocks shows the seconds left on the action bar. Turn this off with `showCountdown`.
+- The entity type tags `carrionwake:no_corpse` and `carrionwake:leaves_corpse` let data packs and other mods choose which mobs leave corpses, including non-animal mobs.
+- A risen zombie is named after its animal, for example Feral Cow.
+- The in-jar icon is now a 128 px `icon.png`.
+
 ## [1.1.0] - 2026-12-17
 
 ### Added

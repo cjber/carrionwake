@@ -6,7 +6,7 @@
   "description": "Harvest fallen animals before their corpses rise as feral zombies.",
   "authors": ["cjber"],
   "license": "MIT",
-  "icon": "assets/carrionwake/icon-400.png",
+  "icon": "assets/carrionwake/icon.png",
   "entrypoints": {
     "main": ["dev.carrionwake.Carrionwake"],
     "client": ["dev.carrionwake.CarrionwakeClient"]

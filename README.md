@@ -1,69 +1,71 @@
 # Carrionwake
 
-Carrionwake is a Fabric mod for Minecraft 1.20.1. Kill an animal and right-click its body within 30 seconds to collect the loot before it rises as a feral zombie.
+Carrionwake is a Fabric mod for Minecraft 1.20.1. When an animal dies it leaves a body instead of dropping its loot. Right-click the body within 30 seconds to collect the drops. Leave it too long and the loot is lost and a feral zombie rises in its place.
 
 [![CI](https://github.com/cjber/carrionwake/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/carrionwake/actions/workflows/ci.yml)
 
 ![A harvested sheep drops mutton and white wool on the grass.](docs/screenshots/harvest-loot.png)
 
-## Play
+## Playing
 
-A fallen cow, sheep, pig, chicken or other animal leaves a body where it died. Right-click the body with an empty hand or any item to collect the loot it would normally have dropped. Saddles, horse armour, carried items and experience still drop on death as usual.
+Any animal leaves a body where it dies: cows, sheep, pigs, chickens, horses and modded animals alike. Right-click the body with an empty hand or any item to collect the loot it would have dropped. Saddles, horse armour, carried items and experience still drop at the moment of death.
 
-You have 30 seconds of game time to harvest the body. After that the remaining loot is lost and a feral zombie rises in its place. The zombie moves faster than an ordinary zombie, and animals that were larger in life leave tougher feral zombies. On Peaceful difficulty the body decays and no zombie rises.
+Look at a body from within five blocks and the action bar shows how many seconds are left. Smoke also starts to rise from it in the last ten seconds.
+
+![Aiming at a cow corpse shows the seconds left on the action bar.](docs/screenshots/countdown-hint.png)
+
+If the window runs out, a feral zombie rises where the body lay. It is named after the animal it came from, so a cow becomes a Feral Cow. It is faster than an ordinary zombie and larger animals make tougher ones. On Peaceful the body decays and nothing rises.
 
 ![A feral zombie standing where the cow corpse rose.](docs/screenshots/feral-zombie.png)
 
-Baby animals leave empty bodies that can still rise. Tamed pets leave no body and drop their loot normally. Time keeps passing while you are away, so an overdue body rises as soon as its chunk ticks again.
+Fire is the other way to deal with a body. A burning body never rises, and its loot is cooked as it is released, so raw beef becomes steak. Lava destroys the body and its loot.
 
-Corpses keep the animal's appearance, fall with gravity and float in water. Smoke rises from a body near the end of its window. Harvesting plays a pickup sound and letting one rise plays a zombie call.
+![A cow corpse burns and leaves cooked beef on the grass.](docs/screenshots/burning-corpse.png)
+
+Baby animals leave empty bodies that can still rise. Tamed pets leave no body and drop their loot normally. Bodies keep the animal's appearance, fall with gravity and float in water, and time keeps passing while you are away, so an overdue body rises as soon as its chunk loads again.
 
 ![A cow corpse floats on the surface of a pond.](docs/screenshots/floating-corpse.png)
 
-## Advancements
-
-- **Carrionwake**: handle a fallen animal.
-- **Still Fresh**: harvest a corpse before its window ends.
-- **Wake the Dead**: leave a corpse to rise as a feral zombie.
+Three advancements track the loop: Carrionwake for handling a body, Still Fresh for harvesting one in time and Wake the Dead for letting one rise.
 
 ![Harvesting a cow shows the Still Fresh advancement toast.](docs/screenshots/advancement-toast.png)
 
-## Configure
+## Other mods and data packs
 
-On first launch the mod writes `config/carrionwake.json` on the server. It works without editing the file. Restart the game or server after changing it. The settings apply on the server, so clients do not need the file.
+Two entity type tags control which mobs leave bodies, so no code is needed:
 
-| Field | Default | Meaning |
-| --- | --- | --- |
-| `harvestSeconds` | `30` | Time in seconds before a corpse rises. Values less than 1 or more than 600 are clamped. |
-| `feralZombieSpeed` | `0.32` | Movement speed of a risen feral zombie. Values less than 0.1 or more than 0.6 are clamped. |
-| `babyAnimalsLeaveCorpses` | `true` | Whether baby animals leave an empty corpse. |
-| `tamedAnimalsLeaveCorpses` | `false` | Whether tamed wolves, cats, parrots and horses leave a corpse. |
+- `carrionwake:no_corpse`: mobs that drop their loot as normal. This wins over everything else.
+- `carrionwake:leaves_corpse`: mobs that are not animals but should leave a body, for example `minecraft:iron_golem` or a modded creature.
+
+Add entries from a data pack at `data/carrionwake/tags/entity_types/`. Players are never affected.
+
+## Config
+
+The server writes `config/carrionwake.json` on first launch. The mod works without editing it. Restart after changes. Clients do not need the file.
+
+- `harvestSeconds`: seconds before a body rises. Default 30, clamped to 1 to 600.
+- `feralZombieSpeed`: movement speed of a feral zombie. Default 0.32, clamped to 0.1 to 0.6.
+- `babyAnimalsLeaveCorpses`: whether baby animals leave an empty body. Default true.
+- `tamedAnimalsLeaveCorpses`: whether tamed wolves, cats, parrots and horses leave a body. Default false.
+- `fireCooksCorpses`: whether fire and lava deal with a body as described above. Default true.
+- `showCountdown`: whether the action bar shows the seconds left. Default true.
 
 ![A tamed wolf leaves a corpse on the grass with tamedAnimalsLeaveCorpses enabled in config/carrionwake.json.](docs/screenshots/config-in-use.png)
 
 ## Install
 
-Install Fabric Loader 0.20.1 or newer for Minecraft Java Edition 1.20.1. Put Fabric API for 1.20.1 and the Carrionwake jar in the `mods` folders of both the client and the server. Carrionwake works in multiplayer when both sides have the mod installed.
-
-## Compatibility
-
-- Minecraft Java Edition 1.20.1
-- Fabric Loader 0.20.1 or newer
-- Fabric API
-- Client and dedicated server
+Put Fabric API for 1.20.1 and the Carrionwake jar in the `mods` folder of both the client and the server, with Fabric Loader 0.20.1 or newer. Singleplayer needs only the client folder.
 
 ## Development
 
-Use JDK 25 or newer to run Gradle. The mod compiles for Java 17 and targets Minecraft 1.20.1.
+Use JDK 25 or newer to run Gradle. The mod compiles for Java 17.
 
 ```sh
-./gradlew checkstyleMain checkstyleClient checkstyleGametest checkstyleCapture
 ./gradlew build runGametest
-./gradlew runClient
 ./scripts/capture.sh
 ```
 
-`./gradlew build` runs the JUnit tests and builds the jar in `build/libs/`. `runGametest` starts a headless server and runs the Fabric game tests. `./scripts/capture.sh` rebuilds the screenshots in `docs/screenshots/` from a fresh flat world on Xvfb using the test-only capture source set in `src/capture/`. Rules and config parsing live in `dev.carrionwake.CarrionRules` and `dev.carrionwake.ConfigLoader` with unit tests under `src/test`; world behaviour is covered by gametests under `src/gametest`.
+`build` runs checkstyle, the JUnit tests and packages the jar. `runGametest` starts a headless server and runs the Fabric game tests. `scripts/capture.sh` rebuilds `docs/screenshots/` from a fresh flat world on Xvfb using the test-only source set in `src/capture/`. See [AGENTS.md](AGENTS.md) for conventions.
 
 ## Licence
 

@@ -66,9 +66,7 @@ test {
 
 processResources {
     inputs.property 'version', project.version
-    filesMatching('fabric.mod.json') { expand version: project.version }
-    from('media/icon-400.png') { into 'assets/carrionwake' }
-}
+    filesMatching('fabric.mod.json') { expand version: project.version }}
 
 tasks.withType(JavaCompile).configureEach {
     options.release = 17

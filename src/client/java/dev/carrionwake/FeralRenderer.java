@@ -51,6 +51,18 @@ final class FeralRenderer extends EntityRenderer<FeralEntity> {
         super.render(feral, yaw, tickDelta, matrices, vertices, light);
     }
 
+    /** Like any living mob, a feral shows its name while the crosshair is on it, not only when always shown. */
+    @Override
+    protected boolean hasLabel(FeralEntity feral) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        return feral.hasCustomName()
+                && (feral.isCustomNameVisible() || feral == dispatcher.targetedEntity)
+                && MinecraftClient.isHudEnabled()
+                && feral != client.getCameraEntity()
+                && client.player != null && !feral.isInvisibleTo(client.player)
+                && !feral.hasPassengers();
+    }
+
     @Override
     public Identifier getTexture(FeralEntity feral) {
         LivingEntity animal = feral.appearance();

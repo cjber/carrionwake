@@ -4,6 +4,8 @@ Carrionwake is a Fabric mod for Minecraft 1.20.1. When an animal dies it leaves 
 
 [![CI](https://github.com/cjber/carrionwake/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/carrionwake/actions/workflows/ci.yml)
 
+Download it from [Modrinth](https://modrinth.com/mod/carrionwake) or [GitHub Releases](https://github.com/cjber/carrionwake/releases).
+
 ![A harvested sheep drops mutton and white wool on the grass.](docs/screenshots/harvest-loot.png)
 
 ## Playing

@@ -15,6 +15,7 @@ public final class CarrionwakeClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         EntityRendererRegistry.register(Carrionwake.CORPSE, CorpseRenderer::new);
+        EntityRendererRegistry.register(Carrionwake.FERAL, FeralRenderer::new);
     }
 
     private static final class CorpseRenderer extends EntityRenderer<CorpseEntity> {

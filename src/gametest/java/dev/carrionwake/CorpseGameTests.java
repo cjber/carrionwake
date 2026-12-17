@@ -103,6 +103,8 @@ public final class CorpseGameTests implements FabricGameTest {
             context.assertTrue(nearby(context, CorpseEntity.class).isEmpty(), "Expired corpse remained");
             List<ZombieEntity> risen = nearby(context, ZombieEntity.class);
             context.assertTrue(risen.size() == 1, "Expected one zombie at the original deadline after reload");
+            context.assertTrue(risen.get(0) instanceof FeralEntity feral && feral.species() == EntityType.COW,
+                    "A cow corpse must rise as a feral that keeps the cow body");
             context.assertTrue(nearby(context, ItemEntity.class).isEmpty(), "Expired corpse released loot");
             PlayerEntity player = context.createMockSurvivalPlayer();
             ZombieEntity zombie = risen.get(0);
@@ -114,6 +116,22 @@ public final class CorpseGameTests implements FabricGameTest {
                     "Risen zombie must be hostile to a survival player");
             context.complete();
         });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void feralKeepsItsSpeciesThroughSaveAndLoad(TestContext context) {
+        FeralEntity feral = Carrionwake.FERAL.create(context.getWorld());
+        context.assertTrue(feral != null, "Feral entity type must create an entity");
+        feral.setSpecies(EntityType.getId(EntityType.HORSE));
+        NbtCompound saved = new NbtCompound();
+        feral.writeNbt(saved);
+        FeralEntity loaded = Carrionwake.FERAL.create(context.getWorld());
+        loaded.readNbt(saved);
+        context.assertTrue(loaded.species() == EntityType.HORSE, "Loaded feral must keep its species");
+        context.assertTrue(loaded.getWidth() == EntityType.HORSE.getWidth()
+                        && loaded.getHeight() == EntityType.HORSE.getHeight(),
+                "Loaded feral must take its species' size");
+        context.complete();
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)

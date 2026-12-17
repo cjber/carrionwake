@@ -1,4 +1,4 @@
-# Dusk, so the zombie does not burn. It rises from the first cow and runs along the camera axis at a villager behind it.
+# Dusk, so the zombie does not burn. It rises from the first cow and runs at a villager behind the camera.
 time set 12600
 execute positioned 112 64 296 run function carrionwake_capture:clear
 fill 111 64 295 116 65 299 air replace grass

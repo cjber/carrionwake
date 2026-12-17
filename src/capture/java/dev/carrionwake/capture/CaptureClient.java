@@ -227,24 +227,27 @@ public final class CaptureClient implements ClientModInitializer {
         });
     }
 
-    /** Runs as each frame finishes drawing, so the zombie is photographed at a set distance. */
+    /**
+     * Runs as each frame finishes drawing. The camera turns with the risen zombie, whose name shows
+     * only while the crosshair is on it, and photographs it at a set distance.
+     */
     private static void captureLunge(WorldRenderContext context) {
         if (!lungeArmed) {
             return;
         }
+        MinecraftClient client = MinecraftClient.getInstance();
         Vec3d eye = context.camera().getPos();
         for (ZombieEntity zombie : context.world().getEntitiesByClass(ZombieEntity.class,
-                MinecraftClient.getInstance().player.getBoundingBox().expand(4.0),
-                ZombieEntity::hasCustomName)) {
-            Vec3d at = zombie.getLerpedPos(context.tickDelta());
-            // Its name shows only while the crosshair is on it.
-            if (zombie == MinecraftClient.getInstance().targetedEntity
-                    && Math.hypot(at.x - eye.x, at.z - eye.z) < LUNGE_DISTANCE) {
+                client.player.getBoundingBox().expand(8.0), ZombieEntity::hasCustomName)) {
+            Vec3d toZombie = zombie.getLerpedPos(context.tickDelta()).subtract(eye);
+            if (zombie == client.targetedEntity && toZombie.horizontalLength() < LUNGE_DISTANCE) {
                 lungeArmed = false;
-                beginScreenshot(MinecraftClient.getInstance(),
-                        SHOTS.get(shotIndex).name() + ".png");
+                beginScreenshot(client, SHOTS.get(shotIndex).name() + ".png");
                 return;
             }
+            float yaw = (float) Math.toDegrees(Math.atan2(-toZombie.x, toZombie.z));
+            client.player.setYaw(yaw);
+            client.player.prevYaw = yaw;
         }
     }
 

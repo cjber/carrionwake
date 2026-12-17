@@ -1,0 +1,126 @@
+{
+  "schema": "mod-visual-proof/1",
+  "standard": "mod-look/1",
+  "input_digest": "a8e74dbc3b7ed2b83e9d18f8e091169f04a75e2c5e03036d7773040b52ece0b1",
+  "source_commit": "207d80046a9cce1493d97adfd59ca7be6003ec2c",
+  "capture": {
+    "script": "scripts/capture.sh",
+    "where": "https://github.com/cjber/carrionwake/actions/runs/50118766549",
+    "finished_at": "2026-12-17T17:55:03Z"
+  },
+  "review": {
+    "reviewer": "model:claude-opus-5-5",
+    "reviewed_at": "2026-12-17T17:55:48Z",
+    "coverage": {
+      "verdict": "pass",
+      "note": "The gallery covers the rising zombie, the countdown, harvesting and its advancement, fire and cooked loot, floating, and the tamed pet setting. Lava and the peaceful rule are described in text only. No two images show the same thing."
+    }
+  },
+  "images": [
+    {
+      "path": "docs/screenshots/burning-corpse.png",
+      "kind": "capture",
+      "sha256": "75ce5e34d5fd6b0a94c2e41bf09795a0a2cd150d772a99a53343b562ff0edb0c",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "A pig corpse in flames with its face and front legs clear of the fire, and a cooked porkchop beside it. The flames hide the back half of the body, which is how the game draws fire on an entity."
+    },
+    {
+      "path": "docs/screenshots/config-in-use.png",
+      "kind": "capture",
+      "sha256": "115338dd0a9cfc83c445f8cf45021ad3a62085024dd60a7602be9b072374b973",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "A wolf corpse with its red collar visible, large on the grass beside a village house in daylight. The setting itself is named in the caption, not in the picture."
+    },
+    {
+      "path": "docs/screenshots/countdown-hint.png",
+      "kind": "capture",
+      "sha256": "83a9f0ad170dfcf8890dbf20478f2e28b9757c0603c09e545a714395cbab1e12",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "A pig corpse under the crosshair with Rises in 24s above the hotbar, in daylight beside a fenced hay yard. The HUD is the subject here, so it and the held sword stay in."
+    },
+    {
+      "path": "docs/screenshots/feral-zombie.png",
+      "kind": "capture",
+      "sha256": "5714f44702b85ad36388c7ae1b4ec7ce88d790005ae1df826609a7d5138a5d9f",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "The risen zombie runs at the camera in the middle of a dusk village, about 60% of the frame high, with its Feral Cow name readable. A cow corpse lies beside it. The mod gives the zombie no skin of its own, so the name and the corpse tell it apart."
+    },
+    {
+      "path": "docs/screenshots/floating-corpse.png",
+      "kind": "capture",
+      "sha256": "f6b83514e2f1e07a80f0c4e008d7d20873f4fad304960e66f34ea2bea7f0131d",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "A horse corpse lies at rest partly under the water of a natural pond, large and lit. The earth bank behind it is plain."
+    },
+    {
+      "path": "docs/screenshots/harvest-loot.png",
+      "kind": "capture",
+      "sha256": "163c3150a45fed910dd22fb685918578331727d72670dbb85d24e37f9c4bccd0",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Three mutton and white, brown and black wool float close to the camera in front of a fourth, unharvested sheep corpse, with the Still Fresh toast. The black wool is partly hidden behind a mutton."
+    },
+    {
+      "path": "media/icon-400.png",
+      "kind": "icon",
+      "sha256": "0e107c1237fc7b51ec6cc43f1ac527418dfcf3180299cd1dae0b11989cc6d04d",
+      "checks": {
+        "LOOK-10": "pass"
+      },
+      "note": "One green, red-eyed cow head in pixel art on a plain dark background. Still reads as a cow at 64 px."
+    }
+  ]
+}

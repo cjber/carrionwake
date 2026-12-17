@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild docs/screenshots from a fresh flat world with the mod loaded.
+# Rebuild docs/screenshots in a plains village of a fixed seed with the mod loaded.
 # Needs Java 25 or newer and Xvfb. Runs the client on its own display and
 # leaves the user's desktop alone. Removes the local capture world first.
 set -euo pipefail
@@ -9,7 +9,7 @@ if [ -z "${JAVA_HOME:-}" ] && [ -x /usr/lib/jvm/java-27-openjdk/bin/java ]; then
   export JAVA_HOME=/usr/lib/jvm/java-27-openjdk
 fi
 
-shots=(harvest-loot advancement-toast floating-corpse config-in-use feral-zombie countdown-hint burning-corpse)
+shots=(feral-zombie countdown-hint harvest-loot burning-corpse floating-corpse config-in-use)
 rm -rf run/saves/carrionwake-capture
 mkdir -p run/config run/screenshots docs/screenshots
 for shot in "${shots[@]}"; do
@@ -41,8 +41,8 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-setsid env CARRIONWAKE_CAPTURE=1 LIBGL_ALWAYS_SOFTWARE=1 ALSOFT_DRIVERS=null \
-  timeout --signal=TERM --kill-after=15s 480s \
+setsid env CARRIONWAKE_CAPTURE=1 LIBGL_ALWAYS_SOFTWARE=1 ALSOFT_DRIVERS=null SDL_AUDIODRIVER=dummy \
+  timeout --signal=TERM --kill-after=15s 900s \
   xvfb-run -a -s "-screen 0 1600x900x24" nice ./gradlew --no-daemon runCaptureClient --console=plain \
   > run/capture.log 2>&1 &
 pid=$!

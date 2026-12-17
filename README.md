@@ -6,31 +6,29 @@ Carrionwake is a Fabric mod for Minecraft 1.20.1. When an animal dies it leaves 
 
 Download it from [Modrinth](https://modrinth.com/mod/carrionwake) or [GitHub Releases](https://github.com/cjber/carrionwake/releases).
 
-![A harvested sheep drops mutton and white wool on the grass.](docs/screenshots/harvest-loot.png)
+![A Feral Cow charges at dusk after its corpse was left too long. Another cow corpse lies beside it.](docs/screenshots/feral-zombie.png)
 
 ## Playing
 
 Any animal leaves a body where it dies: cows, sheep, pigs, chickens, horses and modded animals alike. Right-click the body with an empty hand or any item to collect the loot it would have dropped. Saddles, horse armour, carried items and experience still drop at the moment of death.
 
+![Harvesting three sheep corpses in time drops their wool and mutton and earns the Still Fresh advancement.](docs/screenshots/harvest-loot.png)
+
 Look at a body from within five blocks and the action bar shows how many seconds are left. Smoke also starts to rise from it in the last ten seconds.
 
-![Aiming at a cow corpse shows the seconds left on the action bar.](docs/screenshots/countdown-hint.png)
+![Aiming at a pig corpse shows the seconds left before it rises.](docs/screenshots/countdown-hint.png)
 
 If the window runs out, a feral zombie rises where the body lay. It is named after the animal it came from, so a cow becomes a Feral Cow. It is faster than an ordinary zombie and larger animals make tougher ones. On Peaceful the body decays and nothing rises.
 
-![A feral zombie standing where the cow corpse rose.](docs/screenshots/feral-zombie.png)
-
 Fire is the other way to deal with a body. A burning body smoulders for about a second and never rises, and its loot is cooked as it is released, so raw beef becomes steak. Lava destroys the body and its loot.
 
-![A cow corpse on fire, a moment before it is cooked.](docs/screenshots/burning-corpse.png)
+![One pig corpse is on fire. The other has already burned and left a cooked porkchop.](docs/screenshots/burning-corpse.png)
 
 Baby animals leave empty bodies that can still rise. Tamed pets leave no body and drop their loot normally. Bodies keep the animal's appearance, fall with gravity and float in water, and time keeps passing while you are away, so an overdue body rises as soon as its chunk loads again.
 
-![A cow corpse floats on the surface of a pond.](docs/screenshots/floating-corpse.png)
+![A horse corpse floats on a pond.](docs/screenshots/floating-corpse.png)
 
 Three advancements track the loop: Carrionwake for handling a body, Still Fresh for harvesting one in time and Wake the Dead for letting one rise.
-
-![Harvesting a cow shows the Still Fresh advancement toast.](docs/screenshots/advancement-toast.png)
 
 ## Other mods and data packs
 
@@ -52,7 +50,7 @@ The server writes `config/carrionwake.json` on first launch. The mod works witho
 - `fireCooksCorpses`: whether fire and lava deal with a body as described above. Default true.
 - `showCountdown`: whether the action bar shows the seconds left. Default true.
 
-![A tamed wolf leaves a corpse on the grass with tamedAnimalsLeaveCorpses enabled in config/carrionwake.json.](docs/screenshots/config-in-use.png)
+![With tamedAnimalsLeaveCorpses turned on, a tamed wolf leaves a corpse that keeps its collar.](docs/screenshots/config-in-use.png)
 
 ## Install
 
@@ -67,7 +65,7 @@ Use JDK 25 or newer to run Gradle. The mod compiles for Java 17.
 ./scripts/capture.sh
 ```
 
-`build` runs checkstyle, the JUnit tests and packages the jar. `runGametest` starts a headless server and runs the Fabric game tests. `scripts/capture.sh` rebuilds `docs/screenshots/` from a fresh flat world on Xvfb using the test-only source set in `src/capture/`. See [AGENTS.md](AGENTS.md) for conventions.
+`build` runs checkstyle, the JUnit tests and packages the jar. `runGametest` starts a headless server and runs the Fabric game tests. `scripts/capture.sh` rebuilds `docs/screenshots/` in a plains village of a fixed seed on Xvfb, using the test-only source set in `src/capture/`. See [AGENTS.md](AGENTS.md) for conventions.
 
 ## Licence
 

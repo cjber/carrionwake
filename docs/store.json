@@ -26,45 +26,39 @@
   "icon": "media/icon-400.png",
   "gallery": [
     {
-      "file": "docs/screenshots/harvest-loot.png",
-      "title": "Harvested loot",
-      "description": "A harvested sheep drops mutton and white wool on the grass.",
+      "file": "docs/screenshots/feral-zombie.png",
+      "title": "A feral zombie",
+      "description": "A Feral Cow charges at dusk after its corpse was left too long. Another cow corpse lies beside it.",
       "featured": true
     },
     {
       "file": "docs/screenshots/countdown-hint.png",
       "title": "Seconds left",
-      "description": "Aiming at a cow corpse shows the seconds left on the action bar.",
+      "description": "Aiming at a pig corpse shows the seconds left before it rises.",
       "featured": false
     },
     {
-      "file": "docs/screenshots/feral-zombie.png",
-      "title": "A feral zombie",
-      "description": "A feral zombie standing where the cow corpse rose.",
+      "file": "docs/screenshots/harvest-loot.png",
+      "title": "Harvested loot",
+      "description": "Harvesting three sheep corpses in time drops their wool and mutton and earns the Still Fresh advancement.",
       "featured": false
     },
     {
       "file": "docs/screenshots/burning-corpse.png",
       "title": "Fire cooks the loot",
-      "description": "A cow corpse burns and leaves cooked beef on the grass.",
+      "description": "One pig corpse is on fire. The other has already burned and left a cooked porkchop.",
       "featured": false
     },
     {
       "file": "docs/screenshots/floating-corpse.png",
       "title": "Floating corpse",
-      "description": "A cow corpse floats on the surface of a pond.",
-      "featured": false
-    },
-    {
-      "file": "docs/screenshots/advancement-toast.png",
-      "title": "Still Fresh",
-      "description": "Harvesting a cow shows the Still Fresh advancement toast.",
+      "description": "A horse corpse floats on a pond.",
       "featured": false
     },
     {
       "file": "docs/screenshots/config-in-use.png",
-      "title": "Config",
-      "description": "A tamed wolf leaves a corpse on the grass with tamedAnimalsLeaveCorpses enabled in config/carrionwake.json.",
+      "title": "Pet corpses",
+      "description": "With tamedAnimalsLeaveCorpses turned on, a tamed wolf leaves a corpse that keeps its collar.",
       "featured": false
     }
   ]

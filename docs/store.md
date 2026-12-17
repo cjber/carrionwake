@@ -16,30 +16,26 @@ Requires Fabric Loader 0.20.1 or newer and Fabric API. Install on both client an
 
 ## Screenshots
 
-![A harvested sheep leaving mutton and white wool on the grass](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/harvest-loot.png)
+![A zombie named Feral Cow running through a village at sunset, with a cow corpse on the grass](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/feral-zombie.png)
 
-Harvesting a body in time drops its loot.
+A Feral Cow charges at dusk after its corpse was left too long. Another cow corpse lies beside it.
 
-![A cow body on the grass with the action bar reading Rises in 26s](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/countdown-hint.png)
+![A pig corpse under the crosshair with the text Rises in 24s above the hotbar](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/countdown-hint.png)
 
-Looking at a body shows the seconds left on the action bar.
+Aiming at a pig corpse shows the seconds left before it rises.
 
-![A zombie standing on a stone floor under a wooden roof](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/feral-zombie.png)
+![Mutton and brown, black and white wool on the grass in front of a sheep corpse, with a Still Fresh advancement message](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/harvest-loot.png)
 
-A body left too long rises as a feral zombie.
+Harvesting three sheep corpses in time drops their wool and mutton and earns the Still Fresh advancement.
 
-![A small body on the grass surrounded by flames and smoke](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/burning-corpse.png)
+![A pig corpse in flames with a cooked porkchop in front of it](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/burning-corpse.png)
 
-Fire stops a body from rising and cooks its loot.
+One pig corpse is on fire. The other has already burned and left a cooked porkchop.
 
-![A cow body floating on the surface of a pond](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/floating-corpse.png)
+![A brown horse corpse floating on its side in a pond](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/floating-corpse.png)
 
-Bodies float in water.
+A horse corpse floats on a pond.
 
-![The Still Fresh advancement toast, with raw beef and leather dropped on the grass](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/advancement-toast.png)
+![A wolf corpse with a red collar on the grass beside a house](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/config-in-use.png)
 
-Harvesting a body in time earns the Still Fresh advancement.
-
-![A tamed wolf body lying on the grass beside a fence](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/config-in-use.png)
-
-A tamed wolf leaves a body once tamedAnimalsLeaveCorpses is on in config/carrionwake.json.
+With tamedAnimalsLeaveCorpses turned on, a tamed wolf leaves a corpse that keeps its collar.

@@ -136,7 +136,7 @@ public final class CorpseGameTests implements FabricGameTest {
         });
     }
 
-    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 100)
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 160)
     public void corpseFloatsInWater(TestContext context) {
         Carrionwake.resetConfig();
         BlockPos center = new BlockPos(3, 1, 3);
@@ -155,8 +155,16 @@ public final class CorpseGameTests implements FabricGameTest {
             context.assertTrue(corpse.getY() > startY + 0.2,
                     "Corpse must float upward in water (start=" + startY + ", now=" + corpse.getY()
                             + ", touching=" + corpse.isTouchingWater() + ")");
-            context.complete();
         });
+        double[] restY = new double[1];
+        context.waitAndRun(120, () -> restY[0] = corpse.getY());
+        for (int tick = 121; tick <= 140; tick++) {
+            context.waitAndRun(tick, () -> context.assertTrue(
+                    corpse.isTouchingWater() && Math.abs(corpse.getY() - restY[0]) < 0.01,
+                    "Floating corpse must come to rest in the water, not bob out of it (rest=" + restY[0]
+                            + ", now=" + corpse.getY() + ", touching=" + corpse.isTouchingWater() + ")"));
+        }
+        context.waitAndRun(141, context::complete);
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)

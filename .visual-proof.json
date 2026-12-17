@@ -1,16 +1,16 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "a8e74dbc3b7ed2b83e9d18f8e091169f04a75e2c5e03036d7773040b52ece0b1",
-  "source_commit": "207d80046a9cce1493d97adfd59ca7be6003ec2c",
+  "input_digest": "1c901878b8952bf31b63240c66d647ae18cf9b7bd9abb24e3bb15f64efc384be",
+  "source_commit": "c122144082cb5bdc3c91829c342524c7177c4ed5",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/carrionwake/actions/runs/50118766549",
-    "finished_at": "2026-12-17T17:55:03Z"
+    "where": "https://github.com/cjber/carrionwake/actions/runs/50121316107",
+    "finished_at": "2026-12-17T18:07:38Z"
   },
   "review": {
     "reviewer": "model:claude-opus-5-5",
-    "reviewed_at": "2026-12-17T17:55:48Z",
+    "reviewed_at": "2026-12-17T18:08:28Z",
     "coverage": {
       "verdict": "pass",
       "note": "The gallery covers the rising zombie, the countdown, harvesting and its advancement, fire and cooked loot, floating, and the tamed pet setting. Lava and the peaceful rule are described in text only. No two images show the same thing."
@@ -20,7 +20,7 @@
     {
       "path": "docs/screenshots/burning-corpse.png",
       "kind": "capture",
-      "sha256": "75ce5e34d5fd6b0a94c2e41bf09795a0a2cd150d772a99a53343b562ff0edb0c",
+      "sha256": "b34e7f3d9727553ff5ec7c256db724fa206d1ff9b9cee7e2f0d70f3af2a2f1f2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -31,12 +31,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "A pig corpse in flames with its face and front legs clear of the fire, and a cooked porkchop beside it. The flames hide the back half of the body, which is how the game draws fire on an entity."
+      "note": "A pig corpse in flames with its face and front legs clear of the fire, and a cooked porkchop in front of it. The flames hide the back half of the body, which is how the game draws fire on an entity."
     },
     {
       "path": "docs/screenshots/config-in-use.png",
       "kind": "capture",
-      "sha256": "115338dd0a9cfc83c445f8cf45021ad3a62085024dd60a7602be9b072374b973",
+      "sha256": "731a4c26333d9b3470f3e4530e9d9ffa7a16f7e9166f59993877194305000a31",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -52,7 +52,7 @@
     {
       "path": "docs/screenshots/countdown-hint.png",
       "kind": "capture",
-      "sha256": "83a9f0ad170dfcf8890dbf20478f2e28b9757c0603c09e545a714395cbab1e12",
+      "sha256": "90f6b5a72a20180f8bff71c4f9de41691fe61674c40cb693d385e8e75c082c00",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -68,7 +68,7 @@
     {
       "path": "docs/screenshots/feral-zombie.png",
       "kind": "capture",
-      "sha256": "5714f44702b85ad36388c7ae1b4ec7ce88d790005ae1df826609a7d5138a5d9f",
+      "sha256": "d2e62373ec735bf04a04fc0513e5c4f1cebe4f1f83ab5ecd6881e275f169f0ca",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -79,12 +79,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The risen zombie runs at the camera in the middle of a dusk village, about 60% of the frame high, with its Feral Cow name readable. A cow corpse lies beside it. The mod gives the zombie no skin of its own, so the name and the corpse tell it apart."
+      "note": "The risen zombie charges past a hay yard at sunset, about 60% of the frame high, with its Feral Cow name readable. A cow corpse lies at the left, its head and half its body in frame and the rest cut by the edge. The mod gives the zombie no skin of its own, so the name and the corpse tell it apart."
     },
     {
       "path": "docs/screenshots/floating-corpse.png",
       "kind": "capture",
-      "sha256": "f6b83514e2f1e07a80f0c4e008d7d20873f4fad304960e66f34ea2bea7f0131d",
+      "sha256": "8f9495ae5c7865ac1778a46d8745dfbaaac2fb0f9cf6a75e9bb36b3e0af40ac4",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -100,7 +100,7 @@
     {
       "path": "docs/screenshots/harvest-loot.png",
       "kind": "capture",
-      "sha256": "163c3150a45fed910dd22fb685918578331727d72670dbb85d24e37f9c4bccd0",
+      "sha256": "4bc03eaa1c01df989562623d3fc6c66d02b576f5517662096a85c74c47b8d156",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -111,7 +111,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Three mutton and white, brown and black wool float close to the camera in front of a fourth, unharvested sheep corpse, with the Still Fresh toast. The black wool is partly hidden behind a mutton."
+      "note": "Three mutton and white, brown and black wool float close to the camera in front of a fourth, unharvested sheep corpse, with the Still Fresh toast. All the drops can be told apart."
     },
     {
       "path": "media/icon-400.png",

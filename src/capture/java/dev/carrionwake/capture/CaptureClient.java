@@ -237,7 +237,9 @@ public final class CaptureClient implements ClientModInitializer {
                 MinecraftClient.getInstance().player.getBoundingBox().expand(4.0),
                 ZombieEntity::hasCustomName)) {
             Vec3d at = zombie.getLerpedPos(context.tickDelta());
-            if (Math.hypot(at.x - eye.x, at.z - eye.z) < LUNGE_DISTANCE) {
+            // Its name shows only while the crosshair is on it.
+            if (zombie == MinecraftClient.getInstance().targetedEntity
+                    && Math.hypot(at.x - eye.x, at.z - eye.z) < LUNGE_DISTANCE) {
                 lungeArmed = false;
                 beginScreenshot(MinecraftClient.getInstance(),
                         SHOTS.get(shotIndex).name() + ".png");

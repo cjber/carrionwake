@@ -8,6 +8,10 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 - The mod icon is now a feral cow.
 
+### Fixed
+
+- A corpse floating in water lies still, partly under the surface, instead of bobbing and splashing without end.
+
 ## [1.2.0] - 2026-12-17
 
 ### Added

@@ -52,6 +52,11 @@ public final class CorpseEntity extends Entity {
             TagKey.of(RegistryKeys.ENTITY_TYPE, new Identifier("carrionwake", "no_corpse"));
     private static final double ADVANCEMENT_RADIUS_SQUARED = 16.0 * 16.0;
     private static final double COUNTDOWN_REACH = 5.0;
+    private static final double GRAVITY = 0.04;
+    /** The share of the body under water when a corpse floats at rest. */
+    private static final double FLOATING_DEPTH = 0.35;
+    /** Caps the lift, so a corpse on the bottom drifts up instead of shooting out of the water. */
+    private static final double MAX_LIFT = 1.25;
     private static final TrackedData<NbtCompound> LOOK =
             DataTracker.registerData(CorpseEntity.class, TrackedDataHandlerRegistry.NBT_COMPOUND);
     // These vanilla save fields describe the model. Inventory and owner data stay on the server.
@@ -223,12 +228,9 @@ public final class CorpseEntity extends Entity {
                     if (hint != null) player.sendMessage(hint, true);
                 }
             }
-            Vec3d velocity = getVelocity();
-            if (isTouchingWater()) {
-                velocity = velocity.add(0.0, 0.005, 0.0);
-            } else {
-                velocity = velocity.add(0.0, -0.04, 0.0);
-            }
+            double lift = Math.min(MAX_LIFT,
+                    getFluidHeight(FluidTags.WATER) / (getHeight() * FLOATING_DEPTH));
+            Vec3d velocity = getVelocity().add(0.0, GRAVITY * (lift - 1.0), 0.0);
             setVelocity(velocity);
             move(MovementType.SELF, velocity);
             if (isTouchingWater()) {

@@ -30,14 +30,18 @@ import org.slf4j.LoggerFactory;
  * Scripted client capture mode used by scripts/capture.sh. It runs only when CARRIONWAKE_CAPTURE
  * is set and lives in the test-only capture source set, outside the published jar.
  *
- * <p>Each shot is staged by the function of the same name under data/carrionwake_capture in a plains
- * village of a fixed seed. This class waits for the scene, sets it off and takes the picture.
+ * <p>Each shot is staged by the function of the same name under data/carrionwake_capture in and around a
+ * plains village of a fixed seed. This class waits for the scene, sets it off and takes the picture.
  */
 public final class CaptureClient implements ClientModInitializer {
     private static final Logger LOGGER = LoggerFactory.getLogger("carrionwake-capture");
     private static final String WORLD_DIRECTORY = "carrionwake-capture";
     private static final long WORLD_SEED = 20261217L;
-    private static final double LUNGE_DISTANCE = 2.6;
+    private static final String LEADER = "Feral Cow";
+    private static final double CUE_DISTANCE = 4.35;
+    private static final double LUNGE_DISTANCE = 2.9;
+    private static final int LUNGE_FOV = 60;
+    private static final int DEFAULT_FOV = 70;
     private static final double REACH = 3.0;
 
     private enum Trigger {
@@ -47,7 +51,10 @@ public final class CaptureClient implements ClientModInitializer {
         HARVEST,
         /** Run the shot's second function, named after it with _start. */
         START,
-        /** Wait for a corpse to rise and photograph the zombie as it reaches the camera. */
+        /**
+         * Wait for the corpses to rise, run the shot's _cue function as the leader nears the camera and
+         * photograph the leader at a set distance.
+         */
         LUNGE
     }
 
@@ -74,6 +81,7 @@ public final class CaptureClient implements ClientModInitializer {
     private static int shotIndex;
     private static int stage;
     private static boolean lungeArmed;
+    private static boolean cued;
     private static File pendingFile;
     private static String pendingName;
     private static int screenshotTicks;
@@ -165,6 +173,8 @@ public final class CaptureClient implements ClientModInitializer {
                 client.options.hudHidden = !shot.showHud();
                 client.options.tutorialStep = TutorialStep.NONE;
                 client.getTutorialManager().setStep(TutorialStep.NONE);
+                client.options.getFov().setValue(
+                        shot.trigger() == Trigger.LUNGE ? LUNGE_FOV : DEFAULT_FOV);
                 run(server, "reset");
                 run(server, shot.name());
                 nextStage();
@@ -178,7 +188,10 @@ public final class CaptureClient implements ClientModInitializer {
                 switch (shot.trigger()) {
                     case HARVEST -> harvest(server);
                     case START -> run(server, shot.name() + "_start");
-                    case LUNGE -> lungeArmed = true;
+                    case LUNGE -> {
+                        lungeArmed = true;
+                        cued = false;
+                    }
                     default -> {
                     }
                 }
@@ -233,8 +246,8 @@ public final class CaptureClient implements ClientModInitializer {
     }
 
     /**
-     * Runs as each frame finishes drawing. The camera turns and tilts with the risen zombie, whose name shows
-     * only while the crosshair is on it, and photographs it at a set distance.
+     * Runs as each frame finishes drawing, so the picture matches the distance it was taken at. The
+     * camera stays still and the leader runs at a villager behind it.
      */
     private static void captureLunge(WorldRenderContext context) {
         if (!lungeArmed) {
@@ -243,20 +256,19 @@ public final class CaptureClient implements ClientModInitializer {
         MinecraftClient client = MinecraftClient.getInstance();
         Vec3d eye = context.camera().getPos();
         for (ZombieEntity zombie : context.world().getEntitiesByClass(ZombieEntity.class,
-                client.player.getBoundingBox().expand(8.0), ZombieEntity::hasCustomName)) {
-            Vec3d toZombie = zombie.getLerpedPos(context.tickDelta()).subtract(eye);
-            if (zombie == client.targetedEntity && toZombie.horizontalLength() < LUNGE_DISTANCE) {
-                lungeArmed = false;
-                beginScreenshot(client, SHOTS.get(shotIndex).name() + ".png");
-                return;
+                client.player.getBoundingBox().expand(16.0),
+                found -> found.hasCustomName() && LEADER.equals(found.getCustomName().getString()))) {
+            double distance = zombie.getLerpedPos(context.tickDelta()).subtract(eye).horizontalLength();
+            String shot = SHOTS.get(shotIndex).name();
+            if (!cued && distance < CUE_DISTANCE) {
+                cued = true;
+                run(client.getServer(), shot + "_cue");
             }
-            float yaw = (float) Math.toDegrees(Math.atan2(-toZombie.x, toZombie.z));
-            client.player.setYaw(yaw);
-            client.player.prevYaw = yaw;
-            double toBody = toZombie.y + zombie.getHeight() / 2.0;
-            float pitch = (float) -Math.toDegrees(Math.atan2(toBody, toZombie.horizontalLength()));
-            client.player.setPitch(pitch);
-            client.player.prevPitch = pitch;
+            if (distance < LUNGE_DISTANCE) {
+                lungeArmed = false;
+                beginScreenshot(client, shot + ".png");
+            }
+            return;
         }
     }
 

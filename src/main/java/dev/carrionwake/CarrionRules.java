@@ -25,6 +25,10 @@ public final class CarrionRules {
         return ticksRemaining > 0 && ticksRemaining <= 200 && ticksRemaining % 10 == 0;
     }
 
+    public static int secondsLeft(long ticksRemaining) {
+        return (int) Math.max(0L, (ticksRemaining + 19L) / 20L);
+    }
+
     public static int clampInt(int value, int min, int max) {
         return Math.max(min, Math.min(max, value));
     }

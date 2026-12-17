@@ -73,6 +73,8 @@ class ConfigLoaderTest {
         CarrionConfig loaded = ConfigLoader.loadOrCreate(file);
         assertEquals(12, loaded.harvestSeconds);
         assertTrue(loaded.tamedAnimalsLeaveCorpses);
+        assertTrue(loaded.fireCooksCorpses);
+        assertTrue(loaded.showCountdown);
     }
 
     @Test

@@ -7,6 +7,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.data.DataTracker;
@@ -17,12 +18,18 @@ import net.minecraft.entity.passive.AbstractHorseEntity;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.ProjectileUtil;
+import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.recipe.RecipeType;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.FluidTags;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -32,12 +39,19 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 public final class CorpseEntity extends Entity {
+    public static final TagKey<EntityType<?>> LEAVES_CORPSE =
+            TagKey.of(RegistryKeys.ENTITY_TYPE, new Identifier("carrionwake", "leaves_corpse"));
+    public static final TagKey<EntityType<?>> NO_CORPSE =
+            TagKey.of(RegistryKeys.ENTITY_TYPE, new Identifier("carrionwake", "no_corpse"));
     private static final double ADVANCEMENT_RADIUS_SQUARED = 16.0 * 16.0;
+    private static final double COUNTDOWN_REACH = 5.0;
     private static final TrackedData<NbtCompound> LOOK =
             DataTracker.registerData(CorpseEntity.class, TrackedDataHandlerRegistry.NBT_COMPOUND);
     // These vanilla save fields describe the model. Inventory and owner data stay on the server.
@@ -46,15 +60,25 @@ public final class CorpseEntity extends Entity {
             "HasRightHorn", "Age");
     private final List<ItemStack> loot = new ArrayList<>();
     private long deadline;
-    private AnimalEntity appearance;
+    private LivingEntity appearance;
 
     public CorpseEntity(EntityType<? extends CorpseEntity> type, World world) {
         super(type, world);
         deadline = CarrionRules.deadline(world.getTime(), Carrionwake.config().harvestSeconds);
     }
 
-    public static CorpseEntity leave(AnimalEntity animal, ServerWorld world) {
-        if (!CarrionRules.shouldLeaveCorpse(animal.isBaby(), isTamed(animal), Carrionwake.config())) {
+    /** Animals leave corpses unless tagged no_corpse; any other mob type must be tagged leaves_corpse. */
+    public static boolean canLeaveCorpse(LivingEntity entity) {
+        EntityType<?> type = entity.getType();
+        if (entity instanceof PlayerEntity || type.isIn(NO_CORPSE)) {
+            return false;
+        }
+        return entity instanceof AnimalEntity || type.isIn(LEAVES_CORPSE);
+    }
+
+    public static CorpseEntity leave(LivingEntity animal, ServerWorld world) {
+        if (!canLeaveCorpse(animal)
+                || !CarrionRules.shouldLeaveCorpse(animal.isBaby(), isTamed(animal), Carrionwake.config())) {
             return null;
         }
         CorpseEntity corpse = new CorpseEntity(Carrionwake.CORPSE, world);
@@ -76,7 +100,7 @@ public final class CorpseEntity extends Entity {
         return world.spawnEntity(corpse) ? corpse : null;
     }
 
-    private static boolean isTamed(AnimalEntity animal) {
+    private static boolean isTamed(LivingEntity animal) {
         if (animal instanceof TameableEntity tameable) {
             return tameable.isTamed();
         }
@@ -111,12 +135,12 @@ public final class CorpseEntity extends Entity {
                 : super.getDimensions(pose);
     }
 
-    public AnimalEntity appearance() {
+    public LivingEntity appearance() {
         NbtCompound look = dataTracker.get(LOOK);
         if (appearance == null && look.contains("Species")) {
             Identifier species = Identifier.tryParse(look.getString("Species"));
             if (species != null && Registries.ENTITY_TYPE.getOrEmpty(species)
-                    .map(type -> type.create(getWorld())).orElse(null) instanceof AnimalEntity animal) {
+                    .map(type -> type.create(getWorld())).orElse(null) instanceof LivingEntity animal) {
                 NbtCompound model = look.getCompound("Model");
                 animal.readCustomDataFromNbt(model);
                 if (model.getBoolean("Tamed") && animal instanceof TameableEntity tameable) {
@@ -164,14 +188,25 @@ public final class CorpseEntity extends Entity {
     public void tick() {
         super.tick();
         if (getWorld() instanceof ServerWorld world) {
+            if (Carrionwake.config().fireCooksCorpses && (isOnFire() || inLava(world))) {
+                burn(world, inLava(world));
+                return;
+            }
             if (world.getTime() >= deadline) {
                 rise(world, null);
                 return;
             }
             updateWaterState();
-            if (CarrionRules.shouldEmitWarningParticles(deadline - world.getTime())) {
+            long remaining = deadline - world.getTime();
+            if (CarrionRules.shouldEmitWarningParticles(remaining)) {
                 world.spawnParticles(ParticleTypes.SMOKE, getX(), getY() + getHeight() * 0.6, getZ(),
                         1, 0.25, 0.15, 0.25, 0.0);
+            }
+            if (remaining % 10 == 0 && Carrionwake.config().showCountdown) {
+                for (ServerPlayerEntity player : world.getPlayers(this::withinCountdownRange)) {
+                    Text hint = countdownHint(player);
+                    if (hint != null) player.sendMessage(hint, true);
+                }
             }
             Vec3d velocity = getVelocity();
             if (isTouchingWater()) {
@@ -191,6 +226,60 @@ public final class CorpseEntity extends Entity {
         }
     }
 
+    private boolean withinCountdownRange(ServerPlayerEntity player) {
+        return !player.isSpectator() && player.squaredDistanceTo(this) <= 64.0;
+    }
+
+    /** The action bar text for a player who is aiming at this corpse, or null when they are not. */
+    public Text countdownHint(ServerPlayerEntity player) {
+        Vec3d eye = player.getEyePos();
+        Vec3d end = eye.add(player.getRotationVec(1.0F).multiply(COUNTDOWN_REACH));
+        Box area = player.getBoundingBox().stretch(end.subtract(eye)).expand(1.0);
+        EntityHitResult hit = ProjectileUtil.raycast(player, eye, end, area, target -> target == this,
+                COUNTDOWN_REACH * COUNTDOWN_REACH);
+        if (hit == null) return null;
+        long remaining = deadline - getWorld().getTime();
+        return Text.translatable("message.carrionwake.countdown", CarrionRules.secondsLeft(remaining));
+    }
+
+    private boolean inLava(ServerWorld world) {
+        return world.getFluidState(getBlockPos()).isIn(FluidTags.LAVA);
+    }
+
+    /** Fire stops the corpse rising. It cooks the loot, and lava destroys it. */
+    private void burn(ServerWorld world, boolean lava) {
+        if (!lava) {
+            for (ItemStack stack : loot) {
+                dropStack(cooked(world, stack));
+            }
+        }
+        world.playSound(null, getX(), getY(), getZ(), SoundEvents.ENTITY_GENERIC_BURN,
+                SoundCategory.NEUTRAL, 0.6F, 1.0F);
+        world.spawnParticles(ParticleTypes.FLAME, getX(), getY() + getHeight() * 0.5, getZ(),
+                12, 0.4, 0.2, 0.4, 0.02);
+        world.spawnParticles(ParticleTypes.SMOKE, getX(), getY() + getHeight() * 0.7, getZ(),
+                8, 0.3, 0.2, 0.3, 0.01);
+        discard();
+    }
+
+    private static ItemStack cooked(ServerWorld world, ItemStack stack) {
+        return world.getRecipeManager().getFirstMatch(RecipeType.SMELTING, new SimpleInventory(stack), world)
+                .map(recipe -> {
+                    ItemStack result = recipe.getOutput(world.getRegistryManager()).copy();
+                    result.setCount(result.getCount() * stack.getCount());
+                    return result;
+                }).orElse(stack);
+    }
+
+    private Text feralName() {
+        NbtCompound look = dataTracker.get(LOOK);
+        Identifier species = Identifier.tryParse(look.getString("Species"));
+        return species == null ? Text.translatable("entity.carrionwake.feral_zombie")
+                : Registries.ENTITY_TYPE.getOrEmpty(species)
+                        .<Text>map(type -> Text.translatable("entity.carrionwake.feral", type.getName()))
+                        .orElseGet(() -> Text.translatable("entity.carrionwake.feral_zombie"));
+    }
+
     private void rise(ServerWorld world, ServerPlayerEntity player) {
         if (world.getDifficulty() == Difficulty.PEACEFUL) {
             discard();
@@ -202,7 +291,7 @@ public final class CorpseEntity extends Entity {
             return;
         }
         zombie.refreshPositionAndAngles(getX(), getY(), getZ(), getYaw(), 0);
-        zombie.setCustomName(Text.translatable("entity.carrionwake.feral_zombie"));
+        zombie.setCustomName(feralName());
         double speed = Carrionwake.config().feralZombieSpeed;
         zombie.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(speed);
         double health = feralHealth();

@@ -18,7 +18,7 @@ Use JDK 25 or newer to run Gradle. The mod compiles for Java 17 and targets Mine
 - Tunables live in `CarrionConfig` and `config/carrionwake.json`; the mod works with no file present.
 - Client rendering lives in `src/client`; corpse state is synced through the tracked `LOOK` tag.
 - Advancements use `minecraft:impossible` triggers granted explicitly by `CorpseEntity`, because 1.20.1 has no public API to register custom criteria.
-- `AnimalDeathMixin` names why it exists: Fabric API has no event for diverting death loot.
+- `CorpseDeathMixin` names why it exists: Fabric API has no event for diverting death loot.
 - Every player-facing change adds a bullet under `## [Unreleased]` in `CHANGELOG.md`.
 
 ## Release

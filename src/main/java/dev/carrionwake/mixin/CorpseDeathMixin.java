@@ -4,7 +4,6 @@ import dev.carrionwake.CorpseEntity;
 import java.util.function.Consumer;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,13 +16,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 // Fabric API has no event that intercepts an animal's death loot or cancels its drop, so this mixin
 // replaces the drop consumer inside LivingEntity.drop and routes the rolled loot into the corpse.
 @Mixin(LivingEntity.class)
-abstract class AnimalDeathMixin {
+abstract class CorpseDeathMixin {
     @Unique private CorpseEntity carrionwake$corpse;
 
     @Inject(method = "drop", at = @At("HEAD"))
     private void carrionwake$leaveCorpse(DamageSource source, CallbackInfo info) {
-        if ((Object) this instanceof AnimalEntity animal && animal.getWorld() instanceof ServerWorld world) {
-            carrionwake$corpse = CorpseEntity.leave(animal, world);
+        LivingEntity living = (LivingEntity) (Object) this;
+        if (living.getWorld() instanceof ServerWorld world) {
+            carrionwake$corpse = CorpseEntity.leave(living, world);
         }
     }
 

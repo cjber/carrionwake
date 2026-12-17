@@ -4,6 +4,8 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-17
+
 ### Added
 
 - `config/carrionwake.json` with defaults and clamping for the harvest window, feral zombie speed, baby animal corpses and tamed pet corpses.

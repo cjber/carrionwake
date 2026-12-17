@@ -18,11 +18,18 @@ sourceSets {
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += output + compileClasspath + sourceSets.main.runtimeClasspath
     }
+    capture {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        compileClasspath += sourceSets.client.output + sourceSets.client.compileClasspath
+        runtimeClasspath += output + compileClasspath + sourceSets.main.runtimeClasspath
+        runtimeClasspath += sourceSets.client.runtimeClasspath
+    }
 }
 
 loom {
     mods {
         carrionwake_gametest { sourceSet sourceSets.gametest }
+        carrionwake_capture { sourceSet sourceSets.capture }
     }
     runs {
         gametest {
@@ -32,6 +39,12 @@ loom {
             vmArg '-Dfabric-api.gametest'
             vmArg '-Dfabric-api.gametest.report-file=reports/gametest-results.xml'
             runDir 'build/gametest'
+        }
+        captureClient {
+            client()
+            name 'Carrionwake Capture Client'
+            source sourceSets.capture
+            runDir 'run'
         }
     }
 }

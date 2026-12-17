@@ -18,6 +18,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 ### Fixed
 
 - Corpses now detect water and float instead of sinking.
+- Tamed pet corpses keep their collar colour and tamed appearance.
 
 ## [1.0.0]
 

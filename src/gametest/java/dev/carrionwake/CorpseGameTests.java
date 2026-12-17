@@ -156,6 +156,25 @@ public final class CorpseGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void tamedWolfCorpseKeepsItsCollar(TestContext context) {
+        Carrionwake.resetConfig();
+        CarrionConfig config = CarrionConfig.defaults();
+        config.tamedAnimalsLeaveCorpses = true;
+        Carrionwake.setConfig(config);
+        context.setBlockState(SITE.down(), Blocks.STONE);
+        WolfEntity wolf = context.spawnMob(EntityType.WOLF, SITE);
+        wolf.setTamed(true);
+        wolf.setCollarColor(DyeColor.RED);
+        wolf.damage(wolf.getDamageSources().generic(), Float.MAX_VALUE);
+        CorpseEntity corpse = reload(context, nearby(context, CorpseEntity.class).get(0));
+        context.assertTrue(corpse.appearance() instanceof WolfEntity model
+                && model.isTamed() && model.getCollarColor() == DyeColor.RED,
+                "Saved tamed wolf corpse lost its red collar");
+        Carrionwake.resetConfig();
+        context.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void deadSheepKeepsItsFleece(TestContext context) {
         Carrionwake.resetConfig();
         SheepEntity sheep = context.spawnMob(EntityType.SHEEP, SITE);

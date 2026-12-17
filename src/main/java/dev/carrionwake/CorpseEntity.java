@@ -42,7 +42,8 @@ public final class CorpseEntity extends Entity {
             DataTracker.registerData(CorpseEntity.class, TrackedDataHandlerRegistry.NBT_COMPOUND);
     // These vanilla save fields describe the model. Inventory and owner data stay on the server.
     private static final List<String> MODEL_FIELDS = List.of("Variant", "variant", "Type", "RabbitType",
-            "Color", "Sheared", "MainGene", "HiddenGene", "HasLeftHorn", "HasRightHorn", "Age");
+            "Color", "CollarColor", "Sheared", "MainGene", "HiddenGene", "HasLeftHorn",
+            "HasRightHorn", "Age");
     private final List<ItemStack> loot = new ArrayList<>();
     private long deadline;
     private AnimalEntity appearance;
@@ -68,6 +69,7 @@ public final class CorpseEntity extends Entity {
         for (String field : MODEL_FIELDS) {
             if (animalData.contains(field)) model.put(field, animalData.get(field).copy());
         }
+        if (isTamed(animal)) model.putBoolean("Tamed", true);
         look.put("Model", model);
         corpse.dataTracker.set(LOOK, look);
         corpse.refreshPositionAndAngles(animal.getX(), animal.getY(), animal.getZ(), animal.getYaw(), 0);
@@ -115,7 +117,11 @@ public final class CorpseEntity extends Entity {
             Identifier species = Identifier.tryParse(look.getString("Species"));
             if (species != null && Registries.ENTITY_TYPE.getOrEmpty(species)
                     .map(type -> type.create(getWorld())).orElse(null) instanceof AnimalEntity animal) {
-                animal.readCustomDataFromNbt(look.getCompound("Model"));
+                NbtCompound model = look.getCompound("Model");
+                animal.readCustomDataFromNbt(model);
+                if (model.getBoolean("Tamed") && animal instanceof TameableEntity tameable) {
+                    tameable.setTamed(true);
+                }
                 appearance = animal;
             }
         }

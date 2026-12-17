@@ -23,9 +23,15 @@ The server writes `config/carrionwake.json` on first launch. The mod works witho
 
 ## Screenshots
 
-![A fallen cow on the ground before harvesting](screenshots/fallen-cow.png)
+![A harvested sheep drops mutton and white wool on the grass.](screenshots/harvest-loot.png)
 
-![The feral zombie risen where the cow fell](screenshots/feral-zombie.png)
+![Harvesting a cow shows the Still Fresh advancement toast.](screenshots/advancement-toast.png)
+
+![A cow corpse floats on the surface of a pond.](screenshots/floating-corpse.png)
+
+![A tamed wolf leaves a corpse on the grass with tamedAnimalsLeaveCorpses enabled in config/carrionwake.json.](screenshots/config-in-use.png)
+
+![A feral zombie standing where the cow corpse rose.](screenshots/feral-zombie.png)
 
 ## Requirements
 

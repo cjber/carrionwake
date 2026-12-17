@@ -6,7 +6,7 @@ Carrionwake is a Fabric mod for Minecraft 1.20.1. When an animal dies it leaves 
 
 Download it from [Modrinth](https://modrinth.com/mod/carrionwake) or [GitHub Releases](https://github.com/cjber/carrionwake/releases).
 
-![A Feral Cow leads more risen animals over a hilltop at sunset. The cow corpse in front has not risen yet and smokes as its time runs out.](docs/screenshots/feral-zombie.png)
+![A Feral Cow leads more risen animals over a hilltop at sunset. The cow corpse in front has not risen yet.](docs/screenshots/feral-zombie.png)
 
 ## Playing
 

@@ -18,7 +18,7 @@ Requires Fabric Loader 0.20.1 or newer and Fabric API. Install on both client an
 
 ![A zombie named Feral Cow and more feral zombies running over a hilltop at sunset, past a cow corpse on the grass](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/feral-zombie.png)
 
-A Feral Cow leads more risen animals over a hilltop at sunset. The cow corpse in front has not risen yet and smokes as its time runs out.
+A Feral Cow leads more risen animals over a hilltop at sunset. The cow corpse in front has not risen yet.
 
 ![A pig corpse under the crosshair with the text Rises in 24s above the hotbar](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/countdown-hint.png)
 

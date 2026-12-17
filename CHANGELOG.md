@@ -4,6 +4,10 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Changed
+
+- The mod icon is now a feral cow.
+
 ## [1.2.0] - 2026-12-17
 
 ### Added

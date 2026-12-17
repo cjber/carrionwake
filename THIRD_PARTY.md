@@ -2,7 +2,7 @@
 
 The build starts from the [Fabric example mod for Minecraft 1.20.1](https://github.com/FabricMC/fabric-example-mod/tree/2a5aeae1acb0cbe33a7c4a27dcfdeb4a39febd9d), distributed under CC0 1.0. Its Gradle wrapper scripts and JAR are distributed by the Gradle authors under the Apache License 2.0.
 
-The mod icons (`media/icon-400.png` and the packaged `src/main/resources/assets/carrionwake/icon.png`) are composed from the unmodified vanilla Minecraft 1.20.1 item textures `assets/minecraft/textures/item/beef.png` and `assets/minecraft/textures/item/rotten_flesh.png`, scaled with nearest-neighbour on a plain background. The screenshots under `docs/screenshots/` are captures from the mod running in a Minecraft 1.20.1 client. No other third-party code or assets are bundled.
+The mod icons (`media/icon-400.png` and the packaged `src/main/resources/assets/carrionwake/icon.png`) are one 16x16 pixel sprite of a feral cow, drawn for this mod and scaled with nearest-neighbour. The screenshots under `docs/screenshots/` are captures from the mod running in a Minecraft 1.20.1 client. No other third-party code or assets are bundled.
 
 ## Fabric template license
 

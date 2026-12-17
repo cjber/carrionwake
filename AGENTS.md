@@ -9,7 +9,7 @@ Use JDK 25 or newer to run Gradle. The mod compiles for Java 17 and targets Mine
 ./scripts/capture.sh
 ```
 
-`build` compiles, checks style, runs the JUnit tests and packages the jar. `runGametest` starts a headless server and runs the Fabric game tests. `scripts/capture.sh` rebuilds the screenshots from a fresh flat world on Xvfb using the test-only `capture` source set under `src/capture`, which is not packaged in the jar. A signed `vX.Y.Z` tag on `main` triggers the release workflow.
+`build` compiles, checks style, runs the JUnit tests and packages the jar. `runGametest` starts a headless server and runs the Fabric game tests. `scripts/capture.sh` rebuilds the screenshots in a plains village of a fixed seed on Xvfb using the test-only `capture` source set under `src/capture`, which is not packaged in the jar. Each shot is staged by the function of the same name in `src/capture/resources/data/carrionwake_capture/functions`. A signed `vX.Y.Z` tag on `main` triggers the release workflow.
 
 ## Conventions
 

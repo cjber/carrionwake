@@ -22,11 +22,11 @@ If the window runs out, a feral zombie rises where the body lay. It is named aft
 
 Fire is the other way to deal with a body. A burning body smoulders for about a second and never rises, and its loot is cooked as it is released, so raw beef becomes steak. Lava destroys the body and its loot.
 
-![One pig corpse is on fire. The other has already burned and left its pork cooked.](docs/screenshots/burning-corpse.png)
+![One pig corpse is on fire. The other has already burned and left a cooked porkchop.](docs/screenshots/burning-corpse.png)
 
 Baby animals leave empty bodies that can still rise. Tamed pets leave no body and drop their loot normally. Bodies keep the animal's appearance, fall with gravity and float in water, and time keeps passing while you are away, so an overdue body rises as soon as its chunk loads again.
 
-![A horse corpse floats on a village pond.](docs/screenshots/floating-corpse.png)
+![A horse corpse floats on a pond.](docs/screenshots/floating-corpse.png)
 
 Three advancements track the loop: Carrionwake for handling a body, Still Fresh for harvesting one in time and Wake the Dead for letting one rise.
 

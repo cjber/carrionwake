@@ -16,26 +16,26 @@ Requires Fabric Loader 0.20.1 or newer and Fabric API. Install on both client an
 
 ## Screenshots
 
-![A feral zombie](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/feral-zombie.png)
+![A zombie named Feral Cow running through a village at sunset, with a cow corpse on the grass](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/feral-zombie.png)
 
 A Feral Cow charges at dusk after its corpse was left too long. Another cow corpse lies beside it.
 
-![Seconds left](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/countdown-hint.png)
+![A pig corpse under the crosshair with the text Rises in 24s above the hotbar](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/countdown-hint.png)
 
 Aiming at a pig corpse shows the seconds left before it rises.
 
-![Harvested loot](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/harvest-loot.png)
+![Mutton and brown, black and white wool on the grass in front of a sheep corpse, with a Still Fresh advancement message](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/harvest-loot.png)
 
 Harvesting three sheep corpses in time drops their wool and mutton and earns the Still Fresh advancement.
 
-![Fire cooks the loot](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/burning-corpse.png)
+![A pig corpse in flames with a cooked porkchop in front of it](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/burning-corpse.png)
 
-One pig corpse is on fire. The other has already burned and left its pork cooked.
+One pig corpse is on fire. The other has already burned and left a cooked porkchop.
 
-![Floating corpse](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/floating-corpse.png)
+![A brown horse corpse floating on its side in a pond](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/floating-corpse.png)
 
-A horse corpse floats on a village pond.
+A horse corpse floats on a pond.
 
-![Pet corpses](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/config-in-use.png)
+![A wolf corpse with a red collar on the grass beside a house](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/config-in-use.png)
 
 With tamedAnimalsLeaveCorpses turned on, a tamed wolf leaves a corpse that keeps its collar.

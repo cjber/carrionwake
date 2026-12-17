@@ -46,13 +46,13 @@
     {
       "file": "docs/screenshots/burning-corpse.png",
       "title": "Fire cooks the loot",
-      "description": "One pig corpse is on fire. The other has already burned and left its pork cooked.",
+      "description": "One pig corpse is on fire. The other has already burned and left a cooked porkchop.",
       "featured": false
     },
     {
       "file": "docs/screenshots/floating-corpse.png",
       "title": "Floating corpse",
-      "description": "A horse corpse floats on a village pond.",
+      "description": "A horse corpse floats on a pond.",
       "featured": false
     },
     {

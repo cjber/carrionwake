@@ -1,0 +1,23 @@
+{
+  "parent": "carrionwake:root",
+  "display": {
+    "icon": {
+      "item": "minecraft:beef"
+    },
+    "title": {
+      "translate": "advancements.carrionwake.still_fresh.title"
+    },
+    "description": {
+      "translate": "advancements.carrionwake.still_fresh.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

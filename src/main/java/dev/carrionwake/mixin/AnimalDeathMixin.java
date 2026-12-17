@@ -14,6 +14,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+// Fabric API has no event that intercepts an animal's death loot or cancels its drop, so this mixin
+// replaces the drop consumer inside LivingEntity.drop and routes the rolled loot into the corpse.
 @Mixin(LivingEntity.class)
 abstract class AnimalDeathMixin {
     @Unique private CorpseEntity carrionwake$corpse;

@@ -1,4 +1,10 @@
 {
   "entity.carrionwake.corpse": "Animal corpse",
-  "entity.carrionwake.feral_zombie": "Feral Zombie"
+  "entity.carrionwake.feral_zombie": "Feral Zombie",
+  "advancements.carrionwake.root.title": "Carrionwake",
+  "advancements.carrionwake.root.description": "Deal with a fallen animal.",
+  "advancements.carrionwake.still_fresh.title": "Still Fresh",
+  "advancements.carrionwake.still_fresh.description": "Harvest a corpse before its time runs out.",
+  "advancements.carrionwake.wake_the_dead.title": "Wake the Dead",
+  "advancements.carrionwake.wake_the_dead.description": "Leave a corpse to rise as a feral zombie."
 }

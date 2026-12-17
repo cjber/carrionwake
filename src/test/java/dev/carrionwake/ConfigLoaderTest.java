@@ -1,0 +1,86 @@
+package dev.carrionwake;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonParseException;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class ConfigLoaderTest {
+    @Test
+    void defaultsRoundTripThroughJson() {
+        CarrionConfig defaults = CarrionConfig.defaults();
+        CarrionConfig parsed = ConfigLoader.parse(ConfigLoader.toJson(defaults));
+        assertEquals(defaults.harvestSeconds, parsed.harvestSeconds);
+        assertEquals(defaults.feralZombieSpeed, parsed.feralZombieSpeed);
+        assertEquals(defaults.babyAnimalsLeaveCorpses, parsed.babyAnimalsLeaveCorpses);
+        assertEquals(defaults.tamedAnimalsLeaveCorpses, parsed.tamedAnimalsLeaveCorpses);
+    }
+
+    @Test
+    void parseAcceptsPartialJsonWithDefaults() {
+        CarrionConfig config = ConfigLoader.parse("{\"harvestSeconds\": 10}");
+        assertEquals(10, config.harvestSeconds);
+        assertEquals(CarrionConfig.DEFAULT_FERAL_ZOMBIE_SPEED, config.feralZombieSpeed);
+        assertTrue(config.babyAnimalsLeaveCorpses);
+        assertFalse(config.tamedAnimalsLeaveCorpses);
+    }
+
+    @Test
+    void parseClampsOutOfRangeValues() {
+        CarrionConfig config = ConfigLoader.parse(
+                "{\"harvestSeconds\": 9999, \"feralZombieSpeed\": 9.0}");
+        assertEquals(600, config.harvestSeconds);
+        assertEquals(0.6, config.feralZombieSpeed);
+
+        CarrionConfig low = ConfigLoader.parse(
+                "{\"harvestSeconds\": 0, \"feralZombieSpeed\": -1.0}");
+        assertEquals(1, low.harvestSeconds);
+        assertEquals(0.1, low.feralZombieSpeed);
+
+        CarrionConfig nan = ConfigLoader.parse("{\"feralZombieSpeed\": \"NaN\"}");
+        assertEquals(CarrionConfig.DEFAULT_FERAL_ZOMBIE_SPEED, nan.feralZombieSpeed);
+    }
+
+    @Test
+    void rejectsEmptyJson() {
+        assertThrows(JsonParseException.class, () -> ConfigLoader.parse("null"));
+    }
+
+    @Test
+    void createsMissingConfigWithDefaults(@TempDir Path dir) throws IOException {
+        Path file = dir.resolve("config").resolve(ConfigLoader.FILE_NAME);
+        CarrionConfig loaded = ConfigLoader.loadOrCreate(file);
+        assertTrue(Files.exists(file));
+        assertEquals(CarrionConfig.DEFAULT_HARVEST_SECONDS, loaded.harvestSeconds);
+        assertEquals(CarrionConfig.DEFAULT_FERAL_ZOMBIE_SPEED, loaded.feralZombieSpeed);
+        assertTrue(loaded.babyAnimalsLeaveCorpses);
+        assertFalse(loaded.tamedAnimalsLeaveCorpses);
+    }
+
+    @Test
+    void readsExistingConfig(@TempDir Path dir) throws IOException {
+        Path file = dir.resolve(ConfigLoader.FILE_NAME);
+        Files.writeString(file, "{\"harvestSeconds\": 12, \"tamedAnimalsLeaveCorpses\": true}",
+                StandardCharsets.UTF_8);
+        CarrionConfig loaded = ConfigLoader.loadOrCreate(file);
+        assertEquals(12, loaded.harvestSeconds);
+        assertTrue(loaded.tamedAnimalsLeaveCorpses);
+    }
+
+    @Test
+    void malformedConfigFallsBackToDefaults(@TempDir Path dir) throws IOException {
+        Path file = dir.resolve(ConfigLoader.FILE_NAME);
+        Files.writeString(file, "not json", StandardCharsets.UTF_8);
+        CarrionConfig loaded = ConfigLoader.loadOrCreate(file);
+        assertEquals(CarrionConfig.DEFAULT_HARVEST_SECONDS, loaded.harvestSeconds);
+        assertEquals(CarrionConfig.DEFAULT_FERAL_ZOMBIE_SPEED, loaded.feralZombieSpeed);
+    }
+}

@@ -9,4 +9,4 @@ summon carrionwake:feral_zombie 144.0 64 296.88 {Species:"minecraft:donkey",NoAI
 summon carrionwake:feral_zombie 144.0 64 298.88 {Species:"minecraft:mule",NoAI:1b,Silent:1b,Rotation:[125f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.mule"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
 summon carrionwake:feral_zombie 144.0 64 301.48 {Species:"minecraft:skeleton_horse",NoAI:1b,Silent:1b,Rotation:[125f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.skeleton_horse"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
 summon carrionwake:feral_zombie 144.0 64 304.68 {Species:"minecraft:zombie_horse",NoAI:1b,Silent:1b,Rotation:[125f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.zombie_horse"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
-tp @a 136.80 65.4 300.0 -90 12
+tp @a 138.21 65.4 300.0 -90 12

@@ -62,11 +62,11 @@ public final class CaptureClient implements ClientModInitializer {
             new Shot("burning-corpse", false, 140, Trigger.START, 14),
             new Shot("floating-corpse", false, 180, Trigger.NONE, 5),
             new Shot("config-in-use", false, 100, Trigger.NONE, 5),
-            new Shot("ferals-farm", false, 100, Trigger.NONE, 5),
-            new Shot("ferals-mounts", false, 100, Trigger.NONE, 5),
-            new Shot("ferals-wild", false, 100, Trigger.NONE, 5),
-            new Shot("ferals-giants", false, 100, Trigger.NONE, 5),
-            new Shot("ferals-small", false, 100, Trigger.NONE, 5));
+            new Shot("ferals-farm", true, 100, Trigger.NONE, 5),
+            new Shot("ferals-mounts", true, 100, Trigger.NONE, 5),
+            new Shot("ferals-wild", true, 100, Trigger.NONE, 5),
+            new Shot("ferals-giants", true, 100, Trigger.NONE, 5),
+            new Shot("ferals-small", true, 100, Trigger.NONE, 5));
 
     private static boolean enabled;
     private static int state;

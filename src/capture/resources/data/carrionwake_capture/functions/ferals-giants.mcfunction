@@ -10,4 +10,4 @@ summon carrionwake:feral_zombie 144.0 64 299.15 {Species:"minecraft:camel",NoAI:
 summon carrionwake:feral_zombie 144.0 64 301.25 {Species:"minecraft:hoglin",NoAI:1b,Silent:1b,Rotation:[125f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.hoglin"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
 summon carrionwake:feral_zombie 144.0 64 303.47 {Species:"minecraft:sniffer",NoAI:1b,Silent:1b,Rotation:[125f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.sniffer"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
 summon carrionwake:feral_zombie 144.0 64 305.77 {Species:"minecraft:strider",NoAI:1b,Silent:1b,Rotation:[125f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.strider"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
-tp @a 136.07 65.4 300.0 -90 12
+tp @a 137.58 65.4 300.0 -90 12

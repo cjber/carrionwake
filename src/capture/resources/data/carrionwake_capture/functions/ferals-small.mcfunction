@@ -9,4 +9,4 @@ summon carrionwake:feral_zombie 144.0 64 297.70 {Species:"minecraft:parrot",NoAI
 summon carrionwake:feral_zombie 144.0 64 299.70 {Species:"minecraft:frog",NoAI:1b,Silent:1b,Rotation:[125f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.frog"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
 summon carrionwake:feral_zombie 144.0 64 301.70 {Species:"minecraft:turtle",NoAI:1b,Silent:1b,Rotation:[125f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.turtle"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
 summon carrionwake:feral_zombie 144.0 64 303.92 {Species:"minecraft:axolotl",NoAI:1b,Silent:1b,Rotation:[125f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.axolotl"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
-tp @a 137.93 65.4 300.0 -90 12
+tp @a 139.19 65.4 300.0 -90 12

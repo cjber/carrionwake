@@ -11,4 +11,4 @@ summon carrionwake:feral_zombie 144.0 64 299.55 {Species:"minecraft:fox",NoAI:1b
 summon carrionwake:feral_zombie 144.0 64 301.32 {Species:"minecraft:goat",NoAI:1b,Silent:1b,Rotation:[125f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.goat"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
 summon carrionwake:feral_zombie 144.0 64 303.25 {Species:"minecraft:panda",NoAI:1b,Silent:1b,Rotation:[125f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.panda"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
 summon carrionwake:feral_zombie 144.0 64 305.63 {Species:"minecraft:polar_bear",NoAI:1b,Silent:1b,Rotation:[125f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.polar_bear"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
-tp @a 136.00 65.4 300.0 -90 12
+tp @a 137.51 65.4 300.0 -90 12

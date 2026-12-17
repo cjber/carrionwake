@@ -332,6 +332,10 @@ public final class CorpseGameTests implements FabricGameTest {
         CorpseEntity corpse = killCow(context);
         corpse.setOnFireFor(5);
         corpse.tick();
+        context.assertFalse(corpse.isRemoved(), "A burning corpse smoulders before it is consumed");
+        for (int i = 0; i < 40 && !corpse.isRemoved(); i++) {
+            corpse.tick();
+        }
         context.assertTrue(corpse.isRemoved(), "A burning corpse must be consumed");
         context.assertTrue(countOnGround(context, Items.COOKED_BEEF) > 0, "Fire must cook the beef");
         context.assertTrue(countOnGround(context, Items.BEEF) == 0, "No raw beef may survive the fire");

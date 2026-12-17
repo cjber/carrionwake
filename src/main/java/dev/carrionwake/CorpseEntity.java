@@ -59,7 +59,9 @@ public final class CorpseEntity extends Entity {
             "Color", "CollarColor", "Sheared", "MainGene", "HiddenGene", "HasLeftHorn",
             "HasRightHorn", "Age");
     private final List<ItemStack> loot = new ArrayList<>();
+    private static final int BURN_DELAY_TICKS = 30;
     private long deadline;
+    private int burnTicks;
     private LivingEntity appearance;
 
     public CorpseEntity(EntityType<? extends CorpseEntity> type, World world) {
@@ -188,9 +190,22 @@ public final class CorpseEntity extends Entity {
     public void tick() {
         super.tick();
         if (getWorld() instanceof ServerWorld world) {
-            if (Carrionwake.config().fireCooksCorpses && (isOnFire() || inLava(world))) {
-                burn(world, inLava(world));
-                return;
+            if (Carrionwake.config().fireCooksCorpses) {
+                if (inLava(world)) {
+                    burn(world, true);
+                    return;
+                }
+                if (isTouchingWater()) {
+                    burnTicks = 0;
+                }
+                if (isOnFire() || burnTicks > 0) {
+                    // Once lit the corpse burns for a moment, so players see it alight before it is cooked.
+                    setFireTicks(Math.max(getFireTicks(), 2));
+                    if (++burnTicks >= BURN_DELAY_TICKS) {
+                        burn(world, false);
+                    }
+                    return;
+                }
             }
             if (world.getTime() >= deadline) {
                 rise(world, null);

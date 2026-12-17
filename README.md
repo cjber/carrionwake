@@ -18,9 +18,9 @@ If the window runs out, a feral zombie rises where the body lay. It is named aft
 
 ![A feral zombie standing where the cow corpse rose.](docs/screenshots/feral-zombie.png)
 
-Fire is the other way to deal with a body. A burning body never rises, and its loot is cooked as it is released, so raw beef becomes steak. Lava destroys the body and its loot.
+Fire is the other way to deal with a body. A burning body smoulders for about a second and never rises, and its loot is cooked as it is released, so raw beef becomes steak. Lava destroys the body and its loot.
 
-![A cow corpse burns and leaves cooked beef on the grass.](docs/screenshots/burning-corpse.png)
+![A cow corpse on fire, a moment before it is cooked.](docs/screenshots/burning-corpse.png)
 
 Baby animals leave empty bodies that can still rise. Tamed pets leave no body and drop their loot normally. Bodies keep the animal's appearance, fall with gravity and float in water, and time keeps passing while you are away, so an overdue body rises as soon as its chunk loads again.
 

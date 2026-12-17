@@ -67,7 +67,7 @@ public final class CaptureClient implements ClientModInitializer {
             new Shot("config-in-use", Scene.CONFIG_TAMED_WOLF, false, 40, 5),
             new Shot("feral-zombie", Scene.FERAL_ZOMBIE, false, 40, 8),
             new Shot("countdown-hint", Scene.COUNTDOWN, true, 40, 20),
-            new Shot("burning-corpse", Scene.BURNING_CORPSE, false, 40, 6));
+            new Shot("burning-corpse", Scene.BURNING_CORPSE, false, 40, 8));
 
     private static boolean enabled;
     private static int state;
@@ -491,8 +491,10 @@ public final class CaptureClient implements ClientModInitializer {
                         0.5, surface - 0.3, 0.5));
                 case CONFIG_TAMED_WOLF -> execute(server, look(1.5, surface + EYE_HEIGHT, 3.8,
                         0.5, surface + 0.3, 0.5));
-                case COUNTDOWN, BURNING_CORPSE -> execute(server, look(1.5, surface + EYE_HEIGHT,
+                case COUNTDOWN -> execute(server, look(1.5, surface + EYE_HEIGHT,
                         3.8, 0.5, surface + 0.3, 0.5));
+                case BURNING_CORPSE -> execute(server, look(1.5, surface + 1.9, 6.5,
+                        0.5, surface + 0.6, 0.5));
                 case FERAL_ZOMBIE -> {
                     ServerWorld level = server.getOverworld();
                     for (ZombieEntity zombie : level.getEntitiesByClass(ZombieEntity.class,

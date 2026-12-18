@@ -1,6 +1,7 @@
 package dev.carrionwake.capture;
 
 import dev.carrionwake.CorpseEntity;
+import dev.carrionwake.FeralEntity;
 import java.io.File;
 import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
@@ -10,7 +11,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.tutorial.TutorialStep;
 import net.minecraft.client.util.ScreenshotRecorder;
-import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.resource.DataConfiguration;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.integrated.IntegratedServer;
@@ -38,9 +38,9 @@ public final class CaptureClient implements ClientModInitializer {
     private static final String WORLD_DIRECTORY = "carrionwake-capture";
     private static final long WORLD_SEED = 20261217L;
     private static final String LEADER = "Feral Cow";
-    private static final double CUE_DISTANCE = 4.35;
-    private static final double LUNGE_DISTANCE = 2.9;
-    private static final int LUNGE_FOV = 60;
+    /** How far the leader walks from where it rose before the picture is taken. */
+    private static final double STRIDE = 4.4;
+    private static final int WALK_FOV = 64;
     private static final int DEFAULT_FOV = 70;
     private static final double REACH = 3.0;
 
@@ -52,10 +52,10 @@ public final class CaptureClient implements ClientModInitializer {
         /** Run the shot's second function, named after it with _start. */
         START,
         /**
-         * Wait for the corpses to rise, run the shot's _cue function as the leader nears the camera and
-         * photograph the leader at a set distance.
+         * Wait for the leader to rise, run the shot's _cue function and photograph the leader once it has
+         * walked a set distance.
          */
-        LUNGE
+        WALK
     }
 
     private record Shot(String name, boolean showHud, int settleTicks, Trigger trigger,
@@ -63,7 +63,7 @@ public final class CaptureClient implements ClientModInitializer {
     }
 
     private static final List<Shot> SHOTS = List.of(
-            new Shot("feral-zombie", true, 100, Trigger.LUNGE, 0),
+            new Shot("feral-zombie", true, 100, Trigger.WALK, 0),
             new Shot("countdown-hint", true, 100, Trigger.NONE, 30),
             new Shot("harvest-loot", true, 100, Trigger.HARVEST, 60),
             new Shot("burning-corpse", false, 140, Trigger.START, 14),
@@ -80,8 +80,8 @@ public final class CaptureClient implements ClientModInitializer {
     private static int ticks;
     private static int shotIndex;
     private static int stage;
-    private static boolean lungeArmed;
-    private static boolean cued;
+    private static boolean walkArmed;
+    private static Vec3d risenAt;
     private static File pendingFile;
     private static String pendingName;
     private static int screenshotTicks;
@@ -91,7 +91,7 @@ public final class CaptureClient implements ClientModInitializer {
         enabled = System.getenv("CARRIONWAKE_CAPTURE") != null;
         if (enabled) {
             ClientTickEvents.END_CLIENT_TICK.register(CaptureClient::tick);
-            WorldRenderEvents.LAST.register(CaptureClient::captureLunge);
+            WorldRenderEvents.LAST.register(CaptureClient::captureWalk);
         }
     }
 
@@ -174,7 +174,7 @@ public final class CaptureClient implements ClientModInitializer {
                 client.options.tutorialStep = TutorialStep.NONE;
                 client.getTutorialManager().setStep(TutorialStep.NONE);
                 client.options.getFov().setValue(
-                        shot.trigger() == Trigger.LUNGE ? LUNGE_FOV : DEFAULT_FOV);
+                        shot.trigger() == Trigger.WALK ? WALK_FOV : DEFAULT_FOV);
                 run(server, "reset");
                 run(server, shot.name());
                 nextStage();
@@ -188,9 +188,9 @@ public final class CaptureClient implements ClientModInitializer {
                 switch (shot.trigger()) {
                     case HARVEST -> harvest(server);
                     case START -> run(server, shot.name() + "_start");
-                    case LUNGE -> {
-                        lungeArmed = true;
-                        cued = false;
+                    case WALK -> {
+                        walkArmed = true;
+                        risenAt = null;
                     }
                     default -> {
                     }
@@ -198,7 +198,7 @@ public final class CaptureClient implements ClientModInitializer {
                 nextStage();
             }
             case 2 -> {
-                if (lungeArmed) {
+                if (walkArmed) {
                     return;
                 }
                 if (pendingFile == null) {
@@ -246,26 +246,25 @@ public final class CaptureClient implements ClientModInitializer {
     }
 
     /**
-     * Runs as each frame finishes drawing, so the picture matches the distance it was taken at. The
-     * camera stays still and the leader runs at a villager behind it.
+     * Runs as each frame finishes drawing, so the picture matches where the leader is in it. The camera
+     * stays still while the leader crosses the view on its way to a villager outside it.
      */
-    private static void captureLunge(WorldRenderContext context) {
-        if (!lungeArmed) {
+    private static void captureWalk(WorldRenderContext context) {
+        if (!walkArmed) {
             return;
         }
         MinecraftClient client = MinecraftClient.getInstance();
-        Vec3d eye = context.camera().getPos();
-        for (ZombieEntity zombie : context.world().getEntitiesByClass(ZombieEntity.class,
+        for (FeralEntity feral : context.world().getEntitiesByClass(FeralEntity.class,
                 client.player.getBoundingBox().expand(16.0),
                 found -> found.hasCustomName() && LEADER.equals(found.getCustomName().getString()))) {
-            double distance = zombie.getLerpedPos(context.tickDelta()).subtract(eye).horizontalLength();
+            Vec3d at = feral.getLerpedPos(context.tickDelta());
             String shot = SHOTS.get(shotIndex).name();
-            if (!cued && distance < CUE_DISTANCE) {
-                cued = true;
+            if (risenAt == null) {
+                risenAt = at;
                 run(client.getServer(), shot + "_cue");
             }
-            if (distance < LUNGE_DISTANCE) {
-                lungeArmed = false;
+            if (at.subtract(risenAt).horizontalLength() >= STRIDE) {
+                walkArmed = false;
                 beginScreenshot(client, shot + ".png");
             }
             return;

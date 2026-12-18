@@ -306,7 +306,7 @@ public final class CorpseEntity extends Entity {
     }
 
     @Override
-    public boolean isAttackable() {
+    public boolean canBeHitByProjectile() {
         return false;
     }
 

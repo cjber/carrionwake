@@ -21,9 +21,9 @@ Run all cells by repeating the matching line for each cell, one at a time. `buil
 ## Conventions
 
 - Pure rules and config parsing live in `CarrionRules` and `ConfigLoader`, free of Minecraft types, with unit tests under `src/test`.
-- World behaviour and every README promise get a gametest in `src/gametest`, wrapped per loader in `<loader>/src/gametest` and run with `:<loader>:<version>:runGameTest`.
+- World behaviour and every README promise get a gametest in `src/gametest`, wrapped per loader in `<loader>/src/gametest` and run with `:<loader>:<version>:runGameTest`. Every cell runs the same 33 tests; the report of 1.21.11 and 26.4.1 lists 34 because the game itself adds `minecraft:always_pass` there.
 - Tunables live in `CarrionConfig` and `config/carrionwake.json`; the mod works with no file present.
-- Client rendering lives in `src/client`; corpse state is synced through the tracked `LOOK` tag.
+- Client rendering lives in `src/main` (`CorpseRenderer`, `FeralRenderer`); corpse state is synced through the tracked `LOOK` tag.
 - Advancements use `minecraft:impossible` triggers granted explicitly by `CorpseEntity`, because 1.20.1 has no public API to register custom criteria.
 - Which mobs leave corpses is data: animals by default, `carrionwake:no_corpse` removes a type and `carrionwake:leaves_corpse` adds a non-animal type (1.20.1 tag directory is `tags/entity_types`).
 - Which feral body an animal rises with is data too: the `carrionwake:rises_as/<family>` tags map species to a `FeralFamily`; a species in none rises as a hound. On the client each species has a `FeralSkin`: its family's model in `FeralModels` with its own extra parts, and its own texture and eyes layer under `textures/entity/feral/<species>.png`. A species without a skin wears its family's first. `FeralSkinTexturesTest` checks every tagged species has both textures.

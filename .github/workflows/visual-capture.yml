@@ -26,7 +26,7 @@ jobs:
           java-version: '25'
           cache: gradle
           cache-dependency-path: |
-            *.gradle
+            **/*.gradle.kts
             gradle.properties
             gradle/wrapper/gradle-wrapper.properties
       - uses: cjber/forever-core/.github/actions/mod-visual-proof@c8814205f3234b416df05937c8ca78c87b75e9e4 # main

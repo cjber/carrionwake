@@ -5,8 +5,8 @@ public final class CarrionwakeClient {
     }
 
     public static void init(CarrionClientPlatform platform) {
-        platform.registerRenderer(Carrionwake.CORPSE, CorpseRenderer::new);
-        platform.registerRenderer(Carrionwake.FERAL, FeralRenderer::new);
+        platform.registerRenderer(Carrionwake.CORPSE_REF, CorpseRenderer::new);
+        platform.registerRenderer(Carrionwake.FERAL_REF, FeralRenderer::new);
         for (FeralSkin skin : FeralSkin.values()) {
             platform.registerModelLayer(skin.layer(), () -> FeralModels.of(skin));
         }

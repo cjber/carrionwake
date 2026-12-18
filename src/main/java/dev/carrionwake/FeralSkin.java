@@ -53,7 +53,7 @@ enum FeralSkin {
 
     FeralSkin(FeralFamily family, String species) {
         this.family = family;
-        this.species = Ids.of(species);
+        this.species = Ids.of("minecraft", species);
         String path = "textures/entity/feral/" + species;
         this.texture = Ids.of(path + ".png");
         this.eyes = Ids.of(path + "_eyes.png");

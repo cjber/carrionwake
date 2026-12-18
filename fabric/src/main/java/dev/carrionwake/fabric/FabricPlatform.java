@@ -32,7 +32,7 @@ public final class FabricPlatform implements CarrionPlatform {
     }
 
     @Override
-    public <T extends Entity> void registerEntity(String name, EntityType.Builder<T> builder,
+    public <T extends Entity> Supplier<EntityType<T>> registerEntity(String name, EntityType.Builder<T> builder,
             Consumer<EntityType<T>> onRegistered) {
         ResourceLocation id = dev.carrionwake.Ids.of(name);
         //? if >=1.21.11 {
@@ -43,6 +43,7 @@ public final class FabricPlatform implements CarrionPlatform {
         //?}
         Registry.register(BuiltInRegistries.ENTITY_TYPE, id, type);
         onRegistered.accept(type);
+        return () -> type;
     }
 
     @Override

@@ -32,9 +32,9 @@ public final class ForgeClientEvents {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         ensureInitialized();
-        for (Map.Entry<EntityType<? extends Entity>, EntityRendererProvider<?>> entry
+        for (Map.Entry<java.util.function.Supplier<? extends EntityType<? extends Entity>>, EntityRendererProvider<?>> entry
                 : PLATFORM.renderers.entrySet()) {
-            event.registerEntityRenderer((EntityType) entry.getKey(), entry.getValue());
+            event.registerEntityRenderer((EntityType) entry.getKey().get(), entry.getValue());
         }
     }
 

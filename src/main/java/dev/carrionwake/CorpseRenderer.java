@@ -76,6 +76,7 @@ final class CorpseRenderer extends EntityRenderer<CorpseEntity> {
             state.animalWidth = animal.getBbWidth();
             state.animalHeight = animal.getBbHeight();
             state.appearanceState = entityRenderDispatcher.extractEntity(animal, tickDelta);
+            state.appearanceState.lightCoords = state.lightCoords;
         }
     }
 

@@ -14,6 +14,8 @@ public final class Carrionwake {
     public static final String MOD_ID = "carrionwake";
     public static EntityType<CorpseEntity> CORPSE;
     public static EntityType<FeralEntity> FERAL;
+    public static java.util.function.Supplier<EntityType<CorpseEntity>> CORPSE_REF;
+    public static java.util.function.Supplier<EntityType<FeralEntity>> FERAL_REF;
     /** Dropped by ferals: the marrow that kept a dead animal moving. */
     public static Item CARRION_MARROW;
     /** Used on a corpse, it stops the corpse rising. */
@@ -44,11 +46,11 @@ public final class Carrionwake {
         platform = loaderPlatform;
         config = ConfigLoader.loadOrCreate(platform.configDir().resolve(ConfigLoader.FILE_NAME));
 
-        platform.registerEntity("corpse", EntityType.Builder
+        CORPSE_REF = platform.registerEntity("corpse", EntityType.Builder
                 .of(CorpseEntity::new, MobCategory.MISC)
                 .sized(1.25F, 0.65F)
-                .clientTrackingRange(128), type -> CORPSE = type);
-        platform.registerEntity("feral_zombie", EntityType.Builder
+                .clientTrackingRange(8), type -> CORPSE = type);
+        FERAL_REF = platform.registerEntity("feral_zombie", EntityType.Builder
                 .of(FeralEntity::new, MobCategory.MONSTER)
                 .sized(0.6F, 1.95F)
                 .clientTrackingRange(8), type -> {

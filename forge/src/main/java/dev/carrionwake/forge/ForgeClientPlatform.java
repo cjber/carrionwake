@@ -11,13 +11,14 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 
 public final class ForgeClientPlatform implements CarrionClientPlatform {
-    final Map<EntityType<? extends Entity>, EntityRendererProvider<?>> renderers = new LinkedHashMap<>();
+    final Map<Supplier<? extends EntityType<? extends Entity>>, EntityRendererProvider<?>> renderers = new LinkedHashMap<>();
     final Map<ModelLayerLocation, Supplier<LayerDefinition>> layers = new LinkedHashMap<>();
 
     @Override
-    public <T extends Entity> void registerRenderer(EntityType<? extends T> type,
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public <T extends Entity> void registerRenderer(Supplier<? extends EntityType<? extends T>> type,
                                                     EntityRendererProvider<T> provider) {
-        renderers.put(type, provider);
+        renderers.put((Supplier) type, provider);
     }
 
     @Override

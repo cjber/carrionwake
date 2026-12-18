@@ -122,6 +122,7 @@ tasks.processResources {
             "id" to modId,
             "name" to "Carrionwake",
             "minecraft" to minecraft,
+            "neoforge" to neoforgeVersion.toString(),
         )
     }
 }

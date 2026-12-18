@@ -14,7 +14,8 @@ import net.minecraft.world.item.Item;
 public interface CarrionPlatform {
     Path configDir();
 
-    <T extends Entity> void registerEntity(String name, EntityType.Builder<T> builder,
+    /** Registers the type and returns a reference that resolves once the loader has registered it. */
+    <T extends Entity> Supplier<EntityType<T>> registerEntity(String name, EntityType.Builder<T> builder,
             Consumer<EntityType<T>> onRegistered);
 
     void registerAttribute(EntityType<? extends LivingEntity> type, AttributeSupplier attributes);

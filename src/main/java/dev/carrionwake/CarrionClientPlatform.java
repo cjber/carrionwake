@@ -9,7 +9,7 @@ import net.minecraft.world.entity.EntityType;
 
 /** Client-only registration hooks, kept apart so dedicated servers never load client types. */
 public interface CarrionClientPlatform {
-    <T extends Entity> void registerRenderer(EntityType<? extends T> type, EntityRendererProvider<T> provider);
+    <T extends Entity> void registerRenderer(Supplier<? extends EntityType<? extends T>> type, EntityRendererProvider<T> provider);
 
     void registerModelLayer(ModelLayerLocation location, Supplier<LayerDefinition> definition);
 }

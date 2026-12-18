@@ -29,7 +29,6 @@ public final class NeoForgePlatform implements CarrionPlatform {
             DeferredRegister.create(Registries.ENTITY_TYPE, Carrionwake.MOD_ID);
     private final DeferredRegister<Item> items =
             DeferredRegister.create(Registries.ITEM, Carrionwake.MOD_ID);
-    private static final Map<EntityType<?>, net.neoforged.neoforge.registries.DeferredHolder<EntityType<?>, ? extends EntityType<?>>> HOLDERS = new HashMap<>();
     private final Map<EntityType<? extends LivingEntity>, AttributeSupplier> attributes = new HashMap<>();
     private final List<Supplier<? extends Item>> ingredients = new ArrayList<>();
     private final List<Supplier<? extends Item>> food = new ArrayList<>();
@@ -48,27 +47,18 @@ public final class NeoForgePlatform implements CarrionPlatform {
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public <T extends Entity> void registerEntity(String name, EntityType.Builder<T> builder,
+    public <T extends Entity> Supplier<EntityType<T>> registerEntity(String name, EntityType.Builder<T> builder,
             Consumer<EntityType<T>> onRegistered) {
-        net.neoforged.neoforge.registries.DeferredHolder[] holderRef =
-                new net.neoforged.neoforge.registries.DeferredHolder[1];
-        holderRef[0] = entityTypes.register(name, () -> {
+        return (Supplier) entityTypes.register(name, () -> {
             //? if >=1.21.11 {
             /*EntityType<T> type = builder.build(net.minecraft.resources.ResourceKey.create(
                     Registries.ENTITY_TYPE, dev.carrionwake.Ids.of(name)));
             *///?} else {
             EntityType<T> type = builder.build(Carrionwake.MOD_ID + ":" + name);
             //?}
-            HOLDERS.put(type, holderRef[0]);
             onRegistered.accept(type);
             return type;
         });
-    }
-
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    static net.neoforged.neoforge.registries.DeferredHolder<EntityType<?>, ? extends EntityType<?>> holder(
-            EntityType<?> type) {
-        return HOLDERS.get(type);
     }
 
     @Override

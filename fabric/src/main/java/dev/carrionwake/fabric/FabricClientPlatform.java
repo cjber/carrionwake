@@ -22,8 +22,9 @@ import net.minecraft.world.entity.EntityType;
 public final class FabricClientPlatform implements CarrionClientPlatform {
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public <T extends Entity> void registerRenderer(EntityType<? extends T> type,
+    public <T extends Entity> void registerRenderer(java.util.function.Supplier<? extends EntityType<? extends T>> typeRef,
                                                     EntityRendererProvider<T> provider) {
+        EntityType<? extends T> type = typeRef.get();
         //? if >=26.1 {
         /*ResourceKey key = ResourceKey.create(ClientRegistries.ENTITY_RENDERER, EntityType.getKey(type));
         Registry.register((net.minecraft.core.WritableRegistry) BuiltInClientRegistries.ENTITY_RENDERER,

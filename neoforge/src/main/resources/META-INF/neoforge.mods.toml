@@ -16,7 +16,7 @@ config = "carrionwake.mixins.json"
 [[dependencies.${id}]]
 modId = "neoforge"
 type = "required"
-versionRange = "[21.1,)"
+versionRange = "[${neoforge},)"
 ordering = "NONE"
 side = "BOTH"
 

@@ -41,10 +41,10 @@ public final class NeoForgeClientEvents {
         net.neoforged.neoforge.client.registries.DependentDeferredRegister.EntityRenderers registry =
                 net.neoforged.neoforge.client.registries.DependentDeferredRegister
                         .createEntityRenderers(Carrionwake.MOD_ID);
-        for (Map.Entry<EntityType<? extends Entity>, EntityRendererProvider<?>> entry
+        for (Map.Entry<Supplier<? extends EntityType<? extends Entity>>, EntityRendererProvider<?>> entry
                 : PLATFORM.renderers.entrySet()) {
             registry.registerRenderer(
-                    (net.neoforged.neoforge.registries.DeferredHolder) NeoForgePlatform.holder(entry.getKey()),
+                    (net.neoforged.neoforge.registries.DeferredHolder) entry.getKey(),
                     (EntityRendererProvider) entry.getValue());
         }
         registry.register(modBus);
@@ -54,9 +54,9 @@ public final class NeoForgeClientEvents {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         ensureInitialized();
-        for (Map.Entry<EntityType<? extends Entity>, EntityRendererProvider<?>> entry
+        for (Map.Entry<Supplier<? extends EntityType<? extends Entity>>, EntityRendererProvider<?>> entry
                 : PLATFORM.renderers.entrySet()) {
-            event.registerEntityRenderer((EntityType) entry.getKey(), entry.getValue());
+            event.registerEntityRenderer((EntityType) entry.getKey().get(), entry.getValue());
         }
     }
     //?}

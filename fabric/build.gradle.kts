@@ -90,9 +90,6 @@ loom {
     }
 }
 
-tasks.withType<JavaCompile>().configureEach {
-}
-
 java {
     withSourcesJar()
     sourceCompatibility = JavaVersion.toVersion(javaVersion)

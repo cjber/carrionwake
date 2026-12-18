@@ -20,8 +20,6 @@ architectury {
 
 sourceSets {
     main {
-        // The client renderer lives with the shared code until the loader split.
-        java.srcDir("src/client/java")
         val variant = rootProject.file("src/main/resources-$minecraft")
         if (variant.isDirectory) {
             resources.srcDir(variant)
@@ -31,6 +29,13 @@ sourceSets {
         compileClasspath += sourceSets["main"].output + configurations.compileClasspath.get()
         runtimeClasspath += output + compileClasspath + configurations.runtimeClasspath.get()
     }
+}
+
+// 1.20.1 reads plural data directories and later versions the singular ones; ship only the set the cell reads.
+tasks.processResources {
+    val legacy = listOf("advancements", "loot_tables", "recipes", "tags/entity_types")
+    val current = listOf("advancement", "loot_table", "recipe", "tags/entity_type")
+    exclude((if (minecraft == "1.20.1") current else legacy).map { "data/carrionwake/$it/**" })
 }
 
 dependencies {

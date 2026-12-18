@@ -68,9 +68,10 @@ final class FeralRenderer extends MobRenderer<FeralEntity, FeralModel> {
         Minecraft client = Minecraft.getInstance();
         return feral.hasCustomName()
                 && (feral.isCustomNameVisible() || feral == entityRenderDispatcher.crosshairPickEntity)
+                && !ClientHud.hidden(client)
                 && feral != client.getCameraEntity()
                 && client.player != null && !feral.isInvisibleTo(client.player)
-                && !feral.isPassenger();
+                && !feral.isVehicle();
     }
 
     @Override
@@ -149,9 +150,10 @@ final class FeralRenderer extends MobRenderer<FeralEntity, FeralModel> {
         Minecraft client = Minecraft.getInstance();
         return feral.hasCustomName()
                 && (feral.isCustomNameVisible() || feral == entityRenderDispatcher.crosshairPickEntity)
+                && !ClientHud.hidden(client)
                 && feral != client.getCameraEntity()
                 && client.player != null && !feral.isInvisibleTo(client.player)
-                && !feral.isPassenger();
+                && !feral.isVehicle();
     }
 
     @Override

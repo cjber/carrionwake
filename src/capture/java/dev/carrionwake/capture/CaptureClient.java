@@ -76,16 +76,18 @@ public final class CaptureClient implements ClientModInitializer {
 
     private static final List<Shot> SHOTS = List.of(
             new Shot("feral-zombie", true, 100, Trigger.WALK, 0),
+            new Shot("feral-outbreak", false, 100, Trigger.NONE, 10),
+            new Shot("blighted-corpse", true, 60, Trigger.NONE, 20),
             new Shot("countdown-hint", true, 100, Trigger.NONE, 30),
             new Shot("harvest-loot", true, 100, Trigger.HARVEST, 60),
+            new Shot("grave-salt", true, 100, Trigger.NONE, 30),
             new Shot("burning-corpse", false, 140, Trigger.START, 14),
             new Shot("floating-corpse", false, 180, Trigger.NONE, 5),
             new Shot("config-in-use", false, 100, Trigger.NONE, 5),
             new Shot("ferals-farm", true, 100, Trigger.NONE, 5),
             new Shot("ferals-mounts", true, 100, Trigger.NONE, 5),
             new Shot("ferals-wild", true, 100, Trigger.NONE, 5),
-            new Shot("ferals-giants", true, 100, Trigger.NONE, 5),
-            new Shot("ferals-small", true, 100, Trigger.NONE, 5));
+            new Shot("marrow-and-broth", false, 100, Trigger.NONE, 5));
 
     private static boolean enabled;
     private static int state;

@@ -9,8 +9,8 @@ if [ -z "${JAVA_HOME:-}" ] && [ -x /usr/lib/jvm/java-27-openjdk/bin/java ]; then
   export JAVA_HOME=/usr/lib/jvm/java-27-openjdk
 fi
 
-shots=(feral-zombie countdown-hint harvest-loot burning-corpse floating-corpse config-in-use
-  ferals-farm ferals-mounts ferals-wild ferals-giants ferals-small)
+shots=(feral-zombie feral-outbreak blighted-corpse countdown-hint harvest-loot grave-salt
+  burning-corpse floating-corpse config-in-use ferals-farm ferals-mounts ferals-wild marrow-and-broth)
 rm -rf run/saves/carrionwake-capture
 mkdir -p run/config run/screenshots docs/screenshots
 for shot in "${shots[@]}"; do
@@ -25,7 +25,9 @@ cat > run/config/carrionwake.json <<'EOF'
   "babyAnimalsLeaveCorpses": true,
   "tamedAnimalsLeaveCorpses": true,
   "fireCooksCorpses": true,
-  "showCountdown": true
+  "showCountdown": true,
+  "feralsHuntAnimals": true,
+  "blightedSeconds": 20
 }
 EOF
 

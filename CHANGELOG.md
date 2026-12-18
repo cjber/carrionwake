@@ -4,12 +4,20 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- Ferals hunt animals that leave bodies. A body left by a feral's kill gives off sculk souls and rises after 10 seconds. Turn hunting off with `feralsHuntAnimals` and set the shorter window with `blightedSeconds`.
+- Ferals drop Carrion Marrow. Craft it with bone meal into Grave Salt, or with a brown mushroom and a bowl into Bone Broth.
+- Grave Salt used on a body stops it from rising and keeps its loot until collected. The Laid to Rest advancement marks the first one.
+- Bone Broth fills six hunger and gives ten seconds of Regeneration.
+- Entity type tags `carrionwake:rises_as/<body>` choose which feral body an animal rises with.
+
 ### Changed
 
-- A risen animal now looks like a rotting version of itself: it keeps its own shape, with greyed hide, bare ribs, torn skin and glowing eyes.
+- Ferals rise in six bodies of their own, each with hand drawn art: cattle, swine, sheep and goats, fowl, mounts and hounds, scaled to the animal they came from.
 - A baby animal rises as a small feral, quick like a baby zombie.
-- Skeleton horses and zombie horses no longer leave a body; they drop their loot as normal.
-- The mod icon is now a feral cow.
+- Skeleton horses, zombie horses, bees, axolotls, frogs, turtles, striders and sniffers no longer leave a body; they drop their loot as normal.
+- The mod icon is now the head of a risen cow.
 
 ### Fixed
 

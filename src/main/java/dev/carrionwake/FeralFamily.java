@@ -25,11 +25,7 @@ public enum FeralFamily {
 
     FeralFamily(float modelHeight) {
         this.modelHeight = modelHeight;
-        this.tag = TagKey.of(RegistryKeys.ENTITY_TYPE, new Identifier(Carrionwake.MOD_ID, "rises_as/" + id()));
-    }
-
-    public String id() {
-        return name().toLowerCase(Locale.ROOT);
+        this.tag = TagKey.of(RegistryKeys.ENTITY_TYPE, new Identifier(Carrionwake.MOD_ID, "rises_as/" + name().toLowerCase(Locale.ROOT)));
     }
 
     public float modelHeight() {

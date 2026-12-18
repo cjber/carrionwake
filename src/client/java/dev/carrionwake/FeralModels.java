@@ -24,7 +24,7 @@ final class FeralModels {
             case FOWL -> fowl(skin);
             case HORSE -> horse(skin);
             case HOUND -> hound(skin);
-            case BEAR -> bear(skin);
+            case BEAR -> bear();
         };
     }
 
@@ -450,7 +450,7 @@ final class FeralModels {
         return TexturedModelData.of(data, 64, 64);
     }
 
-    private static TexturedModelData bear(FeralSkin skin) {
+    private static TexturedModelData bear() {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
         ModelPartData frame = root.addChild("frame", ModelPartBuilder.create(),

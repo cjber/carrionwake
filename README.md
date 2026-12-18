@@ -26,7 +26,7 @@ Harvesting three sheep corpses in time drops their wool and mutton and earns the
 
 ## Every animal rises as its own kind
 
-A body left too long loses its loot and rises as a feral, named after its animal, so a cow becomes a Feral Cow. Ferals come in seven bodies, cattle, swine, sheep and goats, fowl, mounts, hounds and bears, and every species keeps its own look: a fox stays orange with black socks, a panda keeps its patches, a goat its horns and beard, and mushrooms rot on a mooshroom's back. They are faster than zombies, larger animals make tougher ones, and babies rise as small, quick ferals. On Peaceful the body decays and nothing rises.
+A body left too long loses its loot and rises as a feral, named after its animal, so a cow becomes a Feral Cow. Ferals come in seven bodies (cattle, swine, sheep and goats, fowl, mounts, hounds and bears), and every species keeps its own look: a fox stays orange with black socks, a panda keeps its patches, a goat its horns and beard, and mushrooms rot on a mooshroom's back. They are faster than zombies, larger animals make tougher ones, and babies rise as small, quick ferals. On Peaceful the body decays and nothing rises.
 
 ![A Feral Cow, Mooshroom, Pig, Sheep, Goat and Chicken closing on a fenced pen at sunset, past a cow they killed](docs/screenshots/ferals-farm.png)
 
@@ -38,7 +38,7 @@ Mounts rise on one long necked body with a bare skull, each in its own coat, and
 
 ![A Feral Wolf, Fox, Cat, Ocelot, Rabbit, Polar Bear and Panda around a dead fox in a snowy spruce wood at dusk](docs/screenshots/ferals-wild.png)
 
-Wolves, foxes, cats and rabbits rise as lean hounds, polar bears and pandas as heavy bears, and each keeps its coat.
+Wolves, foxes, cats and rabbits rise as lean hounds, polar bears and pandas as bulky bears, and each keeps its coat.
 
 ![A Feral Cow and more ferals running over a hilltop at sunset, past a cow corpse on its back](docs/screenshots/feral-zombie.png)
 

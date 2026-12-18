@@ -16,12 +16,12 @@ Shared code lives in `src/main`; loader adapters sit behind `CarrionPlatform` an
 ./scripts/capture.sh
 ```
 
-`build` compiles and packages the cell's jar; `test` runs the shared JUnit tests. Build and test one cell at a time on this workstation, and run `./gradlew --stop` when done. `scripts/capture.sh` rebuilds the screenshots in and around a plains village of a fixed seed on Xvfb using the test-only `capture` source set under `src/capture`, which is not packaged in the jar. Each shot is staged by the function of the same name in `src/capture/resources/data/carrionwake_capture/functions`. A signed `vX.Y.Z` tag on `main` triggers the release workflow, which builds every cell and publishes each jar with its own Minecraft version and loader.
+Run all cells by repeating the matching line for each cell, one at a time. `build` compiles and packages the cell's jar; `test` runs the shared JUnit tests. Build and test one cell at a time on this workstation, and run `./gradlew --stop` when done. `scripts/capture.sh` rebuilds the screenshots in and around a plains village of a fixed seed on Xvfb using the test-only `capture` source set under `fabric/src/capture` (1.21.1 Fabric cell), which is not packaged in the jar. Each shot is staged by the function of the same name in `fabric/src/capture/resources/data/carrionwake_capture/function`. A signed `vX.Y.Z` tag on `main` triggers the release workflow, which builds every cell and publishes each jar with its own Minecraft version and loader.
 
 ## Conventions
 
 - Pure rules and config parsing live in `CarrionRules` and `ConfigLoader`, free of Minecraft types, with unit tests under `src/test`.
-- World behaviour and every README promise get a Fabric gametest under `src/gametest`.
+- World behaviour and every README promise get a gametest in `src/gametest`, wrapped per loader in `<loader>/src/gametest` and run with `:<loader>:<version>:runGameTest`.
 - Tunables live in `CarrionConfig` and `config/carrionwake.json`; the mod works with no file present.
 - Client rendering lives in `src/client`; corpse state is synced through the tracked `LOOK` tag.
 - Advancements use `minecraft:impossible` triggers granted explicitly by `CorpseEntity`, because 1.20.1 has no public API to register custom criteria.

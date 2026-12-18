@@ -112,7 +112,7 @@ Carrionwake is built for every cell in this matrix from one source tree:
 | 26.4.1 | Fabric | Fabric Loader 0.20.1 or newer and Fabric API | 25 |
 | 26.4.1 | NeoForge | NeoForge 26.4.1.1-beta | 25 |
 
-Install it on both the client and the server for multiplayer. Entity type tags under `data/carrionwake/tags/entity_types/` let data packs and other mods change which mobs leave bodies and how they rise. Players are never affected.
+Install it on both the client and the server for multiplayer. Entity type tags under `data/carrionwake/tags/entity_type/` (`entity_types/` on 1.20.1) let data packs and other mods change which mobs leave bodies and how they rise. Players are never affected.
 
 - `carrionwake:no_corpse`: mobs that drop their loot as normal. This wins over everything else. Skeleton horses, zombie horses, camel husks, happy ghasts, nautiluses, zombie nautiluses, armadillos, bees, axolotls, frogs, turtles, striders and sniffers are in it by default.
 - `carrionwake:leaves_corpse`: mobs that are not animals but should leave a body, for example `minecraft:iron_golem` or a modded creature.

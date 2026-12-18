@@ -13,7 +13,6 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.passive.AbstractHorseEntity;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.passive.TameableEntity;
@@ -302,13 +301,18 @@ public final class CorpseEntity extends Entity {
             discard();
             return;
         }
-        ZombieEntity zombie = EntityType.ZOMBIE.create(world);
+        FeralEntity zombie = Carrionwake.FERAL.create(world);
         if (zombie == null) {
             discard();
             return;
         }
         zombie.refreshPositionAndAngles(getX(), getY(), getZ(), getYaw(), 0);
         zombie.setCustomName(feralName());
+        Identifier species = Identifier.tryParse(dataTracker.get(LOOK).getString("Species"));
+        if (species != null) {
+            zombie.setSpecies(species);
+        }
+        zombie.setBaby(dataTracker.get(LOOK).getCompound("Model").getInt("Age") < 0);
         double speed = Carrionwake.config().feralZombieSpeed;
         zombie.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(speed);
         double health = feralHealth();

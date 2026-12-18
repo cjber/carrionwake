@@ -61,7 +61,12 @@ public final class CaptureClient implements ClientModInitializer {
             new Shot("harvest-loot", true, 100, Trigger.HARVEST, 60),
             new Shot("burning-corpse", false, 140, Trigger.START, 14),
             new Shot("floating-corpse", false, 180, Trigger.NONE, 5),
-            new Shot("config-in-use", false, 100, Trigger.NONE, 5));
+            new Shot("config-in-use", false, 100, Trigger.NONE, 5),
+            new Shot("ferals-farm", true, 100, Trigger.NONE, 5),
+            new Shot("ferals-mounts", true, 100, Trigger.NONE, 5),
+            new Shot("ferals-wild", true, 100, Trigger.NONE, 5),
+            new Shot("ferals-giants", true, 100, Trigger.NONE, 5),
+            new Shot("ferals-small", true, 100, Trigger.NONE, 5));
 
     private static boolean enabled;
     private static int state;
@@ -228,7 +233,7 @@ public final class CaptureClient implements ClientModInitializer {
     }
 
     /**
-     * Runs as each frame finishes drawing. The camera turns with the risen zombie, whose name shows
+     * Runs as each frame finishes drawing. The camera turns and tilts with the risen zombie, whose name shows
      * only while the crosshair is on it, and photographs it at a set distance.
      */
     private static void captureLunge(WorldRenderContext context) {
@@ -248,6 +253,10 @@ public final class CaptureClient implements ClientModInitializer {
             float yaw = (float) Math.toDegrees(Math.atan2(-toZombie.x, toZombie.z));
             client.player.setYaw(yaw);
             client.player.prevYaw = yaw;
+            double toBody = toZombie.y + zombie.getHeight() / 2.0;
+            float pitch = (float) -Math.toDegrees(Math.atan2(toBody, toZombie.horizontalLength()));
+            client.player.setPitch(pitch);
+            client.player.prevPitch = pitch;
         }
     }
 

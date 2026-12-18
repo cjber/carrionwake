@@ -6,6 +6,9 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Changed
 
+- A risen animal now looks like a rotting version of itself: it keeps its own shape, with greyed hide, bare ribs, torn skin and glowing eyes.
+- A baby animal rises as a small feral, quick like a baby zombie.
+- Skeleton horses and zombie horses no longer leave a body; they drop their loot as normal.
 - The mod icon is now a feral cow.
 
 ### Fixed

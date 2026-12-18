@@ -8,5 +8,11 @@
   "advancements.carrionwake.still_fresh.title": "Still Fresh",
   "advancements.carrionwake.still_fresh.description": "Harvest a corpse before its time runs out.",
   "advancements.carrionwake.wake_the_dead.title": "Wake the Dead",
-  "advancements.carrionwake.wake_the_dead.description": "Leave a corpse to rise as a feral zombie."
+  "advancements.carrionwake.wake_the_dead.description": "Leave a corpse to rise as a feral zombie.",
+  "item.carrionwake.carrion_marrow": "Carrion Marrow",
+  "item.carrionwake.grave_salt": "Grave Salt",
+  "item.carrionwake.bone_broth": "Bone Broth",
+  "message.carrionwake.salted": "Salted, it will not rise",
+  "advancements.carrionwake.laid_to_rest.title": "Laid to Rest",
+  "advancements.carrionwake.laid_to_rest.description": "Salt a corpse so it never rises."
 }

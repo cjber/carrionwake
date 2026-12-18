@@ -483,14 +483,14 @@ public final class CorpseGameTests implements FabricGameTest {
         return corpses.get(0);
     }
 
-    private static void expire(CorpseEntity corpse, TestContext context) {
+    static void expire(CorpseEntity corpse, TestContext context) {
         NbtCompound data = corpse.writeNbt(new NbtCompound());
         data.putLong("Deadline", context.getWorld().getTime());
         corpse.readNbt(data);
         corpse.tick();
     }
 
-    private static boolean advancementDone(ServerPlayerEntity player, String path) {
+    static boolean advancementDone(ServerPlayerEntity player, String path) {
         Advancement advancement = player.getServer().getAdvancementLoader()
                 .get(new Identifier("carrionwake", path));
         if (advancement == null) return false;
@@ -498,7 +498,7 @@ public final class CorpseGameTests implements FabricGameTest {
         return progress.isDone();
     }
 
-    private static CorpseEntity reload(TestContext context, CorpseEntity original) {
+    static CorpseEntity reload(TestContext context, CorpseEntity original) {
         NbtCompound saved = new NbtCompound();
         context.assertTrue(original.saveNbt(saved), "Corpse must serialize");
         original.discard();

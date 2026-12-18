@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {"item": "carrionwake:carrion_marrow"},
+    {"item": "minecraft:bone_meal"}
+  ],
+  "result": {"item": "carrionwake:grave_salt", "count": 2}
+}

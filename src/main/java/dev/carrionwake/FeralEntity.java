@@ -3,10 +3,12 @@ package dev.carrionwake;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.ZombieEntity;
+import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
@@ -73,8 +75,12 @@ public class FeralEntity extends ZombieEntity {
         return false;
     }
 
+    /** After players and villagers, a feral hunts the animals that would rise from their own corpses. */
     @Override
-    public Identifier getLootTableId() {
-        return EntityType.ZOMBIE.getLootTableId();
+    protected void initCustomGoals() {
+        super.initCustomGoals();
+        targetSelector.add(4, new ActiveTargetGoal<>(this, AnimalEntity.class, true,
+                animal -> Carrionwake.config().feralsHuntAnimals && CorpseEntity.canLeaveCorpse(animal)
+                        && !CorpseEntity.isTamed(animal)));
     }
 }

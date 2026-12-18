@@ -22,4 +22,4 @@ summon carrionwake:feral_zombie 141.4 64 305.2 {Species:"minecraft:sheep",NoAI:1
 summon carrionwake:feral_zombie 139.6 64 298.9 {Species:"minecraft:goat",NoAI:1b,Silent:1b,Rotation:[190f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.goat"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
 summon carrionwake:feral_zombie 143.6 64 302.4 {Species:"minecraft:chicken",NoAI:1b,Silent:1b,Rotation:[230f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.chicken"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
 execute as @e[tag=prey] run damage @s 100 minecraft:mob_attack by @e[tag=hunter,limit=1]
-tp @a 149.2 66.4 301.0 100 13
+tp @a 147.4 65.9 301.6 102 17

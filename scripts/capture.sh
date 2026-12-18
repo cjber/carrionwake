@@ -9,7 +9,7 @@ if [ -z "${JAVA_HOME:-}" ] && [ -x /usr/lib/jvm/java-27-openjdk/bin/java ]; then
   export JAVA_HOME=/usr/lib/jvm/java-27-openjdk
 fi
 
-shots=(feral-zombie feral-outbreak feral-outbreak-torch blighted-corpse countdown-hint harvest-loot grave-salt
+shots=(feral-zombie feral-outbreak blighted-corpse countdown-hint harvest-loot grave-salt
   burning-corpse floating-corpse config-in-use ferals-farm ferals-mounts ferals-wild marrow-and-broth)
 rm -rf run/saves/carrionwake-capture
 mkdir -p run/config run/screenshots docs/screenshots

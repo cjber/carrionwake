@@ -13,16 +13,21 @@ place feature minecraft:spruce 135 64 310
 place feature minecraft:spruce 149 64 290
 place feature minecraft:spruce 150 64 310
 place feature minecraft:spruce 146 64 288
-fill 130 64 286 156 64 314 snow[layers=1] replace air
-setblock 139 63 301 coarse_dirt
-setblock 140 63 302 coarse_dirt
-summon fox 139.6 64.2 301.0 {Rotation:[30f,0f],Tags:["prey"]}
-summon carrionwake:feral_zombie 139.2 64.2 297.4 {Species:"minecraft:wolf",NoAI:1b,Silent:1b,Rotation:[230f,0f],Tags:["hunter"],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.wolf"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
-summon carrionwake:feral_zombie 140.8 64.2 300.0 {Species:"minecraft:fox",NoAI:1b,Silent:1b,Rotation:[250f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.fox"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
-summon carrionwake:feral_zombie 141.6 64.2 302.4 {Species:"minecraft:cat",NoAI:1b,Silent:1b,Rotation:[280f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.cat"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
-summon carrionwake:feral_zombie 138.6 64.2 303.8 {Species:"minecraft:ocelot",NoAI:1b,Silent:1b,Rotation:[300f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.ocelot"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
-summon carrionwake:feral_zombie 142.6 64.2 298.6 {Species:"minecraft:rabbit",NoAI:1b,Silent:1b,Rotation:[240f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.rabbit"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
-summon carrionwake:feral_zombie 136.4 64.2 299.0 {Species:"minecraft:polar_bear",NoAI:1b,Silent:1b,Rotation:[260f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.polar_bear"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
-summon carrionwake:feral_zombie 136.2 64.2 302.8 {Species:"minecraft:panda",NoAI:1b,Silent:1b,Rotation:[285f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.panda"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
+fill 130 63 286 156 63 314 podzol
+fill 136 63 296 144 63 306 coarse_dirt
+fill 130 64 286 137 64 297 snow[layers=2] replace air
+fill 130 64 304 136 64 314 snow[layers=2] replace air
+fill 143 64 286 156 64 295 snow[layers=1] replace air
+fill 144 64 306 156 64 314 snow[layers=1] replace air
+fill 137 64 291 141 64 294 snow[layers=1] replace air
+fill 141 64 307 145 64 310 snow[layers=1] replace air
+summon fox 139.6 64 301.0 {Rotation:[30f,0f],Tags:["prey"]}
+summon carrionwake:feral_zombie 139.2 64 297.4 {Species:"minecraft:wolf",NoAI:1b,Silent:1b,Rotation:[230f,0f],Tags:["hunter"],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.wolf"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
+summon carrionwake:feral_zombie 140.8 64 300.0 {Species:"minecraft:fox",NoAI:1b,Silent:1b,Rotation:[250f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.fox"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
+summon carrionwake:feral_zombie 141.6 64 302.4 {Species:"minecraft:cat",NoAI:1b,Silent:1b,Rotation:[280f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.cat"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
+summon carrionwake:feral_zombie 138.6 64 303.8 {Species:"minecraft:ocelot",NoAI:1b,Silent:1b,Rotation:[300f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.ocelot"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
+summon carrionwake:feral_zombie 142.6 64 298.6 {Species:"minecraft:rabbit",NoAI:1b,Silent:1b,Rotation:[240f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.rabbit"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
+summon carrionwake:feral_zombie 136.4 64 299.0 {Species:"minecraft:polar_bear",NoAI:1b,Silent:1b,Rotation:[260f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.polar_bear"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
+summon carrionwake:feral_zombie 136.2 64 302.8 {Species:"minecraft:panda",NoAI:1b,Silent:1b,Rotation:[285f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.panda"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",Count:1b}]}
 execute as @e[tag=prey] run damage @s 100 minecraft:mob_attack by @e[tag=hunter,limit=1]
-tp @a 148.4 66.6 300.6 98 14
+tp @a 146.6 65.9 300.8 98 17

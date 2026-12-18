@@ -65,7 +65,7 @@ public final class CaptureClient implements ClientModInitializer {
         START,
         /**
          * Wait for the leader to rise, send the risen at the villager, run the shot's _cue function and
-         * photograph the leader once it has walked a set distance.
+         * photograph the leader once it has walked a set distance and the whole pack is on the ground.
          */
         WALK
     }
@@ -278,12 +278,18 @@ public final class CaptureClient implements ClientModInitializer {
                 sendAtVillager(client.getServer());
                 run(client.getServer(), shot + "_cue");
             }
-            if (at.subtract(risenAt).horizontalLength() >= STRIDE) {
+            if (at.subtract(risenAt).horizontalLength() >= STRIDE && packGrounded(context, client)) {
                 walkArmed = false;
                 beginScreenshot(client, shot + ".png");
             }
             return;
         }
+    }
+
+    /** Whether every feral in view stands on the ground, so none is caught mid-hop above its shadow. */
+    private static boolean packGrounded(WorldRenderContext context, MinecraftClient client) {
+        return context.world().getEntitiesByClass(FeralEntity.class, client.player.getBoundingBox().expand(16.0),
+                found -> !found.isOnGround()).isEmpty();
     }
 
     /**

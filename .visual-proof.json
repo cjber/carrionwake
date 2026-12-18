@@ -1,26 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "01ff1742623db3c98bc39faf1c106ec3c1b7ffa6761ba4ccea5eead94a369120",
-  "source_commit": "efee20c713e2b10ab7474dae38634c076f29f626",
+  "input_digest": "ef3ff27c5c50cb1a5980df07e2e113d4ba05ff074cffd8bc3c05fd58b8cf3558",
+  "source_commit": "e9bff7baaff3abcc44246aed9accf0926f4c35bf",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/carrionwake/actions/runs/50188636336",
-    "finished_at": "2026-12-18T00:06:10Z"
+    "where": "https://github.com/cjber/carrionwake/actions/runs/50205822692",
+    "finished_at": "2026-12-18T02:04:21Z"
   },
   "review": {
     "reviewer": "model:claude-opus-5-5",
-    "reviewed_at": "2026-12-18T00:07:18Z",
+    "reviewed_at": "2026-12-18T02:06:05Z",
     "coverage": {
       "verdict": "pass",
-      "note": "The gallery covers the rising feral in its decayed look, the countdown, harvesting and its advancement, fire and cooked loot, floating, and the tamed pet setting. Lava and the peaceful rule are described in text only. No two images show the same thing."
+      "note": "The store gallery covers the rising feral in its decayed look, the countdown, harvesting and its advancement, fire and cooked loot, floating, and the tamed pet setting. Lava and the peaceful rule are described in text only. The five lineup images show every feral body by name as check images outside the store gallery. No two images show the same thing."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/burning-corpse.png",
       "kind": "capture",
-      "sha256": "d3d299c12c897c39e7cda2e1f47aefec9bfe519d4a112a801cf600c4e17d9342",
+      "sha256": "b223a6fb5a57e17191a322cdfe958b661b0518b9ab8d648b4d3e370c5ddebc54",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -31,12 +31,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "A pig corpse in flames with its face and front legs clear of the fire, and a cooked porkchop beside it, turned partly side-on. The flames hide the back half of the body, which is how the game draws fire on an entity."
+      "note": "A pig corpse in flames with its face and front legs clear of the fire, and the cooked porkchop from the pig that already burned lying flat-on to the camera beside it. The flames hide the back half of the body, which is how the game draws fire on an entity."
     },
     {
       "path": "docs/screenshots/config-in-use.png",
       "kind": "capture",
-      "sha256": "55565ef424650bee5e0c6980574f47fa4383ea6b1ad63c013aa711cd712d0440",
+      "sha256": "e951fabd4ae48c07ad8cdf5dc53e142ddf493be0e97748863f1f7313921c90fa",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -52,7 +52,7 @@
     {
       "path": "docs/screenshots/countdown-hint.png",
       "kind": "capture",
-      "sha256": "0953da54c7a16540f91c544ad9c31c144f59e6484af79cd34019b9d5c2696510",
+      "sha256": "a32b338ba963056be2bf9a217c76103ecc884506aba2366f46b618554b655397",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -63,12 +63,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "A pig corpse under the crosshair with Rises in 24s above the hotbar, in daylight beside a fenced hay yard. The HUD is the subject here, so it and the held sword stay in."
+      "note": "A pig corpse under the crosshair with Rises in 19s above the hotbar, in daylight beside a fenced hay yard. The HUD is the subject here, so it and the held sword stay in."
     },
     {
       "path": "docs/screenshots/feral-zombie.png",
       "kind": "capture",
-      "sha256": "17f5e6d4e327c8678b85a64af4af4c069bb19753423dccf51da0c22000df3ca6",
+      "sha256": "fbd6780b6bb79e4930404dfb05c2326c98ff759c02fbea1ab5cea3125020e1c3",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -79,12 +79,92 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "A Feral Cow walks at the camera at sunset with its name readable: the cow model in a dark green-grey decayed hide with glowing yellow-green eyes and torn legs, beside a fresh cow corpse for comparison, with a village house and fenced hay yard behind. The face still reads as a cow, not a mouth."
+      "note": "A labelled Feral Cow leads a feral goat and sheep over a hilltop at sunset, with a cow corpse on its back in front and the village below on the left. The pack overlaps a little as it walks, and the fourth risen animal is hidden behind the leader."
+    },
+    {
+      "path": "docs/screenshots/ferals-farm.png",
+      "kind": "capture",
+      "sha256": "11204c48d8934385aee70023fe9060a435a8df19af6a9bd6ab94999630d0ab87",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Six farm ferals in a row, each with its name above it, on open grass by a river in daylight. The chicken and rabbit are small but read as decayed animals."
+    },
+    {
+      "path": "docs/screenshots/ferals-giants.png",
+      "kind": "capture",
+      "sha256": "296ec83abf50d45f677c05df4727b6564b9869518663037c1a544f2dd948d0d4",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "The panda, polar bear, hoglin, sniffer and strider ferals in a row with names, large and clear in daylight."
+    },
+    {
+      "path": "docs/screenshots/ferals-mounts.png",
+      "kind": "capture",
+      "sha256": "0f1e3a2fb0f6425170a9b0d723abaefa6ddb674204a18ec94736056dc0b54071",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "The horse, donkey, mule, llama, trader llama and camel ferals in a row with names, each body whole and in daylight."
+    },
+    {
+      "path": "docs/screenshots/ferals-small.png",
+      "kind": "capture",
+      "sha256": "51264d6b3f47d99d83ee02146452951e2ac78e0ced2b60235190013b91d708a8",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "The bee, parrot, frog, turtle and axolotl ferals in a row with names. They are small by nature, but each decayed body is visible."
+    },
+    {
+      "path": "docs/screenshots/ferals-wild.png",
+      "kind": "capture",
+      "sha256": "2c44a04526cbfa6d6df6caac8481d46e37db6522ac38fd3c23c48f7a624595f0",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "The wolf, cat, ocelot, fox and goat ferals in a row with names, in daylight on open grass."
     },
     {
       "path": "docs/screenshots/floating-corpse.png",
       "kind": "capture",
-      "sha256": "87bb5307aa7a5df67b0b5437a88e379c4bf1ad92e2c259c703122eb35de207a1",
+      "sha256": "d9914fa0b00c3083032b9148bf99adea93466b9d1616b146782a9809a2dcd86b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -95,12 +175,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "A horse corpse lies at rest partly under the water of a natural pond, large and lit. The earth bank behind it is plain."
+      "note": "A horse corpse floating on its side in a pond under a dirt bank, large and centred."
     },
     {
       "path": "docs/screenshots/harvest-loot.png",
       "kind": "capture",
-      "sha256": "ddc8523436d8fd28b9ed4aa17e811d484cba2d4c2ccadda4531a1f4a95f5f699",
+      "sha256": "93f2fd4d05cd9634345f71a32b2e3c0a3e84f74f302e12f75c7ea5cd2710f9ea",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -111,7 +191,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Mutton and white, brown and black wool float close to the camera in front of a fourth, unharvested sheep corpse, with the Still Fresh toast. All the drops can be told apart."
+      "note": "A harvested sheep corpse with mutton and wool dropped around it and the Still Fresh advancement toast, in a village in daylight."
     },
     {
       "path": "media/icon-400.png",
@@ -120,7 +200,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "One green, red-eyed cow head in pixel art on a plain dark background. Still reads as a cow at 64 px."
+      "note": "The Carrionwake cow head icon: a green rotting cow face with red eyes, horns and a pink muzzle, readable at small sizes."
     }
   ]
 }

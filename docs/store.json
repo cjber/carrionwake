@@ -2,7 +2,7 @@
   "name": "Carrionwake",
   "modrinth_project_id": "W42TvmDm",
   "slug": "carrionwake",
-  "summary": "Harvest fallen animals before their corpses rise as feral zombies.",
+  "summary": "Dead animals leave bodies to harvest before they rise as ferals that hunt the herd.",
   "categories": [
     "mobs",
     "game-mechanics",
@@ -26,9 +26,9 @@
   "icon": "media/icon-400.png",
   "gallery": [
     {
-      "file": "docs/screenshots/feral-zombie.png",
-      "title": "Feral zombies",
-      "description": "A Feral Cow leads more risen animals over a hilltop at sunset. A cow corpse lies on its back in front, not risen yet.",
+      "file": "docs/screenshots/feral-outbreak.png",
+      "title": "Ferals at dusk",
+      "description": "Ferals have broken in among the sheep at dusk. The bodies they leave give off sculk souls and rise within seconds.",
       "featured": true
     },
     {
@@ -41,6 +41,48 @@
       "file": "docs/screenshots/harvest-loot.png",
       "title": "Harvested loot",
       "description": "Harvesting three sheep corpses in time drops their wool and mutton and earns the Still Fresh advancement.",
+      "featured": false
+    },
+    {
+      "file": "docs/screenshots/ferals-farm.png",
+      "title": "Farm ferals",
+      "description": "Farm animals rise as cattle, swine, sheep and fowl, each with its own skull, wounds and glowing eyes.",
+      "featured": false
+    },
+    {
+      "file": "docs/screenshots/ferals-mounts.png",
+      "title": "Risen mounts",
+      "description": "Horses, donkeys, mules, llamas and camels share one long necked body with a bare skull, scaled to the animal.",
+      "featured": false
+    },
+    {
+      "file": "docs/screenshots/ferals-wild.png",
+      "title": "Risen hounds",
+      "description": "Wolves, foxes, cats, rabbits, polar bears and pandas come back as lean hounds, from rabbit sized to bear sized.",
+      "featured": false
+    },
+    {
+      "file": "docs/screenshots/feral-zombie.png",
+      "title": "The pack rises",
+      "description": "A Feral Cow leads a pack over a hilltop at sunset, past a cow corpse that has not risen yet.",
+      "featured": false
+    },
+    {
+      "file": "docs/screenshots/blighted-corpse.png",
+      "title": "A feral's kill",
+      "description": "A Feral Wolf's kill gives off sculk souls and has only seconds left before it rises.",
+      "featured": false
+    },
+    {
+      "file": "docs/screenshots/grave-salt.png",
+      "title": "Grave Salt",
+      "description": "A cow corpse treated with Grave Salt. Aim at it and the action bar says it will not rise.",
+      "featured": false
+    },
+    {
+      "file": "docs/screenshots/marrow-and-broth.png",
+      "title": "Marrow, salt and broth",
+      "description": "Carrion Marrow from ferals, and the Grave Salt and Bone Broth made from it.",
       "featured": false
     },
     {

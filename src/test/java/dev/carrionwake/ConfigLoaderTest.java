@@ -22,6 +22,8 @@ class ConfigLoaderTest {
         assertEquals(defaults.feralZombieSpeed, parsed.feralZombieSpeed);
         assertEquals(defaults.babyAnimalsLeaveCorpses, parsed.babyAnimalsLeaveCorpses);
         assertEquals(defaults.tamedAnimalsLeaveCorpses, parsed.tamedAnimalsLeaveCorpses);
+        assertEquals(defaults.feralsHuntAnimals, parsed.feralsHuntAnimals);
+        assertEquals(defaults.blightedSeconds, parsed.blightedSeconds);
     }
 
     @Test
@@ -36,13 +38,15 @@ class ConfigLoaderTest {
     @Test
     void parseClampsOutOfRangeValues() {
         CarrionConfig config = ConfigLoader.parse(
-                "{\"harvestSeconds\": 9999, \"feralZombieSpeed\": 9.0}");
+                "{\"harvestSeconds\": 9999, \"feralZombieSpeed\": 9.0, \"blightedSeconds\": 9999}");
         assertEquals(600, config.harvestSeconds);
+        assertEquals(600, config.blightedSeconds);
         assertEquals(0.6, config.feralZombieSpeed);
 
         CarrionConfig low = ConfigLoader.parse(
-                "{\"harvestSeconds\": 0, \"feralZombieSpeed\": -1.0}");
+                "{\"harvestSeconds\": 0, \"feralZombieSpeed\": -1.0, \"blightedSeconds\": 0}");
         assertEquals(1, low.harvestSeconds);
+        assertEquals(1, low.blightedSeconds);
         assertEquals(0.1, low.feralZombieSpeed);
 
         CarrionConfig nan = ConfigLoader.parse("{\"feralZombieSpeed\": \"NaN\"}");

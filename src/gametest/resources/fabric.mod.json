@@ -5,7 +5,7 @@
   "name": "Carrionwake Game Tests",
   "environment": "*",
   "entrypoints": {
-    "fabric-gametest": ["dev.carrionwake.CorpseGameTests"]
+    "fabric-gametest": ["dev.carrionwake.CorpseGameTests", "dev.carrionwake.LoopGameTests"]
   },
   "depends": {
     "carrionwake": "*",

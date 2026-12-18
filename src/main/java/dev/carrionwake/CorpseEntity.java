@@ -10,6 +10,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
@@ -65,6 +66,10 @@ public final class CorpseEntity extends Entity {
     private final List<ItemStack> loot = new ArrayList<>();
     private static final int BURN_DELAY_TICKS = 30;
     private long deadline;
+    /** Killed by a feral: the corpse rises after {@code blightedSeconds} instead of the harvest window. */
+    private boolean blighted;
+    /** Treated with grave salt: the corpse never rises and waits to be harvested. */
+    private boolean salted;
     private int burnTicks;
     private LivingEntity appearance;
 
@@ -82,12 +87,21 @@ public final class CorpseEntity extends Entity {
         return entity instanceof AnimalEntity || type.isIn(LEAVES_CORPSE);
     }
 
-    public static CorpseEntity leave(LivingEntity animal, ServerWorld world) {
-        if (!canLeaveCorpse(animal)
-                || !CarrionRules.shouldLeaveCorpse(animal.isBaby(), isTamed(animal), Carrionwake.config())) {
+    /** Whether this animal would leave a corpse if it died now, under the current config. */
+    static boolean leavesCorpse(LivingEntity animal) {
+        return canLeaveCorpse(animal)
+                && CarrionRules.shouldLeaveCorpse(animal.isBaby(), isTamed(animal), Carrionwake.config());
+    }
+
+    public static CorpseEntity leave(LivingEntity animal, ServerWorld world, DamageSource source) {
+        if (!leavesCorpse(animal)) {
             return null;
         }
         CorpseEntity corpse = new CorpseEntity(Carrionwake.CORPSE, world);
+        if (source.getAttacker() instanceof FeralEntity) {
+            corpse.blighted = true;
+            corpse.deadline = CarrionRules.deadline(world.getTime(), Carrionwake.config().blightedSeconds);
+        }
         NbtCompound look = new NbtCompound();
         look.putString("Species", Registries.ENTITY_TYPE.getId(animal.getType()).toString());
         look.putFloat("Width", Math.max(animal.getWidth(), animal.getHeight()));
@@ -106,7 +120,7 @@ public final class CorpseEntity extends Entity {
         return world.spawnEntity(corpse) ? corpse : null;
     }
 
-    private static boolean isTamed(LivingEntity animal) {
+    static boolean isTamed(LivingEntity animal) {
         if (animal instanceof TameableEntity tameable) {
             return tameable.isTamed();
         }
@@ -173,7 +187,13 @@ public final class CorpseEntity extends Entity {
         if (player.isSpectator() || isRemoved()) return ActionResult.PASS;
         if (getWorld() instanceof ServerWorld world) {
             ServerPlayerEntity serverPlayer = player instanceof ServerPlayerEntity ? (ServerPlayerEntity) player : null;
-            if (world.getTime() >= deadline) {
+            ItemStack held = player.getStackInHand(hand);
+            if (!salted && held.isOf(Carrionwake.GRAVE_SALT)) {
+                salt(world, serverPlayer);
+                if (!player.getAbilities().creativeMode) {
+                    held.decrement(1);
+                }
+            } else if (!salted && world.getTime() >= deadline) {
                 rise(world, serverPlayer);
             } else {
                 if (serverPlayer != null) {
@@ -211,13 +231,17 @@ public final class CorpseEntity extends Entity {
                     return;
                 }
             }
-            if (world.getTime() >= deadline) {
+            if (!salted && world.getTime() >= deadline) {
                 rise(world, null);
                 return;
             }
             updateWaterState();
             long remaining = deadline - world.getTime();
-            if (CarrionRules.shouldEmitWarningParticles(remaining)) {
+            if (blighted && !salted && remaining % 4 == 0) {
+                world.spawnParticles(ParticleTypes.SCULK_SOUL, getX(), getY() + getHeight() * 0.5, getZ(),
+                        1, 0.3, 0.15, 0.3, 0.01);
+            }
+            if (!salted && CarrionRules.shouldEmitWarningParticles(remaining)) {
                 world.spawnParticles(ParticleTypes.SMOKE, getX(), getY() + getHeight() * 0.6, getZ(),
                         1, 0.25, 0.15, 0.25, 0.0);
             }
@@ -254,6 +278,7 @@ public final class CorpseEntity extends Entity {
         EntityHitResult hit = ProjectileUtil.raycast(player, eye, end, area, target -> target == this,
                 COUNTDOWN_REACH * COUNTDOWN_REACH);
         if (hit == null) return null;
+        if (salted) return Text.translatable("message.carrionwake.salted");
         long remaining = deadline - getWorld().getTime();
         return Text.translatable("message.carrionwake.countdown", CarrionRules.secondsLeft(remaining));
     }
@@ -285,6 +310,26 @@ public final class CorpseEntity extends Entity {
                     result.setCount(result.getCount() * stack.getCount());
                     return result;
                 }).orElse(stack);
+    }
+
+    /** Grave salt stops the rise for good. The loot stays inside until a player harvests it. */
+    private void salt(ServerWorld world, ServerPlayerEntity player) {
+        salted = true;
+        world.playSound(null, getX(), getY(), getZ(), SoundEvents.BLOCK_SAND_PLACE,
+                SoundCategory.NEUTRAL, 0.8F, 1.2F);
+        world.spawnParticles(ParticleTypes.WHITE_ASH, getX(), getY() + getHeight() * 0.7, getZ(),
+                24, 0.4, 0.2, 0.4, 0.02);
+        if (player != null) {
+            award(player, "laid_to_rest");
+        }
+    }
+
+    public boolean isBlighted() {
+        return blighted;
+    }
+
+    public boolean isSalted() {
+        return salted;
     }
 
     private Text feralName() {
@@ -365,6 +410,8 @@ public final class CorpseEntity extends Entity {
     protected void writeCustomDataToNbt(NbtCompound nbt) {
         nbt.put("Look", dataTracker.get(LOOK).copy());
         nbt.putLong("Deadline", deadline);
+        nbt.putBoolean("Blighted", blighted);
+        nbt.putBoolean("Salted", salted);
         NbtList items = new NbtList();
         for (ItemStack stack : loot) items.add(stack.writeNbt(new NbtCompound()));
         nbt.put("Loot", items);
@@ -374,6 +421,8 @@ public final class CorpseEntity extends Entity {
     protected void readCustomDataFromNbt(NbtCompound nbt) {
         dataTracker.set(LOOK, nbt.getCompound("Look"));
         if (nbt.contains("Deadline", NbtElement.NUMBER_TYPE)) deadline = nbt.getLong("Deadline");
+        blighted = nbt.getBoolean("Blighted");
+        salted = nbt.getBoolean("Salted");
         loot.clear();
         NbtList items = nbt.getList("Loot", NbtElement.COMPOUND_TYPE);
         for (int index = 0; index < items.size(); index++) store(ItemStack.fromNbt(items.getCompound(index)));

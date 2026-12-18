@@ -23,7 +23,7 @@ abstract class CorpseDeathMixin {
     private void carrionwake$leaveCorpse(DamageSource source, CallbackInfo info) {
         LivingEntity living = (LivingEntity) (Object) this;
         if (living.getWorld() instanceof ServerWorld world) {
-            carrionwake$corpse = CorpseEntity.leave(living, world);
+            carrionwake$corpse = CorpseEntity.leave(living, world, source);
         }
     }
 

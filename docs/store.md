@@ -1,24 +1,14 @@
-# Carrionwake
+[![Source on GitHub](https://img.shields.io/badge/source-GitHub-181717?logo=github)](https://github.com/cjber/carrionwake) [![Discord](https://img.shields.io/badge/help-Discord-5865F2?logo=discord&logoColor=white)](https://discord.gg/FpHugGxRJY)
 
-Carrionwake is a Fabric mod for Minecraft 1.20.1. When an animal dies it leaves a body instead of dropping its loot. Right-click the body within 30 seconds to collect the drops. Leave it too long and the loot is lost and a feral zombie rises in its place.
+Carrionwake is a Fabric mod for Minecraft 1.20.1 in which a dead animal leaves a body instead of its loot. Right-click the body within 30 seconds to collect the drops, or it rises as a feral: an undead version of the animal that hunts the rest of the herd.
 
-Any animal leaves a body, including modded ones; skeleton and zombie horses drop their loot as normal. Saddles, horse armour, carried items and experience still drop at death. Look at a body from within five blocks and the action bar shows the seconds left; smoke rises from it in the last ten seconds.
+![A Feral Wolf and a Feral Cow among sheep corpses at the edge of a village at dusk, with a sculk soul rising from a corpse](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/feral-outbreak.png)
 
-A feral zombie is a rotting version of its animal, with greyed hide, bare ribs and glowing eyes, and is named after it, so a cow becomes a Feral Cow. It is faster than an ordinary zombie and larger animals make tougher ones. On Peaceful the body decays and nothing rises.
+Ferals have broken in among the sheep at dusk. The bodies they leave give off sculk souls and rise within seconds.
 
-Fire is the other answer. A burning body smoulders for about a second, never rises, and its loot is cooked as it is released, so raw beef becomes steak. Lava destroys the body and its loot.
+## Harvest the body before it rises
 
-Baby animals leave empty bodies, tamed pets leave none, bodies float in water and fall with gravity, and time passes while you are away. Three advancements track handling a body, harvesting one in time and letting one rise.
-
-Packs and other mods can use the entity type tags `carrionwake:no_corpse` and `carrionwake:leaves_corpse` to choose which mobs leave bodies. `config/carrionwake.json` sets the window, the zombie speed, baby and pet bodies, the fire rule and the countdown.
-
-Requires Fabric Loader 0.20.1 or newer and Fabric API. Install on both client and server for multiplayer.
-
-## Screenshots
-
-![A rotting cow named Feral Cow and more risen animals walking over a hilltop at sunset, past a cow corpse on its back](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/feral-zombie.png)
-
-A Feral Cow leads more risen animals over a hilltop at sunset. A cow corpse lies on its back in front, not risen yet.
+Any animal leaves a body where it dies, including modded ones. Right-click it with an empty hand or any item but Grave Salt to collect the loot it would have dropped. Saddles, horse armour, carried items and experience still drop at death. Look at a body from within five blocks and the action bar shows the seconds left, and smoke rises from it in the last ten.
 
 ![A pig corpse under the crosshair with the seconds before it rises shown above the hotbar](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/countdown-hint.png)
 
@@ -28,6 +18,50 @@ Aiming at a pig corpse shows the seconds left before it rises.
 
 Harvesting three sheep corpses in time drops their wool and mutton and earns the Still Fresh advancement.
 
+## Every animal rises as its own kind
+
+A body left too long loses its loot and rises as a feral, named after its animal, so a cow becomes a Feral Cow. Ferals come in six bodies: cattle, swine, sheep and goats, fowl, mounts and hounds, each scaled to the animal it came from. They are faster than zombies, larger animals make tougher ones, and babies rise as small, quick ferals. On Peaceful the body decays and nothing rises.
+
+![Named ferals in a row: a cow, a mooshroom, a pig, a sheep, a goat and a chicken, each with its own undead body](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/ferals-farm.png)
+
+Farm animals rise as cattle, swine, sheep and fowl, each with its own skull, wounds and glowing eyes.
+
+![Named ferals in a row: a horse, a donkey, a mule, a llama and a camel, with bare skulls and ribs](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/ferals-mounts.png)
+
+Horses, donkeys, mules, llamas and camels share one long necked body with a bare skull, scaled to the animal.
+
+![Named ferals in a row: a wolf, a fox, a cat, a rabbit, a polar bear and a panda, as lean undead hounds](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/ferals-wild.png)
+
+Wolves, foxes, cats, rabbits, polar bears and pandas come back as lean hounds, from rabbit sized to bear sized.
+
+![A Feral Cow and more ferals running over a hilltop at sunset, past a cow corpse on its back](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/feral-zombie.png)
+
+A Feral Cow leads a pack over a hilltop at sunset, past a cow corpse that has not risen yet.
+
+## Ferals hunt the herd
+
+A feral goes after other animals as well as players. An animal it kills leaves a blighted body that gives off sculk souls and rises after 10 seconds instead of 30, so one feral left alone in a pasture turns the herd. Tamed pets are left alone.
+
+![A Feral Wolf beside the sheep it killed, with sculk souls over the corpse and the seconds before it rises](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/blighted-corpse.png)
+
+A Feral Wolf's kill gives off sculk souls and has only seconds left before it rises.
+
+## Salt, marrow and broth
+
+Ferals drop Carrion Marrow. Craft it with bone meal into two Grave Salt, and use the salt on a body to lay it to rest: it never rises and keeps its loot until you collect it. Marrow with a brown mushroom and a bowl makes Bone Broth, which fills six hunger and gives ten seconds of Regeneration.
+
+![A cow corpse under the crosshair with Grave Salt in hand and the message Salted, it will not rise](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/grave-salt.png)
+
+A cow corpse treated with Grave Salt. Aim at it and the action bar says it will not rise.
+
+![Carrion Marrow, Grave Salt and Bone Broth in item frames on a spruce wall between two torches](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/marrow-and-broth.png)
+
+Carrion Marrow from ferals, and the Grave Salt and Bone Broth made from it.
+
+## Fire and water
+
+A burning body smoulders for about a second and never rises, and its loot is cooked as it is released, so raw beef becomes steak. Lava destroys the body and its loot. Bodies fall with gravity, float in water, and keep counting down while you are away.
+
 ![A pig corpse in flames with a cooked porkchop beside it](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/burning-corpse.png)
 
 One pig corpse is on fire. The other has already burned and left a cooked porkchop.
@@ -36,6 +70,22 @@ One pig corpse is on fire. The other has already burned and left a cooked porkch
 
 A horse corpse floats on a pond.
 
+## Pets and settings
+
+Tamed pets leave no body unless you turn that on. The server file `config/carrionwake.json` sets the harvest window, the blighted window, feral speed, whether ferals hunt, baby and pet bodies, the fire rule and the countdown. Four advancements track the loop: handling a body, harvesting one in time, letting one rise and salting one.
+
 ![A wolf corpse with a red collar on the grass beside a house](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/config-in-use.png)
 
 With tamedAnimalsLeaveCorpses turned on, a tamed wolf leaves a corpse that keeps its collar.
+
+## Compatibility
+
+Minecraft 1.20.1 with Fabric Loader 0.20.1 or newer and Fabric API. Install it on both the client and the server for multiplayer; singleplayer needs only the client. Data packs and other mods can choose which mobs leave bodies, and which body a modded animal rises with, through entity type tags.
+
+## Support
+
+Free, with nothing locked behind it. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber). For help or bug reports, [join me on Discord](https://discord.gg/FpHugGxRJY) or [open an issue](https://github.com/cjber/carrionwake/issues).
+
+[![Join me on Discord](https://raw.githubusercontent.com/cjber/forever-core/main/docs/discord-button.png)](https://discord.gg/FpHugGxRJY) [![Sponsor me on GitHub](https://raw.githubusercontent.com/cjber/forever-core/main/docs/github-sponsors-button.png)](https://github.com/sponsors/cjber) [![Support me on Ko-fi](https://raw.githubusercontent.com/cjber/forever-core/main/docs/kofi-button.png)](https://ko-fi.com/cjber)
+
+Made by Cillian Berragan · [cillian.dev](https://cillian.dev/) · [GitHub](https://github.com/cjber)

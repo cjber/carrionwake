@@ -87,9 +87,14 @@ public final class CorpseEntity extends Entity {
         return entity instanceof AnimalEntity || type.isIn(LEAVES_CORPSE);
     }
 
+    /** Whether this animal would leave a corpse if it died now, under the current config. */
+    static boolean leavesCorpse(LivingEntity animal) {
+        return canLeaveCorpse(animal)
+                && CarrionRules.shouldLeaveCorpse(animal.isBaby(), isTamed(animal), Carrionwake.config());
+    }
+
     public static CorpseEntity leave(LivingEntity animal, ServerWorld world, DamageSource source) {
-        if (!canLeaveCorpse(animal)
-                || !CarrionRules.shouldLeaveCorpse(animal.isBaby(), isTamed(animal), Carrionwake.config())) {
+        if (!leavesCorpse(animal)) {
             return null;
         }
         CorpseEntity corpse = new CorpseEntity(Carrionwake.CORPSE, world);

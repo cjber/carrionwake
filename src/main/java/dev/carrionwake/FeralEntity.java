@@ -80,7 +80,7 @@ public class FeralEntity extends ZombieEntity {
     protected void initCustomGoals() {
         super.initCustomGoals();
         targetSelector.add(4, new ActiveTargetGoal<>(this, AnimalEntity.class, true,
-                animal -> Carrionwake.config().feralsHuntAnimals && CorpseEntity.canLeaveCorpse(animal)
+                animal -> Carrionwake.config().feralsHuntAnimals && CorpseEntity.leavesCorpse(animal)
                         && !CorpseEntity.isTamed(animal)));
     }
 }

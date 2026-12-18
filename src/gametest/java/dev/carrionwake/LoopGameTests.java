@@ -11,6 +11,7 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.passive.CowEntity;
+import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -39,6 +40,20 @@ public final class LoopGameTests implements FabricGameTest {
         context.addInstantFinalTask(() -> context.assertTrue(feral.getTarget() == cow, "A feral must hunt a nearby cow"));
     }
 
+    @GameTest(templateName = EMPTY_STRUCTURE, batchId = "hunting_pets", tickLimit = 80)
+    public void feralsLeaveTamedPetsAlone(TestContext context) {
+        Carrionwake.resetConfig();
+        floor(context);
+        FeralEntity feral = spawnFeral(context, SITE);
+        WolfEntity wolf = context.spawnMob(EntityType.WOLF, SITE.east(2));
+        wolf.setTamed(true);
+        wolf.setOwner(context.createMockSurvivalPlayer());
+        context.waitAndRun(70, () -> {
+            context.assertTrue(feral.getTarget() != wolf, "A feral must leave a tamed wolf alone");
+            context.complete();
+        });
+    }
+
     @GameTest(templateName = EMPTY_STRUCTURE, batchId = "config_hunting", tickLimit = 80)
     public void feralsLeaveAnimalsAloneWhenHuntingIsOff(TestContext context) {
         CarrionConfig config = CarrionConfig.defaults();
@@ -59,13 +74,15 @@ public final class LoopGameTests implements FabricGameTest {
         Carrionwake.resetConfig();
         floor(context);
         FeralEntity feral = spawnFeral(context, SITE.west(2));
+        feral.setSpecies(Registries.ENTITY_TYPE.getId(EntityType.PIG));
         feral.setAiDisabled(true);
         CowEntity cow = context.spawnMob(EntityType.COW, SITE);
         cow.setAiDisabled(true);
         cow.damage(cow.getDamageSources().mobAttack(feral), Float.MAX_VALUE);
         List<CorpseEntity> corpses = near(context, CorpseEntity.class);
         context.assertTrue(corpses.size() == 1 && corpses.get(0).isBlighted(), "A feral's kill must leave a blighted corpse");
-        CorpseEntity corpse = corpses.get(0);
+        CorpseEntity corpse = CorpseGameTests.reload(context, corpses.get(0));
+        context.assertTrue(corpse.isBlighted(), "A blighted corpse must stay blighted through save and load");
         context.waitAndRun(190, () -> context.assertTrue(!corpse.isRemoved(), "Blighted corpse rose before ten seconds"));
         context.waitAndRun(210, () -> {
             context.assertTrue(corpse.isRemoved(), "Blighted corpse must rise after ten seconds");

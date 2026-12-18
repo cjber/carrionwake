@@ -14,7 +14,7 @@ Put Fabric API for 1.20.1 and the Carrionwake jar from [Modrinth](https://modrin
 
 ## Harvest the body before it rises
 
-Any animal leaves a body where it dies, including modded ones. Right-click it with an empty hand or any item to collect the loot it would have dropped. Saddles, horse armour, carried items and experience still drop at death. Look at a body from within five blocks and the action bar shows the seconds left, and smoke rises from it in the last ten.
+Any animal leaves a body where it dies, including modded ones. Right-click it with an empty hand or any item but Grave Salt to collect the loot it would have dropped. Saddles, horse armour, carried items and experience still drop at death. Look at a body from within five blocks and the action bar shows the seconds left, and smoke rises from it in the last ten.
 
 ![A pig corpse under the crosshair with the seconds before it rises shown above the hotbar](docs/screenshots/countdown-hint.png)
 

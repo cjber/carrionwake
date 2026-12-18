@@ -10,7 +10,7 @@ Download it from [Modrinth](https://modrinth.com/mod/carrionwake) or [GitHub Rel
 
 ## Playing
 
-Any animal leaves a body where it dies: cows, sheep, pigs, chickens, horses and modded animals alike. Right-click the body with an empty hand or any item to collect the loot it would have dropped. Saddles, horse armour, carried items and experience still drop at the moment of death.
+Any animal leaves a body where it dies: cows, sheep, pigs, chickens, horses and modded animals alike. Skeleton horses and zombie horses are already dead, so they drop their loot as normal. Right-click the body with an empty hand or any item to collect the loot it would have dropped. Saddles, horse armour, carried items and experience still drop at the moment of death.
 
 ![Harvesting three sheep corpses in time drops their wool and mutton and earns the Still Fresh advancement.](docs/screenshots/harvest-loot.png)
 
@@ -18,13 +18,13 @@ Look at a body from within five blocks and the action bar shows how many seconds
 
 ![Aiming at a pig corpse shows the seconds left before it rises.](docs/screenshots/countdown-hint.png)
 
-If the window runs out, a feral zombie rises where the body lay. It is named after the animal it came from, so a cow becomes a Feral Cow. It is faster than an ordinary zombie and larger animals make tougher ones. On Peaceful the body decays and nothing rises.
+If the window runs out, a feral zombie rises where the body lay. It keeps the body of the animal it came from, and a vanilla animal comes back rotting, with greyed hide, bare ribs, torn skin and glowing eyes. It is named after that animal, so a cow becomes a Feral Cow. It is faster than an ordinary zombie and larger animals make tougher ones. On Peaceful the body decays and nothing rises.
 
 Fire is the other way to deal with a body. A burning body smoulders for about a second and never rises, and its loot is cooked as it is released, so raw beef becomes steak. Lava destroys the body and its loot.
 
 ![One pig corpse is on fire. The other has already burned and left a cooked porkchop.](docs/screenshots/burning-corpse.png)
 
-Baby animals leave empty bodies that can still rise. Tamed pets leave no body and drop their loot normally. Bodies keep the animal's appearance, fall with gravity and float in water, and time keeps passing while you are away, so an overdue body rises as soon as its chunk loads again.
+Baby animals leave empty bodies that rise as small, quick ferals. Tamed pets leave no body and drop their loot normally. Bodies keep the animal's appearance, fall with gravity and float in water, and time keeps passing while you are away, so an overdue body rises as soon as its chunk loads again.
 
 ![A horse corpse floats on a pond.](docs/screenshots/floating-corpse.png)
 

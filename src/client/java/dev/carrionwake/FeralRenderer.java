@@ -2,6 +2,7 @@ package dev.carrionwake;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
@@ -17,11 +18,13 @@ import net.minecraft.util.Identifier;
 /**
  * Draws a feral as the animal it rose from: the vanilla model of its species with a decayed skin from
  * {@code carrionwake:textures/entity/feral/}, named after the vanilla texture it replaces, and a glowing
- * eyes pass from the matching {@code _eyes} texture. A species with no decayed skin keeps its vanilla one.
+ * eyes pass from the matching {@code _eyes} texture. A species with no decayed skin, or drawn by a renderer
+ * other than a {@link LivingEntityRenderer}, keeps its vanilla look.
  */
 final class FeralRenderer extends EntityRenderer<FeralEntity> {
     private static final VertexConsumer DISCARD = new DiscardingConsumer();
-    private static final Map<Identifier, Identifier> SKINS = new HashMap<>();
+    /** Per renderer instance: the game builds new renderers on every resource reload, so a pack change shows. */
+    private final Map<Identifier, Optional<Identifier>> skins = new HashMap<>();
 
     FeralRenderer(EntityRendererFactory.Context context) {
         super(context);
@@ -31,21 +34,22 @@ final class FeralRenderer extends EntityRenderer<FeralEntity> {
     public void render(FeralEntity feral, float yaw, float tickDelta, MatrixStack matrices,
                        VertexConsumerProvider vertices, int light) {
         LivingEntity animal = feral.appearance();
-        if (animal != null && dispatcher.getRenderer(animal) instanceof LivingEntityRenderer<?, ?> renderer) {
+        if (animal != null) {
             pose(feral, animal);
             shadowRadius = animal.getWidth() * 0.7F;
-            Identifier vanilla = dispatcher.getRenderer(animal).getTexture(animal);
-            Identifier skin = skin(vanilla);
-            if (skin == null) {
-                dispatcher.getRenderer(animal).render(animal, yaw, tickDelta, matrices, vertices, light);
-            } else {
-                RenderLayer base = renderer.getModel().getLayer(vanilla);
-                RenderLayer decayed = renderer.getModel().getLayer(skin);
-                dispatcher.getRenderer(animal).render(animal, yaw, tickDelta, matrices,
+            EntityRenderer<? super LivingEntity> renderer = dispatcher.getRenderer(animal);
+            Identifier vanilla = renderer.getTexture(animal);
+            Optional<Identifier> skin = skin(vanilla);
+            if (skin.isPresent() && renderer instanceof LivingEntityRenderer<?, ?> living) {
+                RenderLayer base = living.getModel().getLayer(vanilla);
+                RenderLayer decayed = living.getModel().getLayer(skin.get());
+                renderer.render(animal, yaw, tickDelta, matrices,
                         layer -> vertices.getBuffer(layer == base ? decayed : layer), light);
-                RenderLayer eyes = RenderLayer.getEyes(eyes(skin));
-                dispatcher.getRenderer(animal).render(animal, yaw, tickDelta, matrices,
+                RenderLayer eyes = RenderLayer.getEyes(eyes(skin.get()));
+                renderer.render(animal, yaw, tickDelta, matrices,
                         layer -> layer == base ? vertices.getBuffer(eyes) : DISCARD, light);
+            } else {
+                renderer.render(animal, yaw, tickDelta, matrices, vertices, light);
             }
         }
         super.render(feral, yaw, tickDelta, matrices, vertices, light);
@@ -70,8 +74,7 @@ final class FeralRenderer extends EntityRenderer<FeralEntity> {
             return MissingSprite.getMissingSpriteId();
         }
         Identifier vanilla = dispatcher.getRenderer(animal).getTexture(animal);
-        Identifier skin = skin(vanilla);
-        return skin == null ? vanilla : skin;
+        return skin(vanilla).orElse(vanilla);
     }
 
     /** Copies the feral's position, facing, animation clock and hurt state onto its animal body. */
@@ -94,12 +97,12 @@ final class FeralRenderer extends EntityRenderer<FeralEntity> {
         animal.setOnGround(feral.isOnGround());
     }
 
-    /** The decayed skin for a vanilla entity texture, or null when the mod has none for it. */
-    private static Identifier skin(Identifier vanilla) {
-        return SKINS.computeIfAbsent(vanilla, id -> {
+    /** The decayed skin for a vanilla entity texture, or empty when the mod has none for it. */
+    private Optional<Identifier> skin(Identifier vanilla) {
+        return skins.computeIfAbsent(vanilla, id -> {
             String path = id.getPath().replaceFirst("^textures/entity/", "textures/entity/feral/");
             Identifier skin = new Identifier(Carrionwake.MOD_ID, path);
-            return MinecraftClient.getInstance().getResourceManager().getResource(skin).isPresent() ? skin : null;
+            return MinecraftClient.getInstance().getResourceManager().getResource(skin).map(resource -> skin);
         });
     }
 

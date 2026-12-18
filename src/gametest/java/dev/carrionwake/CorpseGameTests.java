@@ -135,6 +135,26 @@ public final class CorpseGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void babyCorpseRisesAsASmallFeral(TestContext context) {
+        Carrionwake.resetConfig();
+        context.setBlockState(SITE.down(), Blocks.STONE);
+        CowEntity calf = context.spawnMob(EntityType.COW, SITE);
+        calf.setBaby(true);
+        float calfWidth = calf.getWidth();
+        calf.damage(calf.getDamageSources().generic(), Float.MAX_VALUE);
+        List<CorpseEntity> corpses = nearby(context, CorpseEntity.class);
+        context.assertTrue(corpses.size() == 1, "Baby cow should leave a corpse by default");
+        expire(corpses.get(0), context);
+        List<FeralEntity> risen = nearby(context, FeralEntity.class);
+        context.assertTrue(risen.size() == 1 && risen.get(0).isBaby(), "A calf corpse must rise as a baby feral");
+        FeralEntity loaded = Carrionwake.FERAL.create(context.getWorld());
+        loaded.readNbt(risen.get(0).writeNbt(new NbtCompound()));
+        context.assertTrue(loaded.isBaby() && loaded.getWidth() == calfWidth,
+                "A baby feral must keep the calf's size through save and load");
+        context.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void corpseFallsWhenItsSupportIsRemoved(TestContext context) {
         Carrionwake.resetConfig();
         CorpseEntity corpse = killCow(context);

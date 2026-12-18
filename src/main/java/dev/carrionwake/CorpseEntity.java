@@ -312,6 +312,7 @@ public final class CorpseEntity extends Entity {
         if (species != null) {
             zombie.setSpecies(species);
         }
+        zombie.setBaby(dataTracker.get(LOOK).getCompound("Model").getInt("Age") < 0);
         double speed = Carrionwake.config().feralZombieSpeed;
         zombie.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(speed);
         double health = feralHealth();

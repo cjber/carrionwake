@@ -7,6 +7,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.passive.SheepEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -63,8 +64,8 @@ public class FeralEntity extends ZombieEntity {
 
     @Override
     public EntityDimensions getDimensions(EntityPose pose) {
-        EntityType<?> species = species();
-        return species == null ? super.getDimensions(pose) : species.getDimensions();
+        LivingEntity animal = species() == null ? null : appearance();
+        return animal == null ? super.getDimensions(pose) : animal.getDimensions(EntityPose.STANDING);
     }
 
     @Override
@@ -83,14 +84,22 @@ public class FeralEntity extends ZombieEntity {
         return EntityType.ZOMBIE.getLootTableId();
     }
 
-    /** The animal body the client draws in place of the zombie, created on first use. */
+    /**
+     * The body drawn in place of the zombie, created on first use: the species' default variant, which is
+     * the one with a decayed skin, grown or baby like the feral. A feral with no known species is a zombie.
+     */
     public LivingEntity appearance() {
-        EntityType<?> species = species();
-        if (appearance == null && species != null && species.create(getWorld()) instanceof LivingEntity animal) {
-            if (animal instanceof SheepEntity sheep) {
-                sheep.setSheared(true);
+        if (appearance == null) {
+            EntityType<?> species = species();
+            if ((species == null ? EntityType.ZOMBIE : species).create(getWorld()) instanceof LivingEntity animal) {
+                if (animal instanceof SheepEntity sheep) {
+                    sheep.setSheared(true);
+                }
+                appearance = animal;
             }
-            appearance = animal;
+        }
+        if (appearance instanceof MobEntity mob && mob.isBaby() != isBaby()) {
+            mob.setBaby(isBaby());
         }
         return appearance;
     }

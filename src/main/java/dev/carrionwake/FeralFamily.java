@@ -17,18 +17,15 @@ public enum FeralFamily {
     SHEEP(1.3F),
     FOWL(0.7F),
     HORSE(1.6F),
-    HOUND(0.85F);
+    HOUND(0.85F),
+    BEAR(1.3F);
 
     private final float modelHeight;
     private final TagKey<EntityType<?>> tag;
 
     FeralFamily(float modelHeight) {
         this.modelHeight = modelHeight;
-        this.tag = TagKey.of(RegistryKeys.ENTITY_TYPE, new Identifier(Carrionwake.MOD_ID, "rises_as/" + id()));
-    }
-
-    public String id() {
-        return name().toLowerCase(Locale.ROOT);
+        this.tag = TagKey.of(RegistryKeys.ENTITY_TYPE, new Identifier(Carrionwake.MOD_ID, "rises_as/" + name().toLowerCase(Locale.ROOT)));
     }
 
     public float modelHeight() {

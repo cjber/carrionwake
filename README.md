@@ -4,9 +4,9 @@
 
 Carrionwake is a Fabric mod for Minecraft 1.20.1 in which a dead animal leaves a body instead of its loot. Right-click the body within 30 seconds to collect the drops, or it rises as a feral: an undead version of the animal that hunts the rest of the herd.
 
-![A Feral Wolf and a Feral Cow among sheep corpses at the edge of a village at dusk, with a sculk soul rising from a corpse](docs/screenshots/feral-outbreak.png)
+![A Feral Mooshroom and a Feral Horse over a sheep corpse between two torches at the edge of a village at sunset](docs/screenshots/feral-outbreak.png)
 
-Ferals have broken in among the sheep at dusk. The bodies they leave give off sculk souls and rise within seconds.
+A Feral Mooshroom and a Feral Horse stand over a sheep they killed at the edge of the village. Left alone, it rises too.
 
 ## Install
 
@@ -26,19 +26,19 @@ Harvesting three sheep corpses in time drops their wool and mutton and earns the
 
 ## Every animal rises as its own kind
 
-A body left too long loses its loot and rises as a feral, named after its animal, so a cow becomes a Feral Cow. Ferals come in six bodies: cattle, swine, sheep and goats, fowl, mounts and hounds, each scaled to the animal it came from. They are faster than zombies, larger animals make tougher ones, and babies rise as small, quick ferals. On Peaceful the body decays and nothing rises.
+A body left too long loses its loot and rises as a feral, named after its animal, so a cow becomes a Feral Cow. Ferals come in seven bodies (cattle, swine, sheep and goats, fowl, mounts, hounds and bears), and every species keeps its own look: a fox stays orange with black socks, a panda keeps its patches, a goat its horns and beard, and mushrooms rot on a mooshroom's back. They are faster than zombies, larger animals make tougher ones, and babies rise as small, quick ferals. On Peaceful the body decays and nothing rises.
 
-![Named ferals in a row: a cow, a mooshroom, a pig, a sheep, a goat and a chicken, each with its own undead body](docs/screenshots/ferals-farm.png)
+![A Feral Cow, Mooshroom, Pig, Sheep, Goat and Chicken closing on a fenced pen at sunset, past a cow they killed](docs/screenshots/ferals-farm.png)
 
-Farm animals rise as cattle, swine, sheep and fowl, each with its own skull, wounds and glowing eyes.
+A pack of farm ferals closes on a pen. Each keeps its animal's look: the mooshroom's rotting mushrooms, the goat's horns, the chicken's comb.
 
-![Named ferals in a row: a horse, a donkey, a mule, a llama and a camel, with bare skulls and ribs](docs/screenshots/ferals-mounts.png)
+![A Feral Horse, Donkey, Mule, Llama, Trader Llama and Camel trampling a wheat field past a downed horse](docs/screenshots/ferals-mounts.png)
 
-Horses, donkeys, mules, llamas and camels share one long necked body with a bare skull, scaled to the animal.
+Mounts rise on one long necked body with a bare skull, each in its own coat, and trample the wheat past a downed horse.
 
-![Named ferals in a row: a wolf, a fox, a cat, a rabbit, a polar bear and a panda, as lean undead hounds](docs/screenshots/ferals-wild.png)
+![A Feral Wolf, Fox, Cat, Ocelot, Rabbit, Polar Bear and Panda around a dead fox in a snowy spruce wood at dusk](docs/screenshots/ferals-wild.png)
 
-Wolves, foxes, cats, rabbits, polar bears and pandas come back as lean hounds, from rabbit sized to bear sized.
+Wolves, foxes, cats and rabbits rise as lean hounds, polar bears and pandas as bulky bears, and each keeps its coat.
 
 ![A Feral Cow and more ferals running over a hilltop at sunset, past a cow corpse on its back](docs/screenshots/feral-zombie.png)
 
@@ -103,7 +103,7 @@ Minecraft 1.20.1 with Fabric Loader 0.20.1 or newer and Fabric API, on both the 
 
 - `carrionwake:no_corpse`: mobs that drop their loot as normal. This wins over everything else. Skeleton horses, zombie horses, bees, axolotls, frogs, turtles, striders and sniffers are in it by default.
 - `carrionwake:leaves_corpse`: mobs that are not animals but should leave a body, for example `minecraft:iron_golem` or a modded creature.
-- `carrionwake:rises_as/cow`, `pig`, `sheep`, `fowl`, `horse` and `hound`: which feral body an animal rises with. An animal in none of them rises as a hound.
+- `carrionwake:rises_as/cow`, `pig`, `sheep`, `fowl`, `horse`, `hound` and `bear`: which feral body an animal rises with. An animal in none of them rises as a hound with a wolf's skin.
 
 ## Development
 

@@ -27,8 +27,8 @@
   "gallery": [
     {
       "file": "docs/screenshots/feral-outbreak.png",
-      "title": "Ferals at dusk",
-      "description": "Ferals have broken in among the sheep at dusk. The bodies they leave give off sculk souls and rise within seconds.",
+      "title": "Ferals at the village edge",
+      "description": "A Feral Mooshroom and a Feral Horse stand over a sheep they killed at the edge of the village. Left alone, it rises too.",
       "featured": true
     },
     {
@@ -46,19 +46,19 @@
     {
       "file": "docs/screenshots/ferals-farm.png",
       "title": "Farm ferals",
-      "description": "Farm animals rise as cattle, swine, sheep and fowl, each with its own skull, wounds and glowing eyes.",
+      "description": "A pack of farm ferals closes on a pen. Each keeps its animal's look: the mooshroom's rotting mushrooms, the goat's horns, the chicken's comb.",
       "featured": false
     },
     {
       "file": "docs/screenshots/ferals-mounts.png",
       "title": "Risen mounts",
-      "description": "Horses, donkeys, mules, llamas and camels share one long necked body with a bare skull, scaled to the animal.",
+      "description": "Mounts rise on one long necked body with a bare skull, each in its own coat, and trample the wheat past a downed horse.",
       "featured": false
     },
     {
       "file": "docs/screenshots/ferals-wild.png",
-      "title": "Risen hounds",
-      "description": "Wolves, foxes, cats, rabbits, polar bears and pandas come back as lean hounds, from rabbit sized to bear sized.",
+      "title": "Hounds and bears",
+      "description": "Wolves, foxes, cats and rabbits rise as lean hounds, polar bears and pandas as bulky bears, and each keeps its coat.",
       "featured": false
     },
     {

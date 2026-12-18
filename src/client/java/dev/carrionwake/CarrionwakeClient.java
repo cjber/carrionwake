@@ -17,8 +17,9 @@ public final class CarrionwakeClient implements ClientModInitializer {
     public void onInitializeClient() {
         EntityRendererRegistry.register(Carrionwake.CORPSE, CorpseRenderer::new);
         EntityRendererRegistry.register(Carrionwake.FERAL, FeralRenderer::new);
-        FeralRenderer.layers().forEach((family, layer) ->
-                EntityModelLayerRegistry.registerModelLayer(layer, () -> FeralModels.of(family)));
+        for (FeralSkin skin : FeralSkin.values()) {
+            EntityModelLayerRegistry.registerModelLayer(skin.layer(), () -> FeralModels.of(skin));
+        }
     }
 
     private static final class CorpseRenderer extends EntityRenderer<CorpseEntity> {

@@ -8,8 +8,6 @@ fill 161 74 195 171 82 210 air replace tall_grass
 fill 161 74 195 171 78 210 dirt replace air
 fill 161 79 195 171 79 210 grass_block replace air
 fill 158 79 194 180 79 220 grass_block replace dirt
-fill 158 80 194 180 82 220 air replace grass
-fill 158 80 194 180 82 220 air replace tall_grass
 # The camera spot, then the far side of the summit.
 execute positioned 171.83 80 206.49 run function carrionwake_capture:clear
 execute positioned 164 80 206 run function carrionwake_capture:clear

@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.tutorial.TutorialStep;
 import net.minecraft.client.util.ScreenshotRecorder;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.resource.DataConfiguration;
 import net.minecraft.server.MinecraftServer;
@@ -46,13 +47,18 @@ public final class CaptureClient implements ClientModInitializer {
     private static final int WALK_FOV = 64;
     private static final int DEFAULT_FOV = 70;
     private static final double REACH = 3.0;
+    /** How squarely a dropped item must face the camera, as the cosine of the angle off its face. */
+    private static final double FACING = 0.9;
 
     private enum Trigger {
         /** Photograph the scene as it settled. */
         NONE,
         /** Right-click every corpse in reach as the player would. */
         HARVEST,
-        /** Run the shot's second function, named after it with _start. */
+        /**
+         * Run the shot's second function, named after it with _start, then photograph once a dropped item turns
+         * its face to the camera. Items spin as they lie, so a picture taken at a set time can catch one edge-on.
+         */
         START,
         /**
          * Wait for the leader to rise, send the risen at the villager, run the shot's _cue function and
@@ -85,6 +91,7 @@ public final class CaptureClient implements ClientModInitializer {
     private static int stage;
     private static boolean walkArmed;
     private static Vec3d risenAt;
+    private static boolean lootArmed;
     private static File pendingFile;
     private static String pendingName;
     private static int screenshotTicks;
@@ -95,6 +102,7 @@ public final class CaptureClient implements ClientModInitializer {
         if (enabled) {
             ClientTickEvents.END_CLIENT_TICK.register(CaptureClient::tick);
             WorldRenderEvents.LAST.register(CaptureClient::captureWalk);
+            WorldRenderEvents.LAST.register(CaptureClient::captureLoot);
         }
     }
 
@@ -201,11 +209,15 @@ public final class CaptureClient implements ClientModInitializer {
                 nextStage();
             }
             case 2 -> {
-                if (walkArmed) {
+                if (walkArmed || lootArmed) {
                     return;
                 }
                 if (pendingFile == null) {
                     if (ticks < shot.captureTicks()) {
+                        return;
+                    }
+                    if (shot.trigger() == Trigger.START) {
+                        lootArmed = true;
                         return;
                     }
                     beginScreenshot(client, shot.name() + ".png");
@@ -272,6 +284,25 @@ public final class CaptureClient implements ClientModInitializer {
                 beginScreenshot(client, shot + ".png");
             }
             return;
+        }
+    }
+
+    /** Runs as each frame finishes drawing, so the picture shows the item at the angle measured here. */
+    private static void captureLoot(WorldRenderContext context) {
+        if (!lootArmed) {
+            return;
+        }
+        Vec3d eye = context.camera().getPos();
+        for (ItemEntity item : context.world().getEntitiesByClass(ItemEntity.class, Box.of(eye, 16.0, 16.0, 16.0),
+                found -> true)) {
+            Vec3d toItem = item.getLerpedPos(context.tickDelta()).subtract(eye);
+            double turn = item.getRotation(context.tickDelta());
+            double facing = (Math.sin(turn) * toItem.x + Math.cos(turn) * toItem.z) / toItem.horizontalLength();
+            if (Math.abs(facing) >= FACING) {
+                lootArmed = false;
+                beginScreenshot(MinecraftClient.getInstance(), SHOTS.get(shotIndex).name() + ".png");
+                return;
+            }
         }
     }
 

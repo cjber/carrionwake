@@ -3,6 +3,7 @@ package dev.carrionwake.capture;
 import dev.carrionwake.CorpseEntity;
 import dev.carrionwake.FeralEntity;
 import java.io.File;
+import java.util.Comparator;
 import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -56,8 +57,8 @@ public final class CaptureClient implements ClientModInitializer {
         /** Right-click every corpse in reach as the player would. */
         HARVEST,
         /**
-         * Run the shot's second function, named after it with _start, then photograph once a dropped item turns
-         * its face to the camera. Items spin as they lie, so a picture taken at a set time can catch one edge-on.
+         * Run the shot's second function, named after it with _start, then photograph once the dropped item
+         * nearest the camera turns its face to it. Items spin as they lie, so a picture taken at a set time can catch one edge-on.
          */
         START,
         /**
@@ -287,23 +288,27 @@ public final class CaptureClient implements ClientModInitializer {
         }
     }
 
-    /** Runs as each frame finishes drawing, so the picture shows the item at the angle measured here. */
+    /**
+     * Runs as each frame finishes drawing, so the picture shows the item nearest the camera at the angle measured
+     * here.
+     */
     private static void captureLoot(WorldRenderContext context) {
         if (!lootArmed) {
             return;
         }
         Vec3d eye = context.camera().getPos();
-        for (ItemEntity item : context.world().getEntitiesByClass(ItemEntity.class, Box.of(eye, 16.0, 16.0, 16.0),
-                found -> true)) {
-            Vec3d toItem = item.getLerpedPos(context.tickDelta()).subtract(eye);
-            double turn = item.getRotation(context.tickDelta());
-            double facing = (Math.sin(turn) * toItem.x + Math.cos(turn) * toItem.z) / toItem.horizontalLength();
-            if (Math.abs(facing) >= FACING) {
-                lootArmed = false;
-                beginScreenshot(MinecraftClient.getInstance(), SHOTS.get(shotIndex).name() + ".png");
-                return;
-            }
-        }
+        context.world().getEntitiesByClass(ItemEntity.class, Box.of(eye, 16.0, 16.0, 16.0), found -> true).stream()
+                .min(Comparator.comparingDouble(found -> found.squaredDistanceTo(eye)))
+                .ifPresent(item -> {
+                    Vec3d toItem = item.getLerpedPos(context.tickDelta()).subtract(eye);
+                    double turn = item.getRotation(context.tickDelta());
+                    double facing = (Math.sin(turn) * toItem.x + Math.cos(turn) * toItem.z)
+                            / toItem.horizontalLength();
+                    if (Math.abs(facing) >= FACING) {
+                        lootArmed = false;
+                        beginScreenshot(MinecraftClient.getInstance(), SHOTS.get(shotIndex).name() + ".png");
+                    }
+                });
     }
 
     /**

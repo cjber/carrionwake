@@ -60,7 +60,7 @@ public final class CaptureClient implements ClientModInitializer {
         HARVEST,
         /**
          * Run the shot's second function, named after it with _start, and photograph a set time later. Items spin
-         * as they lie, so the function waits until the dropped item nearest the camera will face it at that time.
+         * as they lie, so the function runs only once the dropped item nearest the camera will face it at that time.
          */
         START,
         /**
@@ -213,7 +213,6 @@ public final class CaptureClient implements ClientModInitializer {
             }
             case 2 -> {
                 if (walkArmed || lootArmed) {
-                    ticks = 0;
                     return;
                 }
                 if (pendingFile == null) {
@@ -306,6 +305,7 @@ public final class CaptureClient implements ClientModInitializer {
                             / toItem.horizontalLength();
                     if (Math.abs(facing) >= FACING) {
                         lootArmed = false;
+                        ticks = 0;
                         run(MinecraftClient.getInstance().getServer(), shot.name() + "_start");
                     }
                 });

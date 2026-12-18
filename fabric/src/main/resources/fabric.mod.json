@@ -7,10 +7,11 @@
   "authors": ["cjber"],
   "license": "MIT",
   "icon": "assets/carrionwake/icon.png",
+  "environment": "*",
   "entrypoints": {
-    "main": ["dev.carrionwake.Carrionwake"],
-    "client": ["dev.carrionwake.CarrionwakeClient"]
+    "main": ["dev.carrionwake.fabric.CarrionwakeFabric"],
+    "client": ["dev.carrionwake.fabric.CarrionwakeFabricClient"]
   },
   "mixins": ["carrionwake.mixins.json"],
-  "depends": {"fabricloader": ">=0.20.1", "minecraft": "1.20.1", "java": ">=17", "fabric-api": "*"}
+  "depends": {"fabricloader": ">=0.20.1", "minecraft": "${minecraft}", "java": ">=17", "fabric-api": "*"}
 }

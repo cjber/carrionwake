@@ -46,7 +46,7 @@ val commonTransform = common.tasks.named("transformProductionFabric").map { it.o
 
 dependencies {
     minecraft("com.mojang:minecraft:$minecraft")
-    mappings("net.fabricmc:yarn:$minecraft+build.$yarnBuild:v2")
+    mappings(loom.officialMojangMappings())
     modImplementation("net.fabricmc:fabric-loader:${property("loader_version")}")
     modImplementation("net.fabricmc.fabric-api:fabric-api:$fabricApiVersion")
 }
@@ -85,7 +85,7 @@ tasks.processResources {
 tasks.shadowJar {
     configurations = listOf(shadowBundle)
     archiveClassifier.set("dev-shadow")
-    exclude("fabric.mod.json", "architectury.common.json")
+    exclude("architectury.common.json")
 }
 
 tasks.jar {

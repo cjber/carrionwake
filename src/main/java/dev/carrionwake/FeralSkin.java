@@ -3,10 +3,9 @@ package dev.carrionwake;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import net.minecraft.client.render.entity.model.EntityModelLayer;
-import net.minecraft.entity.EntityType;
-import net.minecraft.registry.Registries;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
 
 /**
  * The look of one risen species: its family's body with that species' own parts and hand-drawn texture under
@@ -36,7 +35,7 @@ enum FeralSkin {
     POLAR_BEAR(FeralFamily.BEAR, "polar_bear"),
     PANDA(FeralFamily.BEAR, "panda");
 
-    private static final Map<Identifier, FeralSkin> BY_SPECIES = new HashMap<>();
+    private static final Map<ResourceLocation, FeralSkin> BY_SPECIES = new HashMap<>();
     private static final Map<FeralFamily, FeralSkin> FAMILY_DEFAULT = new HashMap<>();
 
     static {
@@ -47,24 +46,23 @@ enum FeralSkin {
     }
 
     private final FeralFamily family;
-    private final Identifier species;
-    private final Identifier texture;
-    private final Identifier eyes;
-    private final EntityModelLayer layer;
+    private final ResourceLocation species;
+    private final ResourceLocation texture;
+    private final ResourceLocation eyes;
+    private final ModelLayerLocation layer;
 
     FeralSkin(FeralFamily family, String species) {
         this.family = family;
-        this.species = new Identifier(species);
+        this.species = Ids.of(species);
         String path = "textures/entity/feral/" + species;
-        this.texture = new Identifier(Carrionwake.MOD_ID, path + ".png");
-        this.eyes = new Identifier(Carrionwake.MOD_ID, path + "_eyes.png");
-        this.layer = new EntityModelLayer(new Identifier(Carrionwake.MOD_ID,
-                "feral_" + name().toLowerCase(Locale.ROOT)), "main");
+        this.texture = Ids.of(path + ".png");
+        this.eyes = Ids.of(path + "_eyes.png");
+        this.layer = new ModelLayerLocation(Ids.of("feral_" + name().toLowerCase(Locale.ROOT)), "main");
     }
 
     static FeralSkin of(EntityType<?> species) {
         FeralFamily family = FeralFamily.of(species);
-        FeralSkin own = species == null ? null : BY_SPECIES.get(Registries.ENTITY_TYPE.getId(species));
+        FeralSkin own = species == null ? null : BY_SPECIES.get(EntityType.getKey(species));
         return own != null && own.family == family ? own : FAMILY_DEFAULT.get(family);
     }
 
@@ -72,15 +70,15 @@ enum FeralSkin {
         return family;
     }
 
-    Identifier texture() {
+    ResourceLocation texture() {
         return texture;
     }
 
-    Identifier eyes() {
+    ResourceLocation eyes() {
         return eyes;
     }
 
-    EntityModelLayer layer() {
+    ModelLayerLocation layer() {
         return layer;
     }
 }

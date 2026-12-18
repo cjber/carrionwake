@@ -1,10 +1,10 @@
 package dev.carrionwake;
 
 import java.util.Locale;
-import net.minecraft.entity.EntityType;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
 
 /**
  * The risen body a feral wears. Each family is chosen by the entity type tag
@@ -25,7 +25,8 @@ public enum FeralFamily {
 
     FeralFamily(float modelHeight) {
         this.modelHeight = modelHeight;
-        this.tag = TagKey.of(RegistryKeys.ENTITY_TYPE, new Identifier(Carrionwake.MOD_ID, "rises_as/" + name().toLowerCase(Locale.ROOT)));
+        this.tag = TagKey.create(Registries.ENTITY_TYPE,
+                new ResourceLocation(Carrionwake.MOD_ID, "rises_as/" + name().toLowerCase(Locale.ROOT)));
     }
 
     public float modelHeight() {
@@ -39,7 +40,7 @@ public enum FeralFamily {
     public static FeralFamily of(EntityType<?> species) {
         if (species != null) {
             for (FeralFamily family : values()) {
-                if (species.isIn(family.tag)) {
+                if (species.is(family.tag)) {
                     return family;
                 }
             }

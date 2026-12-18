@@ -1,45 +1,27 @@
 package dev.carrionwake;
 
-import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.entity.EntityDimensions;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.SpawnGroup;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.mob.ZombieEntity;
-import net.minecraft.item.FoodComponent;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroups;
-import net.minecraft.item.StewItem;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.util.Identifier;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.BowlFoodItem;
+import net.minecraft.world.item.Item;
 
-public final class Carrionwake implements ModInitializer {
+public final class Carrionwake {
     public static final String MOD_ID = "carrionwake";
-    public static final EntityType<CorpseEntity> CORPSE = FabricEntityTypeBuilder
-            .<CorpseEntity>create(SpawnGroup.MISC, CorpseEntity::new)
-            .dimensions(EntityDimensions.fixed(1.25F, 0.65F))
-            .trackRangeBlocks(128)
-            .build();
-    public static final EntityType<FeralEntity> FERAL = FabricEntityTypeBuilder
-            .<FeralEntity>create(SpawnGroup.MONSTER, FeralEntity::new)
-            .dimensions(EntityDimensions.changing(0.6F, 1.95F))
-            .trackRangeChunks(8)
-            .build();
+    public static EntityType<CorpseEntity> CORPSE;
+    public static EntityType<FeralEntity> FERAL;
     /** Dropped by ferals: the marrow that kept a dead animal moving. */
-    public static final Item CARRION_MARROW = new Item(new Item.Settings());
+    public static Item CARRION_MARROW;
     /** Used on a corpse, it stops the corpse rising. */
-    public static final Item GRAVE_SALT = new Item(new Item.Settings());
-    public static final Item BONE_BROTH = new StewItem(new Item.Settings().maxCount(1).food(
-            new FoodComponent.Builder().hunger(6).saturationModifier(0.6F)
-                    .statusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 200), 1.0F).build()));
+    public static Item GRAVE_SALT;
+    public static Item BONE_BROTH;
 
     private static volatile CarrionConfig config = CarrionConfig.defaults();
+    private static CarrionPlatform platform;
 
     public static CarrionConfig config() {
         return config;
@@ -54,20 +36,29 @@ public final class Carrionwake implements ModInitializer {
         config = CarrionConfig.defaults();
     }
 
-    @Override
-    public void onInitialize() {
-        config = ConfigLoader.loadOrCreate(
-                FabricLoader.getInstance().getConfigDir().resolve(ConfigLoader.FILE_NAME));
-        Registry.register(Registries.ENTITY_TYPE, new Identifier(MOD_ID, "corpse"), CORPSE);
-        Registry.register(Registries.ENTITY_TYPE, new Identifier(MOD_ID, "feral_zombie"), FERAL);
-        FabricDefaultAttributeRegistry.register(FERAL, ZombieEntity.createZombieAttributes());
-        Registry.register(Registries.ITEM, new Identifier(MOD_ID, "carrion_marrow"), CARRION_MARROW);
-        Registry.register(Registries.ITEM, new Identifier(MOD_ID, "grave_salt"), GRAVE_SALT);
-        Registry.register(Registries.ITEM, new Identifier(MOD_ID, "bone_broth"), BONE_BROTH);
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> {
-            entries.add(CARRION_MARROW);
-            entries.add(GRAVE_SALT);
-        });
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.FOOD_AND_DRINK).register(entries -> entries.add(BONE_BROTH));
+    public static CarrionPlatform platform() {
+        return platform;
+    }
+
+    public static void init(CarrionPlatform loaderPlatform) {
+        platform = loaderPlatform;
+        config = ConfigLoader.loadOrCreate(platform.configDir().resolve(ConfigLoader.FILE_NAME));
+
+        CORPSE = platform.registerEntity("corpse", EntityType.Builder
+                .of(CorpseEntity::new, MobCategory.MISC)
+                .sized(1.25F, 0.65F)
+                .clientTrackingRange(128));
+        FERAL = platform.registerEntity("feral_zombie", EntityType.Builder
+                .of(FeralEntity::new, MobCategory.MONSTER)
+                .sized(0.6F, 1.95F)
+                .clientTrackingRange(8));
+        platform.registerAttribute(FERAL, Zombie.createAttributes().build());
+        CARRION_MARROW = platform.registerItem("carrion_marrow", new Item(new Item.Properties()));
+        GRAVE_SALT = platform.registerItem("grave_salt", new Item(new Item.Properties()));
+        BONE_BROTH = platform.registerItem("bone_broth", new BowlFoodItem(new Item.Properties().stacksTo(1).food(
+                new FoodProperties.Builder().nutrition(6).saturationMod(0.6F)
+                        .effect(new MobEffectInstance(MobEffects.REGENERATION, 200), 1.0F).build())));
+        platform.addIngredients(CARRION_MARROW, GRAVE_SALT);
+        platform.addFood(BONE_BROTH);
     }
 }

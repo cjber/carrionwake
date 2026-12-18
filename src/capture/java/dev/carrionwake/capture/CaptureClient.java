@@ -49,7 +49,9 @@ public final class CaptureClient implements ClientModInitializer {
     private static final int DEFAULT_FOV = 70;
     private static final double REACH = 3.0;
     /** How squarely a dropped item must face the camera, as the cosine of the angle off its face. */
-    private static final double FACING = 0.9;
+    private static final double FACING = 0.97;
+    /** How far a lying item turns each tick, in radians, as the item renderer spins it. */
+    private static final double SPIN = 1.0 / 20.0;
 
     private enum Trigger {
         /** Photograph the scene as it settled. */
@@ -57,8 +59,8 @@ public final class CaptureClient implements ClientModInitializer {
         /** Right-click every corpse in reach as the player would. */
         HARVEST,
         /**
-         * Run the shot's second function, named after it with _start, then photograph once the dropped item
-         * nearest the camera turns its face to it. Items spin as they lie, so a picture taken at a set time can catch one edge-on.
+         * Run the shot's second function, named after it with _start, and photograph a set time later. Items spin
+         * as they lie, so the function waits until the dropped item nearest the camera will face it at that time.
          */
         START,
         /**
@@ -199,7 +201,7 @@ public final class CaptureClient implements ClientModInitializer {
                 client.inGameHud.getChatHud().clear(true);
                 switch (shot.trigger()) {
                     case HARVEST -> harvest(server);
-                    case START -> run(server, shot.name() + "_start");
+                    case START -> lootArmed = true;
                     case WALK -> {
                         walkArmed = true;
                         risenAt = null;
@@ -211,14 +213,11 @@ public final class CaptureClient implements ClientModInitializer {
             }
             case 2 -> {
                 if (walkArmed || lootArmed) {
+                    ticks = 0;
                     return;
                 }
                 if (pendingFile == null) {
                     if (ticks < shot.captureTicks()) {
-                        return;
-                    }
-                    if (shot.trigger() == Trigger.START) {
-                        lootArmed = true;
                         return;
                     }
                     beginScreenshot(client, shot.name() + ".png");
@@ -289,8 +288,8 @@ public final class CaptureClient implements ClientModInitializer {
     }
 
     /**
-     * Runs as each frame finishes drawing, so the picture shows the item nearest the camera at the angle measured
-     * here.
+     * Runs as each frame finishes drawing and starts the shot once the item nearest the camera will face it when the
+     * picture is taken.
      */
     private static void captureLoot(WorldRenderContext context) {
         if (!lootArmed) {
@@ -301,12 +300,13 @@ public final class CaptureClient implements ClientModInitializer {
                 .min(Comparator.comparingDouble(found -> found.squaredDistanceTo(eye)))
                 .ifPresent(item -> {
                     Vec3d toItem = item.getLerpedPos(context.tickDelta()).subtract(eye);
-                    double turn = item.getRotation(context.tickDelta());
+                    Shot shot = SHOTS.get(shotIndex);
+                    double turn = item.getRotation(context.tickDelta()) + shot.captureTicks() * SPIN;
                     double facing = (Math.sin(turn) * toItem.x + Math.cos(turn) * toItem.z)
                             / toItem.horizontalLength();
                     if (Math.abs(facing) >= FACING) {
                         lootArmed = false;
-                        beginScreenshot(MinecraftClient.getInstance(), SHOTS.get(shotIndex).name() + ".png");
+                        run(MinecraftClient.getInstance().getServer(), shot.name() + "_start");
                     }
                 });
     }

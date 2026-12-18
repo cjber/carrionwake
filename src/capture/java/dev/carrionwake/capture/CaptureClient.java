@@ -77,6 +77,7 @@ public final class CaptureClient implements ClientModInitializer {
     private static final List<Shot> SHOTS = List.of(
             new Shot("feral-zombie", true, 100, Trigger.WALK, 0),
             new Shot("feral-outbreak", false, 100, Trigger.NONE, 10),
+            new Shot("feral-outbreak-torch", false, 100, Trigger.NONE, 10),
             new Shot("blighted-corpse", true, 60, Trigger.NONE, 20),
             new Shot("countdown-hint", true, 100, Trigger.NONE, 30),
             new Shot("harvest-loot", true, 100, Trigger.HARVEST, 60),

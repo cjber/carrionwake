@@ -1,6 +1,7 @@
 package dev.carrionwake;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRenderer;
@@ -16,6 +17,8 @@ public final class CarrionwakeClient implements ClientModInitializer {
     public void onInitializeClient() {
         EntityRendererRegistry.register(Carrionwake.CORPSE, CorpseRenderer::new);
         EntityRendererRegistry.register(Carrionwake.FERAL, FeralRenderer::new);
+        FeralRenderer.layers().forEach((family, layer) ->
+                EntityModelLayerRegistry.registerModelLayer(layer, () -> FeralModels.of(family)));
     }
 
     private static final class CorpseRenderer extends EntityRenderer<CorpseEntity> {

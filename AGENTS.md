@@ -1,15 +1,22 @@
 # Development
 
-Use JDK 25 or newer to run Gradle. The mod compiles for Java 17 and targets Minecraft 1.20.1.
+Use JDK 25 or newer to run Gradle. Stonecutter builds one source tree for Minecraft 1.20.1 (Java 17), 1.21.1 (Java 21), 1.21.11 (Java 21) and 26.4.1 (Java 25). Architectury Loom branches hold the loader code: `fabric` and `forge` for 1.20.1, and `fabric` and `neoforge` for 1.21.1, 1.21.11 and 26.4.1. No cell is dropped: every cell compiles and packages.
+
+Shared code lives in `src/main`; loader adapters sit behind `CarrionPlatform` and `CarrionClientPlatform` in `fabric/src`, `forge/src` and `neoforge/src`. Per-version values live in `versions/<version>/gradle.properties`. `build.gradle.kts` is the shared common build script; `*.26.gradle.kts` selects the unobfuscated Loom plugin for 26.4.1.
 
 ```sh
-./gradlew checkstyleMain checkstyleClient checkstyleGametest checkstyleCapture
-./gradlew build runGametest
-./gradlew runClient
+./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.20.1:test :fabric:1.20.1:build
+./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.20.1:test :forge:1.20.1:build
+./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.1:test :fabric:1.21.1:build
+./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.1:test :neoforge:1.21.1:build
+./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.11:test :fabric:1.21.11:build
+./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.11:test :neoforge:1.21.11:build
+./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :26.4.1:test :fabric:26.4.1:build
+./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :26.4.1:test :neoforge:26.4.1:build
 ./scripts/capture.sh
 ```
 
-`build` compiles, checks style, runs the JUnit tests and packages the jar. `runGametest` starts a headless server and runs the Fabric game tests. `scripts/capture.sh` rebuilds the screenshots in and around a plains village of a fixed seed on Xvfb using the test-only `capture` source set under `src/capture`, which is not packaged in the jar. Each shot is staged by the function of the same name in `src/capture/resources/data/carrionwake_capture/functions`. A signed `vX.Y.Z` tag on `main` triggers the release workflow.
+`build` compiles and packages the cell's jar; `test` runs the shared JUnit tests. Build and test one cell at a time on this workstation, and run `./gradlew --stop` when done. `scripts/capture.sh` rebuilds the screenshots in and around a plains village of a fixed seed on Xvfb using the test-only `capture` source set under `src/capture`, which is not packaged in the jar. Each shot is staged by the function of the same name in `src/capture/resources/data/carrionwake_capture/functions`. A signed `vX.Y.Z` tag on `main` triggers the release workflow, which builds every cell and publishes each jar with its own Minecraft version and loader.
 
 ## Conventions
 

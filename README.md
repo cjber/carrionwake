@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/cjber/carrionwake/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/carrionwake/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/cjber/carrionwake)](https://github.com/cjber/carrionwake/releases/latest)
 
-Carrionwake is a Fabric mod for Minecraft 1.20.1 in which a dead animal leaves a body instead of its loot. Right-click the body within 30 seconds to collect the drops, or it rises as a feral: an undead version of the animal that hunts the rest of the herd.
+Carrionwake is a mod for Minecraft Java in which a dead animal leaves a body instead of its loot. Right-click the body within 30 seconds to collect the drops, or it rises as a feral: an undead version of the animal that hunts the rest of the herd.
 
 ![A Feral Mooshroom and a Feral Horse over a sheep corpse between two torches at the edge of a village at sunset](docs/screenshots/feral-outbreak.png)
 
@@ -10,7 +10,7 @@ A Feral Mooshroom and a Feral Horse stand over a sheep they killed at the edge o
 
 ## Install
 
-Put Fabric API for 1.20.1 and the Carrionwake jar from [Modrinth](https://modrinth.com/mod/carrionwake) or [GitHub Releases](https://github.com/cjber/carrionwake/releases) in the `mods` folder of both the client and the server, with Fabric Loader 0.20.1 or newer. Singleplayer needs only the client folder.
+Download the Carrionwake jar for your Minecraft version and loader from [Modrinth](https://modrinth.com/mod/carrionwake) or [GitHub Releases](https://github.com/cjber/carrionwake/releases), and put it in the `mods` folder of both the client and the server. Singleplayer needs only the client folder. On Fabric, also install Fabric API for your Minecraft version and Fabric Loader 0.20.1 or newer. The Forge and NeoForge jars need only the loader.
 
 ## Harvest the body before it rises
 
@@ -99,7 +99,20 @@ The server writes `config/carrionwake.json` on first launch. The mod works witho
 
 ## Compatibility
 
-Minecraft 1.20.1 with Fabric Loader 0.20.1 or newer and Fabric API, on both the client and the server for multiplayer. Entity type tags under `data/carrionwake/tags/entity_types/` let data packs and other mods change which mobs leave bodies and how they rise. Players are never affected.
+Carrionwake is built for every cell in this matrix from one source tree:
+
+| Minecraft | Loader | Loader version | Java |
+| --- | --- | --- | --- |
+| 1.20.1 | Fabric | Fabric Loader 0.20.1 or newer and Fabric API | 17 |
+| 1.20.1 | Forge | Forge 47.3.0 or newer | 17 |
+| 1.21.1 | Fabric | Fabric Loader 0.20.1 or newer and Fabric API | 21 |
+| 1.21.1 | NeoForge | NeoForge 21.1.268 or newer | 21 |
+| 1.21.11 | Fabric | Fabric Loader 0.20.1 or newer and Fabric API | 21 |
+| 1.21.11 | NeoForge | NeoForge 21.11.48 or newer | 21 |
+| 26.4.1 | Fabric | Fabric Loader 0.20.1 or newer and Fabric API | 25 |
+| 26.4.1 | NeoForge | NeoForge 26.4.1.1-beta | 25 |
+
+Install it on both the client and the server for multiplayer. Entity type tags under `data/carrionwake/tags/entity_types/` let data packs and other mods change which mobs leave bodies and how they rise. Players are never affected.
 
 - `carrionwake:no_corpse`: mobs that drop their loot as normal. This wins over everything else. Skeleton horses, zombie horses, bees, axolotls, frogs, turtles, striders and sniffers are in it by default.
 - `carrionwake:leaves_corpse`: mobs that are not animals but should leave a body, for example `minecraft:iron_golem` or a modded creature.
@@ -107,14 +120,16 @@ Minecraft 1.20.1 with Fabric Loader 0.20.1 or newer and Fabric API, on both the 
 
 ## Development
 
-Use JDK 25 or newer to run Gradle. The mod compiles for Java 17.
+Use JDK 25 or newer to run Gradle. Minecraft 1.20.1 compiles for Java 17, 1.21.1 and 1.21.11 for Java 21, and 26.4.1 for Java 25.
 
 ```sh
-./gradlew build runGametest
+./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.20.1:test :fabric:1.20.1:build
+./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.20.1:test :forge:1.20.1:build
+./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :26.4.1:test :neoforge:26.4.1:build
 ./scripts/capture.sh
 ```
 
-`build` runs checkstyle, the JUnit tests and packages the jar. `runGametest` starts a headless server and runs the Fabric game tests. `scripts/capture.sh` rebuilds `docs/screenshots/` in and around a plains village of a fixed seed on Xvfb, using the test-only source set in `src/capture/`. See [AGENTS.md](AGENTS.md) for conventions.
+Stonecutter selects the game version and Architectury Loom selects the loader branch (`fabric`, `forge` or `neoforge`). `test` runs the shared JUnit tests against the selected Minecraft version and `build` packages that cell's jar under `versions/<minecraft>/build/libs/` or `<loader>/versions/<minecraft>/build/libs/`. `scripts/capture.sh` rebuilds `docs/screenshots/` in and around a plains village of a fixed seed on Xvfb. See [AGENTS.md](AGENTS.md) for conventions.
 
 ## Licence
 

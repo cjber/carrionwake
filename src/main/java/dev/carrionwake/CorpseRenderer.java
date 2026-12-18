@@ -35,7 +35,7 @@ final class CorpseRenderer extends EntityRenderer<CorpseEntity> {
             matrices.pushPose();
             matrices.mulPose(Axis.YP.rotationDegrees(-yaw));
             matrices.translate(animal.getBbHeight() * 0.5, animal.getBbWidth() * 0.5, 0);
-            matrices.mulPose(new org.joml.Matrix4f().rotationZ((float) Math.toRadians(90)));
+            matrices.mulPose(Axis.ZP.rotationDegrees(90));
             entityRenderDispatcher.getRenderer(animal).render(animal, 0, 0, matrices, vertices, light);
             matrices.popPose();
         }

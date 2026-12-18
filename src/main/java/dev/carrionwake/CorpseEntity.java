@@ -166,11 +166,11 @@ public final class CorpseEntity extends Entity {
         builder.define(LOOK, new CompoundTag().toString());
     }
     *///?} elif >=1.21 {
-    @Override
+    /*@Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(LOOK, new CompoundTag());
     }
-    //?} else {
+    *///?} else {
     @Override
     protected void defineSynchedData() {
         entityData.define(LOOK, new CompoundTag());
@@ -474,7 +474,7 @@ public final class CorpseEntity extends Entity {
                     return result;
                 }).orElse(stack);
         *///?} elif >=1.21.11 {
-        return world.getServer().getRecipeManager()
+        /*return world.getServer().getRecipeManager()
                 .getRecipeFor(RecipeType.SMELTING,
                         new net.minecraft.world.item.crafting.SingleRecipeInput(stack), world)
                 .map(holder -> {
@@ -484,7 +484,7 @@ public final class CorpseEntity extends Entity {
                     result.setCount(result.getCount() * stack.getCount());
                     return result;
                 }).orElse(stack);
-        //?} elif >=1.21 {
+        *///?} elif >=1.21 {
         /*return world.getRecipeManager()
                 .getRecipeFor(RecipeType.SMELTING,
                         new net.minecraft.world.item.crafting.SingleRecipeInput(stack), world)
@@ -649,7 +649,7 @@ public final class CorpseEntity extends Entity {
         }
     }
     *///?} elif >=1.21 {
-    @Override
+    /*@Override
     protected void addAdditionalSaveData(CompoundTag nbt) {
         nbt.put("Look", look().copy());
         nbt.putLong("Deadline", deadline);
@@ -676,7 +676,7 @@ public final class CorpseEntity extends Entity {
             store(ItemStack.parse(registryAccess(), items.getCompound(index)).orElse(ItemStack.EMPTY));
         }
     }
-    //?} else {
+    *///?} else {
     @Override
     protected void addAdditionalSaveData(CompoundTag nbt) {
         nbt.put("Look", look().copy());

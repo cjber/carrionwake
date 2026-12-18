@@ -63,11 +63,11 @@ public final class Carrionwake {
                                 .build())
                 .usingConvertsTo(net.minecraft.world.item.Items.BOWL)));
         *///?} elif >=1.21 {
-        BONE_BROTH = platform.registerItem("bone_broth", new Item(new Item.Properties().stacksTo(1).food(
+        /*BONE_BROTH = platform.registerItem("bone_broth", new Item(new Item.Properties().stacksTo(1).food(
                 new FoodProperties.Builder().nutrition(6).saturationModifier(0.6F)
                         .effect(new MobEffectInstance(MobEffects.REGENERATION, 200), 1.0F)
                         .usingConvertsTo(net.minecraft.world.item.Items.BOWL).build())));
-        //?} else {
+        *///?} else {
         BONE_BROTH = platform.registerItem("bone_broth", new net.minecraft.world.item.BowlFoodItem(
                 new Item.Properties().stacksTo(1).food(
                         new FoodProperties.Builder().nutrition(6).saturationMod(0.6F)

@@ -80,7 +80,14 @@ With tamedAnimalsLeaveCorpses turned on, a tamed wolf leaves a corpse that keeps
 
 ## Compatibility
 
-Minecraft 1.20.1 with Fabric Loader 0.20.1 or newer and Fabric API. Install it on both the client and the server for multiplayer; singleplayer needs only the client. Data packs and other mods can choose which mobs leave bodies, and which body a modded animal rises with, through entity type tags.
+Carrionwake is built for Minecraft 1.20.1, 1.21.1, 1.21.11 and 26.4.1.
+
+- 1.20.1: Fabric with Fabric Loader 0.20.1 or newer and Fabric API, or Forge 47.3.0 or newer, on Java 17.
+- 1.21.1: Fabric with Fabric Loader 0.20.1 or newer and Fabric API, or NeoForge 21.1.268 or newer, on Java 21.
+- 1.21.11: Fabric with Fabric Loader 0.20.1 or newer and Fabric API, or NeoForge 21.11.48 or newer, on Java 21.
+- 26.4.1: Fabric with Fabric Loader 0.20.1 or newer and Fabric API, or NeoForge 26.4.1.1-beta, on Java 25.
+
+Install it on both the client and the server for multiplayer; singleplayer needs only the client. Data packs and other mods can choose which mobs leave bodies, and which body a modded animal rises with, through entity type tags.
 
 ## Support
 

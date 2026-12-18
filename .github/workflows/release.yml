@@ -19,7 +19,7 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     permissions:
       contents: write
     env:
@@ -51,14 +51,54 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - run: ./gradlew --no-daemon build runGametest
-      - name: Verify the packaged version
+      - name: Build every cell and run unit tests
+        run: |
+          set -e
+          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.20.1:test :fabric:1.20.1:build
+          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.20.1:test :forge:1.20.1:build
+          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.1:test :fabric:1.21.1:build
+          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.1:test :neoforge:1.21.1:build
+          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.11:test :fabric:1.21.11:build
+          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.11:test :neoforge:1.21.11:build
+          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :26.4.1:test :fabric:26.4.1:build
+          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :26.4.1:test :neoforge:26.4.1:build
+      - name: Verify the packaged versions
         env:
           VERSION: ${{ steps.release.outputs.version }}
         run: |
-          jar="build/libs/carrionwake-$VERSION.jar"
+          set -e
+          jar="fabric/versions/1.20.1/build/libs/carrionwake-fabric-$VERSION.jar"
           test -f "$jar"
-          unzip -p "$jar" fabric.mod.json | jq -e --arg v "$VERSION" '.version == $v'
+          version=$(unzip -p "$jar" fabric.mod.json | jq -r .version)
+          test "$version" = "$VERSION"
+          jar="forge/versions/1.20.1/build/libs/carrionwake-forge-$VERSION.jar"
+          test -f "$jar"
+          metadata=$(unzip -p "$jar" META-INF/mods.toml)
+          grep -Eq "version[[:space:]]*=[[:space:]]*\"$VERSION\"" <<< "$metadata"
+          jar="fabric/versions/1.21.1/build/libs/carrionwake-fabric-$VERSION.jar"
+          test -f "$jar"
+          version=$(unzip -p "$jar" fabric.mod.json | jq -r .version)
+          test "$version" = "$VERSION"
+          jar="neoforge/versions/1.21.1/build/libs/carrionwake-neoforge-$VERSION.jar"
+          test -f "$jar"
+          metadata=$(unzip -p "$jar" META-INF/neoforge.mods.toml)
+          grep -Eq "version[[:space:]]*=[[:space:]]*\"$VERSION\"" <<< "$metadata"
+          jar="fabric/versions/1.21.11/build/libs/carrionwake-fabric-$VERSION.jar"
+          test -f "$jar"
+          version=$(unzip -p "$jar" fabric.mod.json | jq -r .version)
+          test "$version" = "$VERSION"
+          jar="neoforge/versions/1.21.11/build/libs/carrionwake-neoforge-$VERSION.jar"
+          test -f "$jar"
+          metadata=$(unzip -p "$jar" META-INF/neoforge.mods.toml)
+          grep -Eq "version[[:space:]]*=[[:space:]]*\"$VERSION\"" <<< "$metadata"
+          jar="fabric/versions/26.4.1/build/libs/carrionwake-fabric-$VERSION.jar"
+          test -f "$jar"
+          version=$(unzip -p "$jar" fabric.mod.json | jq -r .version)
+          test "$version" = "$VERSION"
+          jar="neoforge/versions/26.4.1/build/libs/carrionwake-neoforge-$VERSION.jar"
+          test -f "$jar"
+          metadata=$(unzip -p "$jar" META-INF/neoforge.mods.toml)
+          grep -Eq "version[[:space:]]*=[[:space:]]*\"$VERSION\"" <<< "$metadata"
       - name: Check the CurseForge 2 h release gap
         if: ${{ !inputs.rollback }}
         env:
@@ -123,7 +163,15 @@ jobs:
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             echo "GitHub release $GITHUB_REF_NAME already exists; leaving it as published."
           else
-            gh release create "$GITHUB_REF_NAME" "build/libs/carrionwake-$VERSION.jar" \
+            gh release create "$GITHUB_REF_NAME" \
+            "fabric/versions/1.20.1/build/libs/carrionwake-fabric-$VERSION.jar" \
+            "forge/versions/1.20.1/build/libs/carrionwake-forge-$VERSION.jar" \
+            "fabric/versions/1.21.1/build/libs/carrionwake-fabric-$VERSION.jar" \
+            "neoforge/versions/1.21.1/build/libs/carrionwake-neoforge-$VERSION.jar" \
+            "fabric/versions/1.21.11/build/libs/carrionwake-fabric-$VERSION.jar" \
+            "neoforge/versions/1.21.11/build/libs/carrionwake-neoforge-$VERSION.jar" \
+            "fabric/versions/26.4.1/build/libs/carrionwake-fabric-$VERSION.jar" \
+            "neoforge/versions/26.4.1/build/libs/carrionwake-neoforge-$VERSION.jar" \
               --title "Carrionwake $VERSION" \
               --notes-file "$RUNNER_TEMP/release-notes.md" \
               --verify-tag
@@ -139,20 +187,130 @@ jobs:
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
           fi
-      - name: Publish to CurseForge
+      - name: Publish 1.20.1 fabric to CurseForge
         if: steps.store.outputs.enabled == 'true'
         uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
         with:
           curseforge-id: ${{ env.CURSEFORGE_PROJECT_ID }}
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
-          files: build/libs/carrionwake-${{ steps.release.outputs.version }}.jar
-          version: ${{ steps.release.outputs.version }}
+          files: fabric/versions/1.20.1/build/libs/carrionwake-fabric-${{ steps.release.outputs.version }}.jar
+          name: Carrionwake ${{ steps.release.outputs.version }} for Minecraft 1.20.1 (fabric)
+          version: ${{ steps.release.outputs.version }}+1.20.1-fabric
           version-type: release
           changelog-file: ${{ runner.temp }}/release-notes.md
           loaders: fabric
           environment: client | server
           game-versions: 1.20.1
+          java: 17
           dependencies: fabric-api(required){curseforge:306612}
+      - name: Publish 1.20.1 forge to CurseForge
+        if: steps.store.outputs.enabled == 'true'
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          curseforge-id: ${{ env.CURSEFORGE_PROJECT_ID }}
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          files: forge/versions/1.20.1/build/libs/carrionwake-forge-${{ steps.release.outputs.version }}.jar
+          name: Carrionwake ${{ steps.release.outputs.version }} for Minecraft 1.20.1 (forge)
+          version: ${{ steps.release.outputs.version }}+1.20.1-forge
+          version-type: release
+          changelog-file: ${{ runner.temp }}/release-notes.md
+          loaders: forge
+          environment: client | server
+          game-versions: 1.20.1
+          java: 17
+      - name: Publish 1.21.1 fabric to CurseForge
+        if: steps.store.outputs.enabled == 'true'
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          curseforge-id: ${{ env.CURSEFORGE_PROJECT_ID }}
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          files: fabric/versions/1.21.1/build/libs/carrionwake-fabric-${{ steps.release.outputs.version }}.jar
+          name: Carrionwake ${{ steps.release.outputs.version }} for Minecraft 1.21.1 (fabric)
+          version: ${{ steps.release.outputs.version }}+1.21.1-fabric
+          version-type: release
+          changelog-file: ${{ runner.temp }}/release-notes.md
+          loaders: fabric
+          environment: client | server
+          game-versions: 1.21.1
+          java: 21
+          dependencies: fabric-api(required){curseforge:306612}
+      - name: Publish 1.21.1 neoforge to CurseForge
+        if: steps.store.outputs.enabled == 'true'
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          curseforge-id: ${{ env.CURSEFORGE_PROJECT_ID }}
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          files: neoforge/versions/1.21.1/build/libs/carrionwake-neoforge-${{ steps.release.outputs.version }}.jar
+          name: Carrionwake ${{ steps.release.outputs.version }} for Minecraft 1.21.1 (neoforge)
+          version: ${{ steps.release.outputs.version }}+1.21.1-neoforge
+          version-type: release
+          changelog-file: ${{ runner.temp }}/release-notes.md
+          loaders: neoforge
+          environment: client | server
+          game-versions: 1.21.1
+          java: 21
+      - name: Publish 1.21.11 fabric to CurseForge
+        if: steps.store.outputs.enabled == 'true'
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          curseforge-id: ${{ env.CURSEFORGE_PROJECT_ID }}
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          files: fabric/versions/1.21.11/build/libs/carrionwake-fabric-${{ steps.release.outputs.version }}.jar
+          name: Carrionwake ${{ steps.release.outputs.version }} for Minecraft 1.21.11 (fabric)
+          version: ${{ steps.release.outputs.version }}+1.21.11-fabric
+          version-type: release
+          changelog-file: ${{ runner.temp }}/release-notes.md
+          loaders: fabric
+          environment: client | server
+          game-versions: 1.21.11
+          java: 21
+          dependencies: fabric-api(required){curseforge:306612}
+      - name: Publish 1.21.11 neoforge to CurseForge
+        if: steps.store.outputs.enabled == 'true'
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          curseforge-id: ${{ env.CURSEFORGE_PROJECT_ID }}
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          files: neoforge/versions/1.21.11/build/libs/carrionwake-neoforge-${{ steps.release.outputs.version }}.jar
+          name: Carrionwake ${{ steps.release.outputs.version }} for Minecraft 1.21.11 (neoforge)
+          version: ${{ steps.release.outputs.version }}+1.21.11-neoforge
+          version-type: release
+          changelog-file: ${{ runner.temp }}/release-notes.md
+          loaders: neoforge
+          environment: client | server
+          game-versions: 1.21.11
+          java: 21
+      - name: Publish 26.4.1 fabric to CurseForge
+        if: steps.store.outputs.enabled == 'true'
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          curseforge-id: ${{ env.CURSEFORGE_PROJECT_ID }}
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          files: fabric/versions/26.4.1/build/libs/carrionwake-fabric-${{ steps.release.outputs.version }}.jar
+          name: Carrionwake ${{ steps.release.outputs.version }} for Minecraft 26.4.1 (fabric)
+          version: ${{ steps.release.outputs.version }}+26.4.1-fabric
+          version-type: release
+          changelog-file: ${{ runner.temp }}/release-notes.md
+          loaders: fabric
+          environment: client | server
+          game-versions: 26.4.1
+          java: 25
+          dependencies: fabric-api(required){curseforge:306612}
+      - name: Publish 26.4.1 neoforge to CurseForge
+        if: steps.store.outputs.enabled == 'true'
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          curseforge-id: ${{ env.CURSEFORGE_PROJECT_ID }}
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          files: neoforge/versions/26.4.1/build/libs/carrionwake-neoforge-${{ steps.release.outputs.version }}.jar
+          name: Carrionwake ${{ steps.release.outputs.version }} for Minecraft 26.4.1 (neoforge)
+          version: ${{ steps.release.outputs.version }}+26.4.1-neoforge
+          version-type: release
+          changelog-file: ${{ runner.temp }}/release-notes.md
+          loaders: neoforge
+          environment: client | server
+          game-versions: 26.4.1
+          java: 25
       - name: Check for the Modrinth project
         id: modrinth
         env:
@@ -162,21 +320,122 @@ jobs:
           if [ -n "$MODRINTH_TOKEN" ] && [ -n "$MODRINTH_PROJECT_ID" ]; then
             echo "present=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Publish on Modrinth
+      - name: Publish 1.20.1 fabric on Modrinth
         if: steps.modrinth.outputs.present == 'true'
         uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
         with:
           modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
-          files: build/libs/carrionwake-${{ steps.release.outputs.version }}.jar
-          name: Carrionwake ${{ steps.release.outputs.version }}
-          version: ${{ steps.release.outputs.version }}
+          files: fabric/versions/1.20.1/build/libs/carrionwake-fabric-${{ steps.release.outputs.version }}.jar
+          name: Carrionwake ${{ steps.release.outputs.version }} for Minecraft 1.20.1 (fabric)
+          version: ${{ steps.release.outputs.version }}+1.20.1-fabric
           version-type: release
           changelog-file: ${{ runner.temp }}/release-notes.md
           loaders: fabric
           game-versions: 1.20.1
           java: 17
           dependencies: fabric-api(required)
+      - name: Publish 1.20.1 forge on Modrinth
+        if: steps.modrinth.outputs.present == 'true'
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          files: forge/versions/1.20.1/build/libs/carrionwake-forge-${{ steps.release.outputs.version }}.jar
+          name: Carrionwake ${{ steps.release.outputs.version }} for Minecraft 1.20.1 (forge)
+          version: ${{ steps.release.outputs.version }}+1.20.1-forge
+          version-type: release
+          changelog-file: ${{ runner.temp }}/release-notes.md
+          loaders: forge
+          game-versions: 1.20.1
+          java: 17
+      - name: Publish 1.21.1 fabric on Modrinth
+        if: steps.modrinth.outputs.present == 'true'
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          files: fabric/versions/1.21.1/build/libs/carrionwake-fabric-${{ steps.release.outputs.version }}.jar
+          name: Carrionwake ${{ steps.release.outputs.version }} for Minecraft 1.21.1 (fabric)
+          version: ${{ steps.release.outputs.version }}+1.21.1-fabric
+          version-type: release
+          changelog-file: ${{ runner.temp }}/release-notes.md
+          loaders: fabric
+          game-versions: 1.21.1
+          java: 21
+          dependencies: fabric-api(required)
+      - name: Publish 1.21.1 neoforge on Modrinth
+        if: steps.modrinth.outputs.present == 'true'
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          files: neoforge/versions/1.21.1/build/libs/carrionwake-neoforge-${{ steps.release.outputs.version }}.jar
+          name: Carrionwake ${{ steps.release.outputs.version }} for Minecraft 1.21.1 (neoforge)
+          version: ${{ steps.release.outputs.version }}+1.21.1-neoforge
+          version-type: release
+          changelog-file: ${{ runner.temp }}/release-notes.md
+          loaders: neoforge
+          game-versions: 1.21.1
+          java: 21
+      - name: Publish 1.21.11 fabric on Modrinth
+        if: steps.modrinth.outputs.present == 'true'
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          files: fabric/versions/1.21.11/build/libs/carrionwake-fabric-${{ steps.release.outputs.version }}.jar
+          name: Carrionwake ${{ steps.release.outputs.version }} for Minecraft 1.21.11 (fabric)
+          version: ${{ steps.release.outputs.version }}+1.21.11-fabric
+          version-type: release
+          changelog-file: ${{ runner.temp }}/release-notes.md
+          loaders: fabric
+          game-versions: 1.21.11
+          java: 21
+          dependencies: fabric-api(required)
+      - name: Publish 1.21.11 neoforge on Modrinth
+        if: steps.modrinth.outputs.present == 'true'
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          files: neoforge/versions/1.21.11/build/libs/carrionwake-neoforge-${{ steps.release.outputs.version }}.jar
+          name: Carrionwake ${{ steps.release.outputs.version }} for Minecraft 1.21.11 (neoforge)
+          version: ${{ steps.release.outputs.version }}+1.21.11-neoforge
+          version-type: release
+          changelog-file: ${{ runner.temp }}/release-notes.md
+          loaders: neoforge
+          game-versions: 1.21.11
+          java: 21
+      - name: Publish 26.4.1 fabric on Modrinth
+        if: steps.modrinth.outputs.present == 'true'
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          files: fabric/versions/26.4.1/build/libs/carrionwake-fabric-${{ steps.release.outputs.version }}.jar
+          name: Carrionwake ${{ steps.release.outputs.version }} for Minecraft 26.4.1 (fabric)
+          version: ${{ steps.release.outputs.version }}+26.4.1-fabric
+          version-type: release
+          changelog-file: ${{ runner.temp }}/release-notes.md
+          loaders: fabric
+          game-versions: 26.4.1
+          java: 25
+          dependencies: fabric-api(required)
+      - name: Publish 26.4.1 neoforge on Modrinth
+        if: steps.modrinth.outputs.present == 'true'
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          files: neoforge/versions/26.4.1/build/libs/carrionwake-neoforge-${{ steps.release.outputs.version }}.jar
+          name: Carrionwake ${{ steps.release.outputs.version }} for Minecraft 26.4.1 (neoforge)
+          version: ${{ steps.release.outputs.version }}+26.4.1-neoforge
+          version-type: release
+          changelog-file: ${{ runner.temp }}/release-notes.md
+          loaders: neoforge
+          game-versions: 26.4.1
+          java: 25
       - name: Submit the Modrinth project for review
         if: steps.modrinth.outputs.present == 'true'
         env:

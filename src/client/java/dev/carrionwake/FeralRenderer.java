@@ -10,41 +10,29 @@ import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.MobEntityRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRendererContext;
-import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.EntityType;
 import net.minecraft.util.Identifier;
 
 /**
- * Draws a feral as the risen body of its {@link FeralFamily}, scaled to its species' height, with glowing eyes
- * that ignore light.
+ * Draws a feral in its species' {@link FeralSkin} on the body of its {@link FeralFamily}, scaled to its species'
+ * height, with glowing eyes that ignore light.
  */
 final class FeralRenderer extends MobEntityRenderer<FeralEntity, FeralModel> {
-    private static final Map<FeralFamily, EntityModelLayer> LAYERS = new EnumMap<>(FeralFamily.class);
-    private final Map<FeralFamily, FeralModel> models = new EnumMap<>(FeralFamily.class);
-
-    static {
-        for (FeralFamily family : FeralFamily.values()) {
-            LAYERS.put(family, new EntityModelLayer(new Identifier(Carrionwake.MOD_ID, "feral_" + family.id()), "main"));
-        }
-    }
+    private final Map<FeralSkin, FeralModel> models = new EnumMap<>(FeralSkin.class);
 
     FeralRenderer(EntityRendererFactory.Context context) {
-        super(context, new FeralModel(context.getPart(LAYERS.get(FeralFamily.HOUND))), 0.5F);
-        for (FeralFamily family : FeralFamily.values()) {
-            models.put(family, new FeralModel(context.getPart(LAYERS.get(family))));
+        super(context, new FeralModel(context.getPart(FeralSkin.WOLF.layer())), 0.5F);
+        for (FeralSkin skin : FeralSkin.values()) {
+            models.put(skin, new FeralModel(context.getPart(skin.layer())));
         }
         addFeature(new Eyes(this));
-    }
-
-    static Map<FeralFamily, EntityModelLayer> layers() {
-        return LAYERS;
     }
 
     @Override
     public void render(FeralEntity feral, float yaw, float tickDelta, MatrixStack matrices,
                        VertexConsumerProvider vertices, int light) {
-        model = models.get(FeralFamily.of(feral.species()));
+        model = models.get(FeralSkin.of(feral.species()));
         shadowRadius = feral.getWidth() * 0.6F;
         super.render(feral, yaw, tickDelta, matrices, vertices, light);
     }
@@ -71,11 +59,7 @@ final class FeralRenderer extends MobEntityRenderer<FeralEntity, FeralModel> {
 
     @Override
     public Identifier getTexture(FeralEntity feral) {
-        return texture(FeralFamily.of(feral.species()), "");
-    }
-
-    private static Identifier texture(FeralFamily family, String suffix) {
-        return new Identifier(Carrionwake.MOD_ID, "textures/entity/feral/" + family.id() + suffix + ".png");
+        return FeralSkin.of(feral.species()).texture();
     }
 
     private static final class Eyes extends FeatureRenderer<FeralEntity, FeralModel> {
@@ -87,7 +71,7 @@ final class FeralRenderer extends MobEntityRenderer<FeralEntity, FeralModel> {
         public void render(MatrixStack matrices, VertexConsumerProvider vertices, int light, FeralEntity feral,
                            float limbAngle, float limbDistance, float tickDelta, float animationProgress,
                            float headYaw, float headPitch) {
-            RenderLayer eyes = RenderLayer.getEyes(texture(FeralFamily.of(feral.species()), "_eyes"));
+            RenderLayer eyes = RenderLayer.getEyes(FeralSkin.of(feral.species()).eyes());
             getContextModel().render(matrices, vertices.getBuffer(eyes), 0xF00000, OverlayTexture.DEFAULT_UV,
                     1.0F, 1.0F, 1.0F, 1.0F);
         }

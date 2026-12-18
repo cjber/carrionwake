@@ -173,6 +173,8 @@ public final class LoopGameTests implements FabricGameTest {
         context.assertTrue(FeralFamily.of(EntityType.MOOSHROOM) == FeralFamily.COW
                 && FeralFamily.of(EntityType.CAMEL) == FeralFamily.HORSE
                 && FeralFamily.of(EntityType.PARROT) == FeralFamily.FOWL
+                && FeralFamily.of(EntityType.POLAR_BEAR) == FeralFamily.BEAR
+                && FeralFamily.of(EntityType.PANDA) == FeralFamily.BEAR
                 && FeralFamily.of(EntityType.IRON_GOLEM) == FeralFamily.HOUND,
                 "Tagged species take their family and anything else rises as a hound");
         context.complete();

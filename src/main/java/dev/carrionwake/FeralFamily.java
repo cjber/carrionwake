@@ -17,7 +17,8 @@ public enum FeralFamily {
     SHEEP(1.3F),
     FOWL(0.7F),
     HORSE(1.6F),
-    HOUND(0.85F);
+    HOUND(0.85F),
+    BEAR(1.3F);
 
     private final float modelHeight;
     private final TagKey<EntityType<?>> tag;

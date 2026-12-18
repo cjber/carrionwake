@@ -26,8 +26,25 @@ abstract class CorpseDeathMixin {
         carrionwake$corpse = CorpseEntity.leave(living, world, source);
     }
 
-    @ModifyArg(method = "dropFromLootTable(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;Z)V",
+    @ModifyArg(method = "dropFromLootTable(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;ZLnet/minecraft/resources/ResourceKey;Ljava/util/function/Consumer;)V",
             index = 2, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/storage/loot/LootTable;getRandomItems(Lnet/minecraft/world/level/storage/loot/LootParams;JLjava/util/function/Consumer;)V"))
+    private Consumer<ItemStack> carrionwake$collectLoot(Consumer<ItemStack> drop) {
+        return carrionwake$corpse == null ? drop : carrionwake$corpse::store;
+    }
+
+    @Inject(method = "dropAllDeathLoot", at = @At("RETURN"))
+    private void carrionwake$finishDrops(ServerLevel world, DamageSource source, CallbackInfo info) {
+        carrionwake$corpse = null;
+    }
+    *///?} elif >=1.21 {
+    /*@Inject(method = "dropAllDeathLoot", at = @At("HEAD"))
+    private void carrionwake$leaveCorpse(ServerLevel world, DamageSource source, CallbackInfo info) {
+        LivingEntity living = (LivingEntity) (Object) this;
+        carrionwake$corpse = CorpseEntity.leave(living, world, source);
+    }
+
+    @ModifyArg(method = "dropFromLootTable", index = 2, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/storage/loot/LootTable;getRandomItems(Lnet/minecraft/world/level/storage/loot/LootParams;JLjava/util/function/Consumer;)V"))
     private Consumer<ItemStack> carrionwake$collectLoot(Consumer<ItemStack> drop) {
         return carrionwake$corpse == null ? drop : carrionwake$corpse::store;

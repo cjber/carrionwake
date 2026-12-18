@@ -3,6 +3,9 @@ package dev.carrionwake.fabric;
 import dev.carrionwake.CarrionPlatform;
 import dev.carrionwake.Carrionwake;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 //? if >=26.1 {
 /*import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 *///?} else {
@@ -29,7 +32,8 @@ public final class FabricPlatform implements CarrionPlatform {
     }
 
     @Override
-    public <T extends Entity> EntityType<T> registerEntity(String name, EntityType.Builder<T> builder) {
+    public <T extends Entity> void registerEntity(String name, EntityType.Builder<T> builder,
+            Consumer<EntityType<T>> onRegistered) {
         ResourceLocation id = dev.carrionwake.Ids.of(name);
         //? if >=1.21.11 {
         /*net.minecraft.world.entity.EntityType<T> type = builder.build(
@@ -37,7 +41,8 @@ public final class FabricPlatform implements CarrionPlatform {
         *///?} else {
         net.minecraft.world.entity.EntityType<T> type = builder.build(Carrionwake.MOD_ID + ":" + name);
         //?}
-        return Registry.register(BuiltInRegistries.ENTITY_TYPE, id, type);
+        Registry.register(BuiltInRegistries.ENTITY_TYPE, id, type);
+        onRegistered.accept(type);
     }
 
     @Override
@@ -46,39 +51,42 @@ public final class FabricPlatform implements CarrionPlatform {
     }
 
     @Override
-    public <T extends Item> T registerItem(String name, T item) {
-        return Registry.register(BuiltInRegistries.ITEM, dev.carrionwake.Ids.of(name), item);
+    public <T extends Item> void registerItem(String name, Supplier<T> supplier,
+            Consumer<T> onRegistered) {
+        T item = supplier.get();
+        Registry.register(BuiltInRegistries.ITEM, dev.carrionwake.Ids.of(name), item);
+        onRegistered.accept(item);
     }
 
     @Override
-    public void addIngredients(Item... items) {
+    public void addIngredients(List<Supplier<? extends Item>> items) {
         //? if >=26.1 {
         /*CreativeModeTabEvents.modifyOutputEvent(tab("ingredients")).register(output -> {
-            for (Item item : items) {
-                output.accept(item);
+            for (Supplier<? extends Item> item : items) {
+                output.accept(item.get());
             }
         });
         *///?} else {
         ItemGroupEvents.modifyEntriesEvent(tab("ingredients")).register(entries -> {
-            for (Item item : items) {
-                entries.accept(item);
+            for (Supplier<? extends Item> item : items) {
+                entries.accept(item.get());
             }
         });
         //?}
     }
 
     @Override
-    public void addFood(Item... items) {
+    public void addFood(List<Supplier<? extends Item>> items) {
         //? if >=26.1 {
         /*CreativeModeTabEvents.modifyOutputEvent(tab("food_and_drinks")).register(output -> {
-            for (Item item : items) {
-                output.accept(item);
+            for (Supplier<? extends Item> item : items) {
+                output.accept(item.get());
             }
         });
         *///?} else {
         ItemGroupEvents.modifyEntriesEvent(tab("food_and_drinks")).register(entries -> {
-            for (Item item : items) {
-                entries.accept(item);
+            for (Supplier<? extends Item> item : items) {
+                entries.accept(item.get());
             }
         });
         //?}

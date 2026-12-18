@@ -1,0 +1,23 @@
+{
+  "parent": "carrionwake:root",
+  "display": {
+    "icon": {
+      "id": "carrionwake:grave_salt"
+    },
+    "title": {
+      "translate": "advancements.carrionwake.laid_to_rest.title"
+    },
+    "description": {
+      "translate": "advancements.carrionwake.laid_to_rest.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

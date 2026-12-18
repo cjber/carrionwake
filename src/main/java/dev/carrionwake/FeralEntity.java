@@ -83,7 +83,7 @@ public class FeralEntity extends Zombie {
     /*@Override
     public EntityDimensions getDefaultDimensions(Pose pose) {
         EntityType<?> species = species();
-        return species == null ? super.getDefaultDimensions(pose) : species.getDimensions().scale(getScale());
+        return species == null ? super.getDefaultDimensions(pose) : species.getDimensions().scale(getAgeScale());
     }
     *///?} else {
     @Override

@@ -52,6 +52,43 @@ dependencies {
 dependencies.add("commonBundle", files(commonJar))
 dependencies.add("shadowBundle", files(commonTransform))
 
+val commonGametest = if (stonecutter.current.isActive) {
+    rootProject.file("src/gametest")
+} else {
+    common.layout.buildDirectory.dir("generated/stonecutter/gametest").get().asFile
+}
+val gametestSourceSet = sourceSets.create("gametest") {
+    java.srcDir(commonGametest.resolve("java"))
+    resources.srcDir(commonGametest.resolve("resources"))
+    compileClasspath += sourceSets["main"].output + configurations.compileClasspath.get()
+    runtimeClasspath += output + sourceSets["main"].output + compileClasspath + configurations.runtimeClasspath.get()
+}
+if (!stonecutter.current.isActive) {
+    tasks.named("compileGametestJava") { dependsOn(common.tasks.named("stonecutterGenerateGametest")) }
+    tasks.named("processGametestResources") { dependsOn(common.tasks.named("stonecutterGenerateGametest")) }
+}
+
+loom {
+    mods {
+        create("carrionwake") {
+            sourceSet("main")
+        }
+        create("carrionwake_gametest") {
+            sourceSet("gametest")
+        }
+    }
+    runs {
+        create("gameTest") {
+            server()
+            getSourceSet().set("gametest")
+            getRunDirectory().set(layout.buildDirectory.dir("run/gametest"))
+            getSystemProperties().put("fabric-api.gametest", "")
+            getSystemProperties().put("fabric-api.gametest.report-file",
+                    layout.buildDirectory.file("reports/gametest.xml").get().asFile.absolutePath)
+        }
+    }
+}
+
 tasks.withType<JavaCompile>().configureEach {
 }
 
@@ -80,6 +117,16 @@ tasks.processResources {
     }
 }
 
+
+tasks.withType<JavaExec>().configureEach {
+    if (name == "runGameTest") {
+        doFirst {
+            val eula = layout.buildDirectory.file("run/gametest/eula.txt").get().asFile
+            eula.parentFile.mkdirs()
+            eula.writeText("eula=true\n")
+        }
+    }
+}
 tasks.shadowJar {
     configurations = listOf(shadowBundle)
     archiveClassifier.set("")

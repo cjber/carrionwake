@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
@@ -29,8 +31,8 @@ public final class NeoForgePlatform implements CarrionPlatform {
             DeferredRegister.create(Registries.ITEM, Carrionwake.MOD_ID);
     private static final Map<EntityType<?>, net.neoforged.neoforge.registries.DeferredHolder<EntityType<?>, ? extends EntityType<?>>> HOLDERS = new HashMap<>();
     private final Map<EntityType<? extends LivingEntity>, AttributeSupplier> attributes = new HashMap<>();
-    private final List<Item> ingredients = new ArrayList<>();
-    private final List<Item> food = new ArrayList<>();
+    private final List<Supplier<? extends Item>> ingredients = new ArrayList<>();
+    private final List<Supplier<? extends Item>> food = new ArrayList<>();
 
     public NeoForgePlatform(IEventBus modBus) {
         entityTypes.register(modBus);
@@ -45,15 +47,22 @@ public final class NeoForgePlatform implements CarrionPlatform {
     }
 
     @Override
-    public <T extends Entity> EntityType<T> registerEntity(String name, EntityType.Builder<T> builder) {
-        //? if >=1.21.11 {
-        /*EntityType<T> type = builder.build(net.minecraft.resources.ResourceKey.create(
-                Registries.ENTITY_TYPE, dev.carrionwake.Ids.of(name)));
-        *///?} else {
-        EntityType<T> type = builder.build(Carrionwake.MOD_ID + ":" + name);
-        //?}
-        HOLDERS.put(type, entityTypes.register(name, () -> type));
-        return type;
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public <T extends Entity> void registerEntity(String name, EntityType.Builder<T> builder,
+            Consumer<EntityType<T>> onRegistered) {
+        net.neoforged.neoforge.registries.DeferredHolder[] holderRef =
+                new net.neoforged.neoforge.registries.DeferredHolder[1];
+        holderRef[0] = entityTypes.register(name, () -> {
+            //? if >=1.21.11 {
+            /*EntityType<T> type = builder.build(net.minecraft.resources.ResourceKey.create(
+                    Registries.ENTITY_TYPE, dev.carrionwake.Ids.of(name)));
+            *///?} else {
+            EntityType<T> type = builder.build(Carrionwake.MOD_ID + ":" + name);
+            //?}
+            HOLDERS.put(type, holderRef[0]);
+            onRegistered.accept(type);
+            return type;
+        });
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -68,19 +77,23 @@ public final class NeoForgePlatform implements CarrionPlatform {
     }
 
     @Override
-    public <T extends Item> T registerItem(String name, T item) {
-        items.register(name, () -> item);
-        return item;
+    public <T extends Item> void registerItem(String name, Supplier<T> supplier,
+            Consumer<T> onRegistered) {
+        items.register(name, () -> {
+            T item = supplier.get();
+            onRegistered.accept(item);
+            return item;
+        });
     }
 
     @Override
-    public void addIngredients(Item... entries) {
-        ingredients.addAll(List.of(entries));
+    public void addIngredients(List<Supplier<? extends Item>> entries) {
+        ingredients.addAll(entries);
     }
 
     @Override
-    public void addFood(Item... entries) {
-        food.addAll(List.of(entries));
+    public void addFood(List<Supplier<? extends Item>> entries) {
+        food.addAll(entries);
     }
 
     private void onAttributes(EntityAttributeCreationEvent event) {
@@ -89,9 +102,9 @@ public final class NeoForgePlatform implements CarrionPlatform {
 
     private void onCreativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey().equals(tab("ingredients"))) {
-            ingredients.forEach(event::accept);
+            ingredients.forEach(item -> event.accept(item.get()));
         } else if (event.getTabKey().equals(tab("food_and_drinks"))) {
-            food.forEach(event::accept);
+            food.forEach(item -> event.accept(item.get()));
         }
     }
 

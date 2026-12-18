@@ -53,6 +53,44 @@ dependencies {
 dependencies.add("commonBundle", files(commonJar))
 dependencies.add("shadowBundle", files(commonTransform))
 
+val commonGametest = if (stonecutter.current.isActive) {
+    rootProject.file("src/gametest")
+} else {
+    common.layout.buildDirectory.dir("generated/stonecutter/gametest").get().asFile
+}
+val gametestSourceSet = sourceSets.create("gametest") {
+    java.srcDir(commonGametest.resolve("java"))
+    resources.srcDir(commonGametest.resolve("resources"))
+    compileClasspath += sourceSets["main"].output + configurations.compileClasspath.get()
+    runtimeClasspath += output + sourceSets["main"].output + compileClasspath + configurations.runtimeClasspath.get()
+}
+val gametestResources = tasks.named<ProcessResources>("processGametestResources") {
+    exclude("data/carrionwake_gametest/test_environment/**")
+}
+if (!stonecutter.current.isActive) {
+    tasks.named("compileGametestJava") { dependsOn(common.tasks.named("stonecutterGenerateGametest")) }
+    gametestResources { dependsOn(common.tasks.named("stonecutterGenerateGametest")) }
+}
+
+loom {
+    runs {
+        create("gameTest") {
+            forgeTemplate("gameTestServer")
+            getRuntimeEnvironment().set("gametestserver")
+            getSourceSet().set("gametest")
+            getRunDirectory().set(layout.buildDirectory.dir("run/gametest"))
+            mods {
+                create("main") {
+                    sourceSet("main")
+                }
+                create("carrionwake_gametest") {
+                    sourceSet(gametestSourceSet)
+                }
+            }
+        }
+    }
+}
+
 java {
     withSourcesJar()
     sourceCompatibility = JavaVersion.toVersion(javaVersion)
@@ -65,6 +103,16 @@ tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.addAll(listOf("-Xlint:all,-classfile,-processing", "-Werror"))
 }
 
+
+tasks.withType<JavaExec>().configureEach {
+    if (name == "runGameTest") {
+        doFirst {
+            val eula = layout.buildDirectory.file("run/gametest/eula.txt").get().asFile
+            eula.parentFile.mkdirs()
+            eula.writeText("eula=true\n")
+        }
+    }
+}
 tasks.processResources {
     val version = project.version.toString()
     inputs.property("version", version)
@@ -73,6 +121,7 @@ tasks.processResources {
             "version" to version,
             "id" to modId,
             "name" to "Carrionwake",
+            "minecraft" to minecraft,
         )
     }
 }

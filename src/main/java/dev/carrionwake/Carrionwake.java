@@ -1,5 +1,6 @@
 package dev.carrionwake;
 
+import java.util.List;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -26,12 +27,12 @@ public final class Carrionwake {
         return config;
     }
 
-    static void setConfig(CarrionConfig newConfig) {
+    public static void setConfig(CarrionConfig newConfig) {
         newConfig.normalize();
         config = newConfig;
     }
 
-    static void resetConfig() {
+    public static void resetConfig() {
         config = CarrionConfig.defaults();
     }
 
@@ -43,37 +44,54 @@ public final class Carrionwake {
         platform = loaderPlatform;
         config = ConfigLoader.loadOrCreate(platform.configDir().resolve(ConfigLoader.FILE_NAME));
 
-        CORPSE = platform.registerEntity("corpse", EntityType.Builder
+        platform.registerEntity("corpse", EntityType.Builder
                 .of(CorpseEntity::new, MobCategory.MISC)
                 .sized(1.25F, 0.65F)
-                .clientTrackingRange(128));
-        FERAL = platform.registerEntity("feral_zombie", EntityType.Builder
+                .clientTrackingRange(128), type -> CORPSE = type);
+        platform.registerEntity("feral_zombie", EntityType.Builder
                 .of(FeralEntity::new, MobCategory.MONSTER)
                 .sized(0.6F, 1.95F)
-                .clientTrackingRange(8));
-        platform.registerAttribute(FERAL, Zombie.createAttributes().build());
-        CARRION_MARROW = platform.registerItem("carrion_marrow", new Item(new Item.Properties()));
-        GRAVE_SALT = platform.registerItem("grave_salt", new Item(new Item.Properties()));
+                .clientTrackingRange(8), type -> {
+                    FERAL = type;
+                    platform.registerAttribute(type, Zombie.createAttributes().build());
+                });
+        platform.registerItem("carrion_marrow", () -> new Item(itemProperties("carrion_marrow")),
+                item -> CARRION_MARROW = item);
+        platform.registerItem("grave_salt", () -> new Item(itemProperties("grave_salt")),
+                item -> GRAVE_SALT = item);
+        platform.registerItem("bone_broth", Carrionwake::boneBroth, item -> BONE_BROTH = item);
+        platform.addIngredients(List.of(() -> CARRION_MARROW, () -> GRAVE_SALT));
+        platform.addFood(List.of(() -> BONE_BROTH));
+    }
+
+    private static Item.Properties itemProperties(String name) {
+        Item.Properties properties = new Item.Properties();
         //? if >=1.21.11 {
-        /*BONE_BROTH = platform.registerItem("bone_broth", new Item(new Item.Properties().stacksTo(1)
+        /*properties.setId(net.minecraft.resources.ResourceKey.create(
+                net.minecraft.core.registries.Registries.ITEM, Ids.of(name)));
+        *///?}
+        return properties;
+    }
+
+    private static Item boneBroth() {
+        //? if >=1.21.11 {
+        /*return new Item(itemProperties("bone_broth").stacksTo(1)
                 .food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.6F).build(),
                         net.minecraft.world.item.component.Consumable.builder()
                                 .onConsume(new net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect(
                                         new MobEffectInstance(MobEffects.REGENERATION, 200)))
                                 .build())
-                .usingConvertsTo(net.minecraft.world.item.Items.BOWL)));
+                .usingConvertsTo(net.minecraft.world.item.Items.BOWL));
         *///?} elif >=1.21 {
-        /*BONE_BROTH = platform.registerItem("bone_broth", new Item(new Item.Properties().stacksTo(1).food(
+        /*return new Item(itemProperties("bone_broth").stacksTo(1).food(
                 new FoodProperties.Builder().nutrition(6).saturationModifier(0.6F)
                         .effect(new MobEffectInstance(MobEffects.REGENERATION, 200), 1.0F)
-                        .usingConvertsTo(net.minecraft.world.item.Items.BOWL).build())));
+                        .usingConvertsTo(net.minecraft.world.item.Items.BOWL).build()));
         *///?} else {
-        BONE_BROTH = platform.registerItem("bone_broth", new net.minecraft.world.item.BowlFoodItem(
-                new Item.Properties().stacksTo(1).food(
+        return new net.minecraft.world.item.BowlFoodItem(
+                itemProperties("bone_broth").stacksTo(1).food(
                         new FoodProperties.Builder().nutrition(6).saturationMod(0.6F)
-                                .effect(new MobEffectInstance(MobEffects.REGENERATION, 200), 1.0F).build())));
+                                .effect(new MobEffectInstance(MobEffects.REGENERATION, 200), 1.0F).build()));
         //?}
-        platform.addIngredients(CARRION_MARROW, GRAVE_SALT);
-        platform.addFood(BONE_BROTH);
     }
 }

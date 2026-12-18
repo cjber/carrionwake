@@ -22,6 +22,14 @@ sourceSets {
     main {
         // The client renderer lives with the shared code until the loader split.
         java.srcDir("src/client/java")
+        val variant = rootProject.file("src/main/resources-$minecraft")
+        if (variant.isDirectory) {
+            resources.srcDir(variant)
+        }
+    }
+    create("gametest") {
+        compileClasspath += sourceSets["main"].output + configurations.compileClasspath.get()
+        runtimeClasspath += output + compileClasspath + configurations.runtimeClasspath.get()
     }
 }
 

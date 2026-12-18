@@ -17,7 +17,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - Ferals rise in seven bodies of their own: cattle, swine, sheep and goats, fowl, mounts, hounds and bears, scaled to the animal they came from.
 - Every risen species has its own hand drawn skin and keeps what made it recognisable: a panda's black patches, a fox's orange coat and black socks, a cat's stripes and an ocelot's spots, a goat's horns and beard, a sheep's matted wool, a chicken's comb and wattle, mushrooms rotting on a mooshroom's back and a torn rug on a trader llama.
 - A baby animal rises as a small feral, quick like a baby zombie.
-- Skeleton horses, zombie horses, bees, axolotls, frogs, turtles, striders and sniffers no longer leave a body; they drop their loot as normal.
+- Skeleton horses, zombie horses, camel husks, happy ghasts, nautiluses, zombie nautiluses, armadillos, bees, axolotls, frogs, turtles, striders and sniffers no longer leave a body; they drop their loot as normal.
 - The mod icon is now the head of a risen cow.
 
 ### Fixed

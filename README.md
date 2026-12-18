@@ -114,7 +114,7 @@ Carrionwake is built for every cell in this matrix from one source tree:
 
 Install it on both the client and the server for multiplayer. Entity type tags under `data/carrionwake/tags/entity_types/` let data packs and other mods change which mobs leave bodies and how they rise. Players are never affected.
 
-- `carrionwake:no_corpse`: mobs that drop their loot as normal. This wins over everything else. Skeleton horses, zombie horses, bees, axolotls, frogs, turtles, striders and sniffers are in it by default.
+- `carrionwake:no_corpse`: mobs that drop their loot as normal. This wins over everything else. Skeleton horses, zombie horses, camel husks, happy ghasts, nautiluses, zombie nautiluses, armadillos, bees, axolotls, frogs, turtles, striders and sniffers are in it by default.
 - `carrionwake:leaves_corpse`: mobs that are not animals but should leave a body, for example `minecraft:iron_golem` or a modded creature.
 - `carrionwake:rises_as/cow`, `pig`, `sheep`, `fowl`, `horse`, `hound` and `bear`: which feral body an animal rises with. An animal in none of them rises as a hound with a wolf's skin.
 

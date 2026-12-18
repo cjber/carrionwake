@@ -1,6 +1,12 @@
 # Sunset on a hilltop above the village. The fills flatten the summit and clear its grass.
 time set 12880
 fill 158 80 194 180 86 220 air
+# The far side is raised level with the crest, so the pack walks in full view.
+fill 161 74 195 171 82 210 air replace #minecraft:flowers
+fill 161 74 195 171 82 210 air replace grass
+fill 161 74 195 171 82 210 air replace tall_grass
+fill 161 74 195 171 78 210 dirt replace air
+fill 161 79 195 171 79 210 grass_block replace air
 fill 158 79 194 180 79 220 grass_block replace dirt
 fill 158 80 194 180 82 220 air replace grass
 fill 158 80 194 180 82 220 air replace tall_grass

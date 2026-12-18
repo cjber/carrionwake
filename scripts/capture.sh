@@ -46,7 +46,7 @@ trap cleanup EXIT INT TERM
 
 setsid env CARRIONWAKE_CAPTURE=1 LIBGL_ALWAYS_SOFTWARE=1 ALSOFT_DRIVERS=null SDL_AUDIODRIVER=dummy \
   timeout --signal=TERM --kill-after=15s 900s \
-  xvfb-run -a -s "-screen 0 1600x900x24" nice ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :fabric:1.21.1:runCaptureClient --console=plain \
+  xvfb-run -n "$((400 + RANDOM % 400))" -a -s "-screen 0 1600x900x24" nice ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :fabric:1.21.1:runCaptureClient --console=plain \
   > run/capture.log 2>&1 &
 pid=$!
 if ! wait "$pid"; then

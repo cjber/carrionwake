@@ -276,8 +276,9 @@ public final class CaptureClient implements ClientModInitializer {
     }
 
     /**
-     * Sends every risen feral at the villager. Left to notice it alone, a feral can stand still for many
-     * seconds with the villager ten blocks away, and the shot needs the pack walking as it rises.
+     * Sends every risen feral at the villager. Like any zombie, a feral looks for targets only 4 blocks above and
+     * below its own body. The villager stands down the slope below that reach, out of the picture, so the pack is
+     * told where to walk as it rises.
      */
     private static void sendAtVillager(MinecraftServer server) {
         server.submitAndJoin(() -> {

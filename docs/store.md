@@ -20,15 +20,15 @@ Requires Fabric Loader 0.20.1 or newer and Fabric API. Install on both client an
 
 A Feral Cow leads more risen animals over a hilltop at sunset. A cow corpse lies on its back in front, not risen yet.
 
-![A pig corpse under the crosshair with the text Rises in 24s above the hotbar](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/countdown-hint.png)
+![A pig corpse under the crosshair with the seconds before it rises shown above the hotbar](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/countdown-hint.png)
 
 Aiming at a pig corpse shows the seconds left before it rises.
 
-![Mutton and brown, black and white wool on the grass in front of a sheep corpse, with a Still Fresh advancement message](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/harvest-loot.png)
+![Mutton and wool on the grass in front of a sheep corpse, with a Still Fresh advancement message](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/harvest-loot.png)
 
 Harvesting three sheep corpses in time drops their wool and mutton and earns the Still Fresh advancement.
 
-![A pig corpse in flames with a cooked porkchop in front of it](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/burning-corpse.png)
+![A pig corpse in flames with a cooked porkchop beside it](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/burning-corpse.png)
 
 One pig corpse is on fire. The other has already burned and left a cooked porkchop.
 

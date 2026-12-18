@@ -1,16 +1,16 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "ef3ff27c5c50cb1a5980df07e2e113d4ba05ff074cffd8bc3c05fd58b8cf3558",
-  "source_commit": "e9bff7baaff3abcc44246aed9accf0926f4c35bf",
+  "input_digest": "c8bff14291cccb60d12b0b5c3a3a6d2a8b7f8f104687338f98a813e6cab2bfc3",
+  "source_commit": "a2e31170e3f70db96525e5dc70cf3a6d8cf4ed9f",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/carrionwake/actions/runs/50205822692",
-    "finished_at": "2026-12-18T02:04:21Z"
+    "where": "https://github.com/cjber/carrionwake/actions/runs/50206797948",
+    "finished_at": "2026-12-18T02:10:56Z"
   },
   "review": {
     "reviewer": "model:claude-opus-5-5",
-    "reviewed_at": "2026-12-18T02:06:05Z",
+    "reviewed_at": "2026-12-18T02:12:18Z",
     "coverage": {
       "verdict": "pass",
       "note": "The store gallery covers the rising feral in its decayed look, the countdown, harvesting and its advancement, fire and cooked loot, floating, and the tamed pet setting. Lava and the peaceful rule are described in text only. The five lineup images show every feral body by name as check images outside the store gallery. No two images show the same thing."
@@ -20,7 +20,7 @@
     {
       "path": "docs/screenshots/burning-corpse.png",
       "kind": "capture",
-      "sha256": "b223a6fb5a57e17191a322cdfe958b661b0518b9ab8d648b4d3e370c5ddebc54",
+      "sha256": "dc26fc03ed7d2cfd6c926661db57679dce02b168c66147ec71fe0350d309119c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -36,7 +36,7 @@
     {
       "path": "docs/screenshots/config-in-use.png",
       "kind": "capture",
-      "sha256": "e951fabd4ae48c07ad8cdf5dc53e142ddf493be0e97748863f1f7313921c90fa",
+      "sha256": "330e2a3ab9d56522f7ca4123b803b251f95837f122dfad8d7c16f0ee7fcb87d2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -52,7 +52,7 @@
     {
       "path": "docs/screenshots/countdown-hint.png",
       "kind": "capture",
-      "sha256": "a32b338ba963056be2bf9a217c76103ecc884506aba2366f46b618554b655397",
+      "sha256": "4282156e7a2b1def28b0de6244ae49697f571b5b52a1aa5cdb8e751f15b0d2aa",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -63,12 +63,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "A pig corpse under the crosshair with Rises in 19s above the hotbar, in daylight beside a fenced hay yard. The HUD is the subject here, so it and the held sword stay in."
+      "note": "A pig corpse under the crosshair with Rises in 20s above the hotbar, in daylight beside a fenced hay yard. The HUD is the subject here, so it and the held sword stay in."
     },
     {
       "path": "docs/screenshots/feral-zombie.png",
       "kind": "capture",
-      "sha256": "fbd6780b6bb79e4930404dfb05c2326c98ff759c02fbea1ab5cea3125020e1c3",
+      "sha256": "2875bc368aa06ed526bd5b6d141e6b5356864e4c82e77d1d5e0af6d657caa276",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -79,12 +79,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "A labelled Feral Cow leads a feral goat and sheep over a hilltop at sunset, with a cow corpse on its back in front and the village below on the left. The pack overlaps a little as it walks, and the fourth risen animal is hidden behind the leader."
+      "note": "A labelled Feral Cow leads a feral sheep and goat over a hilltop at sunset, with a cow corpse on its back in front and the village below on the left. The goat stands partly behind the corpse, and the fourth risen animal is hidden behind the leader."
     },
     {
       "path": "docs/screenshots/ferals-farm.png",
       "kind": "capture",
-      "sha256": "11204c48d8934385aee70023fe9060a435a8df19af6a9bd6ab94999630d0ab87",
+      "sha256": "ea3be9d888f34a61cabc413f81c7e76e3b922db4e75c02c44ecdfa1dfc778474",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -100,7 +100,7 @@
     {
       "path": "docs/screenshots/ferals-giants.png",
       "kind": "capture",
-      "sha256": "296ec83abf50d45f677c05df4727b6564b9869518663037c1a544f2dd948d0d4",
+      "sha256": "ed3caf77e143fc9501a204de5f3cb1915e0d06fc13256f5049a1a552687dd6ba",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -116,7 +116,7 @@
     {
       "path": "docs/screenshots/ferals-mounts.png",
       "kind": "capture",
-      "sha256": "0f1e3a2fb0f6425170a9b0d723abaefa6ddb674204a18ec94736056dc0b54071",
+      "sha256": "57ddb7783364474dba742f12f7c79cdea18e9630b554d70638ecf7210aa1d895",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -132,7 +132,7 @@
     {
       "path": "docs/screenshots/ferals-small.png",
       "kind": "capture",
-      "sha256": "51264d6b3f47d99d83ee02146452951e2ac78e0ced2b60235190013b91d708a8",
+      "sha256": "5054c44df62765e38287fb21add1a517818b562c2b45abf852991d454465a5ce",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -148,7 +148,7 @@
     {
       "path": "docs/screenshots/ferals-wild.png",
       "kind": "capture",
-      "sha256": "2c44a04526cbfa6d6df6caac8481d46e37db6522ac38fd3c23c48f7a624595f0",
+      "sha256": "82edaf36b575a870b8908dcc9f2034cb729020ba4912bb5fb7f567487747af3c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -164,7 +164,7 @@
     {
       "path": "docs/screenshots/floating-corpse.png",
       "kind": "capture",
-      "sha256": "d9914fa0b00c3083032b9148bf99adea93466b9d1616b146782a9809a2dcd86b",
+      "sha256": "c4352c65fd2f91bd9c070af8080dc632539d769952f2ef41a436ad33f4322afb",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -180,7 +180,7 @@
     {
       "path": "docs/screenshots/harvest-loot.png",
       "kind": "capture",
-      "sha256": "93f2fd4d05cd9634345f71a32b2e3c0a3e84f74f302e12f75c7ea5cd2710f9ea",
+      "sha256": "a5bab0641cffd9b37ad89e6993dd78d7a3bc1ba58b7a2ba7deaef2c8ea3af381",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -191,7 +191,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "A harvested sheep corpse with mutton and wool dropped around it and the Still Fresh advancement toast, in a village in daylight."
+      "note": "A harvested sheep corpse with mutton and black wool dropped in front of it and the Still Fresh advancement toast, in a village in daylight. One mutton stands edge-on as dropped items spin."
     },
     {
       "path": "media/icon-400.png",

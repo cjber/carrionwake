@@ -7,7 +7,6 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.item.BowlFoodItem;
 import net.minecraft.world.item.Item;
 
 public final class Carrionwake {
@@ -55,9 +54,17 @@ public final class Carrionwake {
         platform.registerAttribute(FERAL, Zombie.createAttributes().build());
         CARRION_MARROW = platform.registerItem("carrion_marrow", new Item(new Item.Properties()));
         GRAVE_SALT = platform.registerItem("grave_salt", new Item(new Item.Properties()));
-        BONE_BROTH = platform.registerItem("bone_broth", new BowlFoodItem(new Item.Properties().stacksTo(1).food(
-                new FoodProperties.Builder().nutrition(6).saturationMod(0.6F)
-                        .effect(new MobEffectInstance(MobEffects.REGENERATION, 200), 1.0F).build())));
+        //? if >=1.21 {
+        /*BONE_BROTH = platform.registerItem("bone_broth", new Item(new Item.Properties().stacksTo(1).food(
+                new FoodProperties.Builder().nutrition(6).saturationModifier(0.6F)
+                        .effect(new MobEffectInstance(MobEffects.REGENERATION, 200), 1.0F)
+                        .usingConvertsTo(net.minecraft.world.item.Items.BOWL).build())));
+        *///?} else {
+        BONE_BROTH = platform.registerItem("bone_broth", new net.minecraft.world.item.BowlFoodItem(
+                new Item.Properties().stacksTo(1).food(
+                        new FoodProperties.Builder().nutrition(6).saturationMod(0.6F)
+                                .effect(new MobEffectInstance(MobEffects.REGENERATION, 200), 1.0F).build())));
+        //?}
         platform.addIngredients(CARRION_MARROW, GRAVE_SALT);
         platform.addFood(BONE_BROTH);
     }

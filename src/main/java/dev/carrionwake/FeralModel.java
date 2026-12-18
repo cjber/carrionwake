@@ -39,11 +39,18 @@ final class FeralModel extends EntityModel<FeralEntity> {
                 .toArray(ModelPart[]::new);
     }
 
+    //? if >=1.21 {
+    /*@Override
+    public void renderToBuffer(PoseStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
+        root.render(matrices, vertices, light, overlay, color);
+    }
+    *///?} else {
     @Override
     public void renderToBuffer(PoseStack matrices, VertexConsumer vertices, int light, int overlay,
                                float red, float green, float blue, float alpha) {
         root.render(matrices, vertices, light, overlay, red, green, blue, alpha);
     }
+    //?}
 
     @Override
     public void setupAnim(FeralEntity feral, float limbAngle, float limbDistance, float animationProgress,

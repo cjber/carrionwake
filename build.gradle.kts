@@ -13,8 +13,9 @@ base {
     archivesName.set("$modId-common")
 }
 
+val loaders = if (minecraft == "1.20.1") listOf("fabric", "forge") else listOf("fabric", "neoforge")
 architectury {
-    common(listOf("fabric"))
+    common(loaders)
 }
 
 sourceSets {

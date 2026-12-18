@@ -8,7 +8,11 @@ public final class Ids {
     }
 
     public static ResourceLocation of(String namespace, String path) {
+        //? if >=1.21 {
+        /*return ResourceLocation.fromNamespaceAndPath(namespace, path);
+        *///?} else {
         return new ResourceLocation(namespace, path);
+        //?}
     }
 
     public static ResourceLocation of(String path) {

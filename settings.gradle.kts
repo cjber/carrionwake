@@ -21,10 +21,16 @@ stonecutter {
     create(rootProject) {
         // Common code is compiled for every game version.
         version("1.20.1")
+        version("1.21.1")
+        version("1.21.11")
+        version("26.4.1").buildscript("build.26.gradle.kts")
 
         // Loader branches hold their own source and build script per game version.
         branch("fabric") {
             version("1.20.1")
+            version("1.21.1")
+            version("1.21.11")
+            version("26.4.1").buildscript("build.26.gradle.kts")
         }
         branch("forge") {
             version("1.20.1")
@@ -32,7 +38,7 @@ stonecutter {
         branch("neoforge") {
             version("1.21.1")
             version("1.21.11")
-            version("26.4.1")
+            version("26.4.1").buildscript("build.26.gradle.kts")
         }
         vcsVersion = "1.20.1"
     }

@@ -26,8 +26,8 @@ public final class FabricPlatform implements CarrionPlatform {
 
     @Override
     public <T extends Entity> EntityType<T> registerEntity(String name, EntityType.Builder<T> builder) {
-        ResourceLocation id = new ResourceLocation(Carrionwake.MOD_ID, name);
-        return Registry.register(BuiltInRegistries.ENTITY_TYPE, id, builder.build(name));
+        ResourceLocation id = dev.carrionwake.Ids.of(name);
+        return Registry.register(BuiltInRegistries.ENTITY_TYPE, id, builder.build(Carrionwake.MOD_ID + ":" + name));
     }
 
     @Override
@@ -37,7 +37,7 @@ public final class FabricPlatform implements CarrionPlatform {
 
     @Override
     public <T extends Item> T registerItem(String name, T item) {
-        return Registry.register(BuiltInRegistries.ITEM, new ResourceLocation(Carrionwake.MOD_ID, name), item);
+        return Registry.register(BuiltInRegistries.ITEM, dev.carrionwake.Ids.of(name), item);
     }
 
     @Override
@@ -59,6 +59,6 @@ public final class FabricPlatform implements CarrionPlatform {
     }
 
     private static ResourceKey<CreativeModeTab> tab(String path) {
-        return ResourceKey.create(Registries.CREATIVE_MODE_TAB, new ResourceLocation("minecraft", path));
+        return ResourceKey.create(Registries.CREATIVE_MODE_TAB, dev.carrionwake.Ids.of("minecraft", path));
     }
 }

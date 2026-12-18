@@ -142,10 +142,17 @@ public final class CorpseEntity extends Entity {
         }
     }
 
+    //? if >=1.21 {
+    /*@Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(LOOK, new CompoundTag());
+    }
+    *///?} else {
     @Override
     protected void defineSynchedData() {
         entityData.define(LOOK, new CompoundTag());
     }
+    //?}
 
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> data) {
@@ -172,7 +179,11 @@ public final class CorpseEntity extends Entity {
                 CompoundTag model = look.getCompound("Model");
                 animal.readAdditionalSaveData(model);
                 if (model.getBoolean("Tamed") && animal instanceof TamableAnimal tameable) {
+                    //? if >=1.21 {
+                    /*tameable.setTame(true, false);
+                    *///?} else {
                     tameable.setTame(true);
+                    //?}
                 }
                 appearance = animal;
             }
@@ -320,12 +331,23 @@ public final class CorpseEntity extends Entity {
     }
 
     private static ItemStack cooked(ServerLevel world, ItemStack stack) {
+        //? if >=1.21 {
+        /*return world.getRecipeManager()
+                .getRecipeFor(RecipeType.SMELTING,
+                        new net.minecraft.world.item.crafting.SingleRecipeInput(stack), world)
+                .map(holder -> {
+                    ItemStack result = holder.value().getResultItem(world.registryAccess()).copy();
+                    result.setCount(result.getCount() * stack.getCount());
+                    return result;
+                }).orElse(stack);
+        *///?} else {
         return world.getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SimpleContainer(stack), world)
                 .map(recipe -> {
                     ItemStack result = recipe.getResultItem(world.registryAccess()).copy();
                     result.setCount(result.getCount() * stack.getCount());
                     return result;
                 }).orElse(stack);
+        //?}
     }
 
     /** Grave salt stops the rise for good. The loot stays inside until a player harvests it. */
@@ -415,10 +437,18 @@ public final class CorpseEntity extends Entity {
 
     private static void awardCriterion(MinecraftServer server, ServerPlayer player,
                                        String advancementPath, String criterion) {
+        //? if >=1.21 {
+        /*net.minecraft.advancements.AdvancementHolder advancement =
+                server.getAdvancements().get(Ids.of(advancementPath));
+        if (advancement != null) {
+            player.getAdvancements().award(advancement, criterion);
+        }
+        *///?} else {
         Advancement advancement = server.getAdvancements().getAdvancement(Ids.of(advancementPath));
         if (advancement != null) {
             player.getAdvancements().award(advancement, criterion);
         }
+        //?}
     }
 
     @Override
@@ -429,7 +459,11 @@ public final class CorpseEntity extends Entity {
         nbt.putBoolean("Salted", salted);
         ListTag items = new ListTag();
         for (ItemStack stack : loot) {
+            //? if >=1.21 {
+            /*items.add(stack.save(registryAccess()));
+            *///?} else {
             items.add(stack.save(new CompoundTag()));
+            //?}
         }
         nbt.put("Loot", items);
     }
@@ -445,7 +479,11 @@ public final class CorpseEntity extends Entity {
         loot.clear();
         ListTag items = nbt.getList("Loot", Tag.TAG_COMPOUND);
         for (int index = 0; index < items.size(); index++) {
+            //? if >=1.21 {
+            /*store(ItemStack.parse(registryAccess(), items.getCompound(index)).orElse(ItemStack.EMPTY));
+            *///?} else {
             store(ItemStack.of(items.getCompound(index)));
+            //?}
         }
     }
 }

@@ -73,8 +73,13 @@ final class FeralRenderer extends MobRenderer<FeralEntity, FeralModel> {
                            float limbAngle, float limbDistance, float tickDelta, float animationProgress,
                            float headYaw, float headPitch) {
             RenderType eyes = RenderType.eyes(FeralSkin.of(feral.species()).eyes());
+            //? if >=1.21 {
+            /*getParentModel().renderToBuffer(matrices, vertices.getBuffer(eyes), 0xF00000,
+                    OverlayTexture.NO_OVERLAY, -1);
+            *///?} else {
             getParentModel().renderToBuffer(matrices, vertices.getBuffer(eyes), 0xF00000, OverlayTexture.NO_OVERLAY,
                     1.0F, 1.0F, 1.0F, 1.0F);
+            //?}
         }
     }
 }

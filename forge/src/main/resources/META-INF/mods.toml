@@ -1,0 +1,28 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+
+[[mods]]
+modId = "${id}"
+version = "${version}"
+displayName = "Carrionwake"
+authors = "cjber"
+description = "Harvest fallen animals before their corpses rise as feral zombies."
+logoFile = "assets/carrionwake/icon.png"
+
+[[mixins]]
+config = "carrionwake.mixins.json"
+
+[[dependencies.${id}]]
+    modId = "forge"
+    mandatory = true
+    versionRange = "[47,)"
+    ordering = "NONE"
+    side = "BOTH"
+
+[[dependencies.${id}]]
+    modId = "minecraft"
+    mandatory = true
+    versionRange = "[1.20.1]"
+    ordering = "NONE"
+    side = "BOTH"

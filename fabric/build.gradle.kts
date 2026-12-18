@@ -12,7 +12,6 @@ val common: Project = requireNotNull(stonecutter.node.sibling("")?.project) {
     "No common project for $project"
 }
 val javaVersion = common.property("java_version").toString().toInt()
-val yarnBuild = common.property("yarn_build")
 val fabricApiVersion = common.property("fabric_api_version")
 
 version = property("version") as String

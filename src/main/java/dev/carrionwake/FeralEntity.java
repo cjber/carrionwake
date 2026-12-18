@@ -22,11 +22,19 @@ public class FeralEntity extends Zombie {
         super(type, world);
     }
 
+    //? if >=1.21 {
+    /*@Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(SPECIES, "");
+    }
+    *///?} else {
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         entityData.define(SPECIES, "");
     }
+    //?}
 
     public void setSpecies(ResourceLocation species) {
         entityData.set(SPECIES, species.toString());
@@ -57,6 +65,13 @@ public class FeralEntity extends Zombie {
         entityData.set(SPECIES, nbt.getString("Species"));
     }
 
+    //? if >=1.21 {
+    /*@Override
+    public EntityDimensions getDefaultDimensions(Pose pose) {
+        EntityType<?> species = species();
+        return species == null ? super.getDefaultDimensions(pose) : species.getDimensions().scale(getScale());
+    }
+    *///?} else {
     @Override
     public EntityDimensions getDimensions(Pose pose) {
         EntityType<?> species = species();
@@ -67,6 +82,7 @@ public class FeralEntity extends Zombie {
     protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
         return dimensions.height * 0.85F;
     }
+    //?}
 
     /** A feral is already the animal's body, so water does not turn it into a drowned. */
     @Override

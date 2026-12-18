@@ -6,7 +6,7 @@ Carrionwake is a Fabric mod for Minecraft 1.20.1. When an animal dies it leaves 
 
 Download it from [Modrinth](https://modrinth.com/mod/carrionwake) or [GitHub Releases](https://github.com/cjber/carrionwake/releases).
 
-![A Feral Cow charges at dusk after its corpse was left too long. Another cow corpse lies beside it.](docs/screenshots/feral-zombie.png)
+![A Feral Cow leads more risen animals over a hilltop at sunset. A cow corpse lies on its back in front, not risen yet.](docs/screenshots/feral-zombie.png)
 
 ## Playing
 
@@ -65,7 +65,7 @@ Use JDK 25 or newer to run Gradle. The mod compiles for Java 17.
 ./scripts/capture.sh
 ```
 
-`build` runs checkstyle, the JUnit tests and packages the jar. `runGametest` starts a headless server and runs the Fabric game tests. `scripts/capture.sh` rebuilds `docs/screenshots/` in a plains village of a fixed seed on Xvfb, using the test-only source set in `src/capture/`. See [AGENTS.md](AGENTS.md) for conventions.
+`build` runs checkstyle, the JUnit tests and packages the jar. `runGametest` starts a headless server and runs the Fabric game tests. `scripts/capture.sh` rebuilds `docs/screenshots/` in and around a plains village of a fixed seed on Xvfb, using the test-only source set in `src/capture/`. See [AGENTS.md](AGENTS.md) for conventions.
 
 ## Licence
 

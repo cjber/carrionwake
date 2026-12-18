@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild docs/screenshots in a plains village of a fixed seed with the mod loaded.
+# Rebuild docs/screenshots in and around a plains village of a fixed seed with the mod loaded.
 # Needs Java 25 or newer and Xvfb. Runs the client on its own display and
 # leaves the user's desktop alone. Removes the local capture world first.
 set -euo pipefail

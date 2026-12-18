@@ -1,7 +1,7 @@
 # A cow corpse treated with grave salt. Aimed at, it reads that it will not rise.
 time set 3000
 execute positioned 147 65 297 run function carrionwake_capture:clear
-fill 144 65 295 149 66 299 air replace grass
+fill 144 65 295 149 66 299 air replace short_grass
 fill 144 65 295 149 66 299 air replace tall_grass
 gamemode survival @a
 item replace entity @a hotbar.0 with carrionwake:grave_salt 7

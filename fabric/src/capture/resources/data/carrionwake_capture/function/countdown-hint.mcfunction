@@ -1,6 +1,6 @@
 time set 3000
 execute positioned 115 64 297 run function carrionwake_capture:clear
-fill 112 64 295 117 65 299 air replace grass
+fill 112 64 295 117 65 299 air replace short_grass
 fill 112 64 295 117 65 299 air replace tall_grass
 gamemode survival @a
 xp set @a 14 levels

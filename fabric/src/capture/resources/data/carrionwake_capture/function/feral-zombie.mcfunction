@@ -3,7 +3,7 @@ time set 12880
 fill 158 80 194 180 86 220 air
 # The far side is raised level with the crest, so the pack walks in full view.
 fill 161 74 195 171 82 210 air replace #minecraft:flowers
-fill 161 74 195 171 82 210 air replace grass
+fill 161 74 195 171 82 210 air replace short_grass
 fill 161 74 195 171 82 210 air replace tall_grass
 fill 161 74 195 171 78 210 dirt replace air
 fill 161 79 195 171 79 210 grass_block replace air
@@ -20,6 +20,6 @@ kill @e[tag=pack]
 # This cow dies later and still lies on its back in front when the shot is taken.
 execute positioned 167.4 100 208.4 positioned over motion_blocking_no_leaves run summon cow ~ ~ ~ {Rotation:[300f,0f],NoAI:1b,Tags:["second"]}
 # The zombies walk at a villager down the slope, out of the picture on the left. NoAI and the extra health keep it still and alive.
-execute positioned 167.5 100 217.5 positioned over motion_blocking_no_leaves run summon villager ~ ~ ~ {NoAI:1b,Silent:1b,Health:500f,Attributes:[{Name:"generic.max_health",Base:500d}]}
+execute positioned 167.5 100 217.5 positioned over motion_blocking_no_leaves run summon villager ~ ~ ~ {NoAI:1b,Silent:1b,Health:500f,attributes:[{id:"minecraft:generic.max_health",base:500d}]}
 schedule function carrionwake_capture:feral-zombie_second 20s
 tp @a 171.83 79.68 206.49 88 -4

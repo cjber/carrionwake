@@ -11,10 +11,13 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.tutorial.TutorialStep;
 import net.minecraft.client.util.ScreenshotRecorder;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.resource.DataConfiguration;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
@@ -52,8 +55,8 @@ public final class CaptureClient implements ClientModInitializer {
         /** Run the shot's second function, named after it with _start. */
         START,
         /**
-         * Wait for the leader to rise, run the shot's _cue function and photograph the leader once it has
-         * walked a set distance.
+         * Wait for the leader to rise, send the risen at the villager, run the shot's _cue function and
+         * photograph the leader once it has walked a set distance.
          */
         WALK
     }
@@ -261,6 +264,7 @@ public final class CaptureClient implements ClientModInitializer {
             String shot = SHOTS.get(shotIndex).name();
             if (risenAt == null) {
                 risenAt = at;
+                sendAtVillager(client.getServer());
                 run(client.getServer(), shot + "_cue");
             }
             if (at.subtract(risenAt).horizontalLength() >= STRIDE) {
@@ -269,6 +273,24 @@ public final class CaptureClient implements ClientModInitializer {
             }
             return;
         }
+    }
+
+    /**
+     * Sends every risen feral at the villager. Left to notice it alone, a feral can stand still for many
+     * seconds with the villager ten blocks away, and the shot needs the pack walking as it rises.
+     */
+    private static void sendAtVillager(MinecraftServer server) {
+        server.submitAndJoin(() -> {
+            ServerWorld world = server.getOverworld();
+            Box scene = server.getPlayerManager().getPlayerList().get(0).getBoundingBox().expand(24.0);
+            List<VillagerEntity> villagers = world.getEntitiesByClass(VillagerEntity.class, scene, found -> true);
+            if (villagers.isEmpty()) {
+                return;
+            }
+            for (FeralEntity feral : world.getEntitiesByClass(FeralEntity.class, scene, found -> true)) {
+                feral.setTarget(villagers.get(0));
+            }
+        });
     }
 
     private static void beginScreenshot(MinecraftClient client, String filename) {

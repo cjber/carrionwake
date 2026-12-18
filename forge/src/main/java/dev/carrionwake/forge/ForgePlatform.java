@@ -46,7 +46,12 @@ public final class ForgePlatform implements CarrionPlatform {
 
     @Override
     public <T extends Entity> EntityType<T> registerEntity(String name, EntityType.Builder<T> builder) {
+        //? if >=1.21.11 {
+        /*EntityType<T> type = builder.build(net.minecraft.resources.ResourceKey.create(
+                Registries.ENTITY_TYPE, dev.carrionwake.Ids.of(name)));
+        *///?} else {
         EntityType<T> type = builder.build(Carrionwake.MOD_ID + ":" + name);
+        //?}
         entityTypes.register(name, () -> type);
         return type;
     }

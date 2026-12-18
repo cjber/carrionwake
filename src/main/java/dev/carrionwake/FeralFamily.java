@@ -36,10 +36,18 @@ public enum FeralFamily {
         return tag;
     }
 
+    public static boolean isType(EntityType<?> type, TagKey<EntityType<?>> tag) {
+        //? if >=26.1 {
+        /*return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(type).is(tag);
+        *///?} else {
+        return type.is(tag);
+        //?}
+    }
+
     public static FeralFamily of(EntityType<?> species) {
         if (species != null) {
             for (FeralFamily family : values()) {
-                if (species.is(family.tag)) {
+                if (isType(species, family.tag)) {
                     return family;
                 }
             }

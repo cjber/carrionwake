@@ -14,8 +14,12 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
+//? if >=1.21.11 {
+/*@EventBusSubscriber(modid = Carrionwake.MOD_ID, value = Dist.CLIENT)
+*///?} else {
 @EventBusSubscriber(modid = Carrionwake.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 @SuppressWarnings("removal")
+//?}
 public final class NeoForgeClientEvents {
     private static final NeoForgeClientPlatform PLATFORM = new NeoForgeClientPlatform();
     private static boolean initialized;
@@ -30,6 +34,22 @@ public final class NeoForgeClientEvents {
         }
     }
 
+    //? if >=26.1 {
+    /*@SuppressWarnings({"unchecked", "rawtypes"})
+    public static void initRenderers(net.neoforged.bus.api.IEventBus modBus) {
+        ensureInitialized();
+        net.neoforged.neoforge.client.registries.DependentDeferredRegister.EntityRenderers registry =
+                net.neoforged.neoforge.client.registries.DependentDeferredRegister
+                        .createEntityRenderers(Carrionwake.MOD_ID);
+        for (Map.Entry<EntityType<? extends Entity>, EntityRendererProvider<?>> entry
+                : PLATFORM.renderers.entrySet()) {
+            registry.registerRenderer(
+                    (net.neoforged.neoforge.registries.DeferredHolder) NeoForgePlatform.holder(entry.getKey()),
+                    (EntityRendererProvider) entry.getValue());
+        }
+        registry.register(modBus);
+    }
+    *///?} else {
     @SubscribeEvent
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -39,6 +59,7 @@ public final class NeoForgeClientEvents {
             event.registerEntityRenderer((EntityType) entry.getKey(), entry.getValue());
         }
     }
+    //?}
 
     @SubscribeEvent
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {

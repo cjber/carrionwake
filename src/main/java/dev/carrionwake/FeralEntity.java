@@ -53,6 +53,19 @@ public class FeralEntity extends Zombie {
         }
     }
 
+    //? if >=1.21.11 {
+    /*@Override
+    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putString("Species", entityData.get(SPECIES));
+    }
+
+    @Override
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        super.readAdditionalSaveData(input);
+        entityData.set(SPECIES, input.getStringOr("Species", ""));
+    }
+    *///?} else {
     @Override
     public void addAdditionalSaveData(CompoundTag nbt) {
         super.addAdditionalSaveData(nbt);
@@ -64,6 +77,7 @@ public class FeralEntity extends Zombie {
         super.readAdditionalSaveData(nbt);
         entityData.set(SPECIES, nbt.getString("Species"));
     }
+    //?}
 
     //? if >=1.21 {
     /*@Override
@@ -94,8 +108,14 @@ public class FeralEntity extends Zombie {
     @Override
     protected void registerGoals() {
         super.registerGoals();
+        //? if >=1.21.11 {
+        /*targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Animal.class, true,
+                (animal, serverLevel) -> Carrionwake.config().feralsHuntAnimals
+                        && CorpseEntity.leavesCorpse(animal) && !CorpseEntity.isTamed(animal)));
+        *///?} else {
         targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Animal.class, true,
                 animal -> Carrionwake.config().feralsHuntAnimals && CorpseEntity.leavesCorpse(animal)
                         && !CorpseEntity.isTamed(animal)));
+        //?}
     }
 }

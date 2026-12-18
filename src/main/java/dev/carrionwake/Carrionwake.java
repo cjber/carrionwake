@@ -54,12 +54,20 @@ public final class Carrionwake {
         platform.registerAttribute(FERAL, Zombie.createAttributes().build());
         CARRION_MARROW = platform.registerItem("carrion_marrow", new Item(new Item.Properties()));
         GRAVE_SALT = platform.registerItem("grave_salt", new Item(new Item.Properties()));
-        //? if >=1.21 {
-        /*BONE_BROTH = platform.registerItem("bone_broth", new Item(new Item.Properties().stacksTo(1).food(
+        //? if >=1.21.11 {
+        /*BONE_BROTH = platform.registerItem("bone_broth", new Item(new Item.Properties().stacksTo(1)
+                .food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.6F).build(),
+                        net.minecraft.world.item.component.Consumable.builder()
+                                .onConsume(new net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect(
+                                        new MobEffectInstance(MobEffects.REGENERATION, 200)))
+                                .build())
+                .usingConvertsTo(net.minecraft.world.item.Items.BOWL)));
+        *///?} elif >=1.21 {
+        BONE_BROTH = platform.registerItem("bone_broth", new Item(new Item.Properties().stacksTo(1).food(
                 new FoodProperties.Builder().nutrition(6).saturationModifier(0.6F)
                         .effect(new MobEffectInstance(MobEffects.REGENERATION, 200), 1.0F)
                         .usingConvertsTo(net.minecraft.world.item.Items.BOWL).build())));
-        *///?} else {
+        //?} else {
         BONE_BROTH = platform.registerItem("bone_broth", new net.minecraft.world.item.BowlFoodItem(
                 new Item.Properties().stacksTo(1).food(
                         new FoodProperties.Builder().nutrition(6).saturationMod(0.6F)

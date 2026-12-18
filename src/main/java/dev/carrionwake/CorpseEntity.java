@@ -47,6 +47,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
+@SuppressWarnings("deprecation")
 public final class CorpseEntity extends Entity {
     public static final TagKey<EntityType<?>> LEAVES_CORPSE =
             TagKey.create(Registries.ENTITY_TYPE, Ids.of("leaves_corpse"));
@@ -59,8 +60,13 @@ public final class CorpseEntity extends Entity {
     private static final double FLOATING_DEPTH = 0.35;
     /** Caps the lift, so a corpse on the bottom drifts up instead of shooting out of the water. */
     private static final double MAX_LIFT = 1.25;
+    //? if >=1.21.11 {
+    /*private static final EntityDataAccessor<String> LOOK =
+            SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.STRING);
+    *///?} else {
     private static final EntityDataAccessor<CompoundTag> LOOK =
             SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    //?}
     // These vanilla save fields describe the model. Inventory and owner data stay on the server.
     private static final List<String> MODEL_FIELDS = List.of("Variant", "variant", "Type", "RabbitType",
             "Color", "CollarColor", "Sheared", "MainGene", "HiddenGene", "HasLeftHorn",
@@ -83,10 +89,10 @@ public final class CorpseEntity extends Entity {
     /** Animals leave corpses unless tagged no_corpse; any other mob type must be tagged leaves_corpse. */
     public static boolean canLeaveCorpse(LivingEntity entity) {
         EntityType<?> type = entity.getType();
-        if (entity instanceof Player || type.is(NO_CORPSE)) {
+        if (entity instanceof Player || FeralFamily.isType(type, NO_CORPSE)) {
             return false;
         }
-        return entity instanceof Animal || type.is(LEAVES_CORPSE);
+        return entity instanceof Animal || FeralFamily.isType(type, LEAVES_CORPSE);
     }
 
     /** Whether this animal would leave a corpse if it died now, under the current config. */
@@ -109,8 +115,16 @@ public final class CorpseEntity extends Entity {
         look.putFloat("Width", Math.max(animal.getBbWidth(), animal.getBbHeight()));
         look.putFloat("Height", animal.getBbWidth());
         look.putDouble("FeralHealth", CarrionRules.feralZombieHealth(animal.getBbWidth(), animal.getBbHeight()));
+        //? if >=1.21.11 {
+        /*net.minecraft.world.level.storage.TagValueOutput animalOutput =
+                net.minecraft.world.level.storage.TagValueOutput.createWithContext(
+                        net.minecraft.util.ProblemReporter.DISCARDING, world.registryAccess());
+        animal.saveWithoutId(animalOutput);
+        CompoundTag animalData = animalOutput.buildResult();
+        *///?} else {
         CompoundTag animalData = new CompoundTag();
         animal.addAdditionalSaveData(animalData);
+        //?}
         CompoundTag model = new CompoundTag();
         for (String field : MODEL_FIELDS) {
             if (animalData.contains(field)) {
@@ -121,8 +135,12 @@ public final class CorpseEntity extends Entity {
             model.putBoolean("Tamed", true);
         }
         look.put("Model", model);
-        corpse.entityData.set(LOOK, look);
+        corpse.setLook(look);
+        //? if >=1.21.11 {
+        /*corpse.snapTo(animal.getX(), animal.getY(), animal.getZ(), animal.getYRot(), 0);
+        *///?} else {
         corpse.moveTo(animal.getX(), animal.getY(), animal.getZ(), animal.getYRot(), 0);
+        //?}
         return world.addFreshEntity(corpse) ? corpse : null;
     }
 
@@ -142,15 +160,95 @@ public final class CorpseEntity extends Entity {
         }
     }
 
-    //? if >=1.21 {
+    //? if >=1.21.11 {
     /*@Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(LOOK, new CompoundTag().toString());
+    }
+    *///?} elif >=1.21 {
+    @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(LOOK, new CompoundTag());
     }
-    *///?} else {
+    //?} else {
     @Override
     protected void defineSynchedData() {
         entityData.define(LOOK, new CompoundTag());
+    }
+    //?}
+
+    //? if >=1.21.11 {
+    /*@Override
+    public boolean hurtServer(ServerLevel world, DamageSource source, float amount) {
+        return false;
+    }
+
+    private CompoundTag look() {
+        try {
+            return net.minecraft.nbt.TagParser.parseCompoundFully(entityData.get(LOOK));
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            return new CompoundTag();
+        }
+    }
+
+    private void setLook(CompoundTag look) {
+        entityData.set(LOOK, look.toString());
+    }
+
+    private static float lookFloat(CompoundTag tag, String key) {
+        return tag.getFloatOr(key, 0.0F);
+    }
+
+    private static String lookString(CompoundTag tag, String key) {
+        return tag.getStringOr(key, "");
+    }
+
+    private static CompoundTag lookCompound(CompoundTag tag, String key) {
+        return tag.getCompoundOrEmpty(key);
+    }
+
+    private static int lookInt(CompoundTag tag, String key) {
+        return tag.getIntOr(key, 0);
+    }
+
+    private static double lookDouble(CompoundTag tag, String key) {
+        return tag.getDoubleOr(key, 0.0);
+    }
+
+    private static boolean lookBoolean(CompoundTag tag, String key) {
+        return tag.getBooleanOr(key, false);
+    }
+    *///?} else {
+    private CompoundTag look() {
+        return entityData.get(LOOK);
+    }
+
+    private void setLook(CompoundTag look) {
+        entityData.set(LOOK, look);
+    }
+
+    private static float lookFloat(CompoundTag tag, String key) {
+        return tag.getFloat(key);
+    }
+
+    private static String lookString(CompoundTag tag, String key) {
+        return tag.getString(key);
+    }
+
+    private static CompoundTag lookCompound(CompoundTag tag, String key) {
+        return tag.getCompound(key);
+    }
+
+    private static int lookInt(CompoundTag tag, String key) {
+        return tag.getInt(key);
+    }
+
+    private static double lookDouble(CompoundTag tag, String key) {
+        return tag.getDouble(key);
+    }
+
+    private static boolean lookBoolean(CompoundTag tag, String key) {
+        return tag.getBoolean(key);
     }
     //?}
 
@@ -165,20 +263,31 @@ public final class CorpseEntity extends Entity {
 
     @Override
     public EntityDimensions getDimensions(Pose pose) {
-        CompoundTag look = entityData.get(LOOK);
-        return look.contains("Width") ? EntityDimensions.fixed(look.getFloat("Width"), look.getFloat("Height"))
+        CompoundTag look = look();
+        return look.contains("Width") ? EntityDimensions.fixed(lookFloat(look, "Width"), lookFloat(look, "Height"))
                 : super.getDimensions(pose);
     }
 
     public LivingEntity appearance() {
-        CompoundTag look = entityData.get(LOOK);
+        CompoundTag look = look();
         if (appearance == null && look.contains("Species")) {
-            ResourceLocation species = ResourceLocation.tryParse(look.getString("Species"));
+            ResourceLocation species = ResourceLocation.tryParse(lookString(look, "Species"));
+            //? if >=1.21.11 {
+            /*if (species != null && BuiltInRegistries.ENTITY_TYPE.getOptional(species)
+                    .map(type -> type.create(level(), net.minecraft.world.entity.EntitySpawnReason.LOAD))
+                    .orElse(null) instanceof LivingEntity animal) {
+            *///?} else {
             if (species != null && BuiltInRegistries.ENTITY_TYPE.getOptional(species)
                     .map(type -> type.create(level())).orElse(null) instanceof LivingEntity animal) {
-                CompoundTag model = look.getCompound("Model");
+            //?}
+                CompoundTag model = lookCompound(look, "Model");
+                //? if >=1.21.11 {
+                /*animal.load(net.minecraft.world.level.storage.TagValueInput.create(
+                        net.minecraft.util.ProblemReporter.DISCARDING, level().registryAccess(), model));
+                *///?} else {
                 animal.readAdditionalSaveData(model);
-                if (model.getBoolean("Tamed") && animal instanceof TamableAnimal tameable) {
+                //?}
+                if (lookBoolean(model, "Tamed") && animal instanceof TamableAnimal tameable) {
                     //? if >=1.21 {
                     /*tameable.setTame(true, false);
                     *///?} else {
@@ -201,8 +310,13 @@ public final class CorpseEntity extends Entity {
         return false;
     }
 
+    //? if >=26.1 {
+    /*@Override
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 pos) {
+    *///?} else {
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
+    //?}
         if (player.isSpectator() || isRemoved()) {
             return InteractionResult.PASS;
         }
@@ -220,15 +334,21 @@ public final class CorpseEntity extends Entity {
                 if (serverPlayer != null) {
                     award(serverPlayer, "still_fresh");
                 }
-                loot.forEach(this::spawnAtLocation);
+                for (ItemStack stack : loot) {
+                    dropItem(world, stack);
+                }
                 world.playSound(null, getX(), getY(), getZ(), SoundEvents.ITEM_PICKUP,
-                        SoundSource.NEUTRAL, 0.6F, 0.9F + world.random.nextFloat() * 0.2F);
+                        SoundSource.NEUTRAL, 0.6F, 0.9F + random.nextFloat() * 0.2F);
                 world.sendParticles(ParticleTypes.POOF, getX(), getY() + getBbHeight() * 0.5, getZ(),
                         8, 0.3, 0.2, 0.3, 0.01);
                 discard();
             }
         }
+        //? if >=1.21.11 {
+        /*return level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
+        *///?} else {
         return InteractionResult.sidedSuccess(level().isClientSide);
+        //?}
     }
 
     @Override
@@ -269,7 +389,11 @@ public final class CorpseEntity extends Entity {
                 for (ServerPlayer player : world.getPlayers(this::withinCountdownRange)) {
                     Component hint = countdownHint(player);
                     if (hint != null) {
+                        //? if >=26.1 {
+                        /*player.sendOverlayMessage(hint);
+                        *///?} else {
                         player.displayClientMessage(hint, true);
+                        //?}
                     }
                 }
             }
@@ -318,7 +442,7 @@ public final class CorpseEntity extends Entity {
     private void burn(ServerLevel world, boolean lava) {
         if (!lava) {
             for (ItemStack stack : loot) {
-                spawnAtLocation(cooked(world, stack));
+                dropItem(world, cooked(world, stack));
             }
         }
         world.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_BURN,
@@ -330,8 +454,37 @@ public final class CorpseEntity extends Entity {
         discard();
     }
 
+    private void dropItem(ServerLevel world, ItemStack stack) {
+        //? if >=1.21.11 {
+        /*spawnAtLocation(world, stack);
+        *///?} else {
+        spawnAtLocation(stack);
+        //?}
+    }
+
     private static ItemStack cooked(ServerLevel world, ItemStack stack) {
-        //? if >=1.21 {
+        //? if >=26.1 {
+        /*return world.getServer().getRecipeManager()
+                .getRecipeFor(RecipeType.SMELTING,
+                        new net.minecraft.world.item.crafting.SingleRecipeInput(stack), world)
+                .map(holder -> {
+                    ItemStack result = holder.value()
+                            .assemble(new net.minecraft.world.item.crafting.SingleRecipeInput(stack)).copy();
+                    result.setCount(result.getCount() * stack.getCount());
+                    return result;
+                }).orElse(stack);
+        *///?} elif >=1.21.11 {
+        return world.getServer().getRecipeManager()
+                .getRecipeFor(RecipeType.SMELTING,
+                        new net.minecraft.world.item.crafting.SingleRecipeInput(stack), world)
+                .map(holder -> {
+                    ItemStack result = holder.value()
+                            .assemble(new net.minecraft.world.item.crafting.SingleRecipeInput(stack),
+                                    world.registryAccess()).copy();
+                    result.setCount(result.getCount() * stack.getCount());
+                    return result;
+                }).orElse(stack);
+        //?} elif >=1.21 {
         /*return world.getRecipeManager()
                 .getRecipeFor(RecipeType.SMELTING,
                         new net.minecraft.world.item.crafting.SingleRecipeInput(stack), world)
@@ -353,8 +506,13 @@ public final class CorpseEntity extends Entity {
     /** Grave salt stops the rise for good. The loot stays inside until a player harvests it. */
     private void salt(ServerLevel world, ServerPlayer player) {
         salted = true;
+        //? if >=26.1 {
+        /*SoundEvents.SAND.placeSound().ifPresent(sound ->
+                world.playSound(null, getX(), getY(), getZ(), sound, SoundSource.NEUTRAL, 0.8F, 1.2F));
+        *///?} else {
         world.playSound(null, getX(), getY(), getZ(), SoundEvents.SAND_PLACE,
                 SoundSource.NEUTRAL, 0.8F, 1.2F);
+        //?}
         world.sendParticles(ParticleTypes.WHITE_ASH, getX(), getY() + getBbHeight() * 0.7, getZ(),
                 24, 0.4, 0.2, 0.4, 0.02);
         if (player != null) {
@@ -371,8 +529,8 @@ public final class CorpseEntity extends Entity {
     }
 
     private Component feralName() {
-        CompoundTag look = entityData.get(LOOK);
-        ResourceLocation species = ResourceLocation.tryParse(look.getString("Species"));
+        CompoundTag look = look();
+        ResourceLocation species = ResourceLocation.tryParse(lookString(look, "Species"));
         return species == null ? Component.translatable("entity.carrionwake.feral_zombie")
                 : BuiltInRegistries.ENTITY_TYPE.getOptional(species)
                         .<Component>map(type -> Component.translatable("entity.carrionwake.feral", type.getDescription()))
@@ -384,18 +542,26 @@ public final class CorpseEntity extends Entity {
             discard();
             return;
         }
+        //? if >=1.21.11 {
+        /*FeralEntity zombie = Carrionwake.FERAL.create(world, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        *///?} else {
         FeralEntity zombie = Carrionwake.FERAL.create(world);
+        //?}
         if (zombie == null) {
             discard();
             return;
         }
+        //? if >=1.21.11 {
+        /*zombie.snapTo(getX(), getY(), getZ(), getYRot(), 0);
+        *///?} else {
         zombie.moveTo(getX(), getY(), getZ(), getYRot(), 0);
+        //?}
         zombie.setCustomName(feralName());
-        ResourceLocation species = ResourceLocation.tryParse(entityData.get(LOOK).getString("Species"));
+        ResourceLocation species = ResourceLocation.tryParse(lookString(look(), "Species"));
         if (species != null) {
             zombie.setSpecies(species);
         }
-        zombie.setBaby(entityData.get(LOOK).getCompound("Model").getInt("Age") < 0);
+        zombie.setBaby(lookInt(lookCompound(look(), "Model"), "Age") < 0);
         double speed = Carrionwake.config().feralZombieSpeed;
         zombie.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(speed);
         double health = feralHealth();
@@ -414,20 +580,24 @@ public final class CorpseEntity extends Entity {
             }
         }
         world.playSound(null, getX(), getY(), getZ(), SoundEvents.ZOMBIE_AMBIENT,
-                SoundSource.HOSTILE, 1.0F, 0.8F + world.random.nextFloat() * 0.2F);
+                SoundSource.HOSTILE, 1.0F, 0.8F + random.nextFloat() * 0.2F);
         world.sendParticles(ParticleTypes.SMOKE, getX(), getY() + getBbHeight() * 0.5, getZ(),
                 12, 0.4, 0.3, 0.4, 0.02);
         discard();
     }
 
     private double feralHealth() {
-        CompoundTag look = entityData.get(LOOK);
-        double stored = look.getDouble("FeralHealth");
+        CompoundTag look = look();
+        double stored = lookDouble(look, "FeralHealth");
         return stored > 0.0 ? stored : 20.0;
     }
 
     private static void award(ServerPlayer player, String advancementPath) {
+        //? if >=1.21.11 {
+        /*MinecraftServer server = player.level().getServer();
+        *///?} else {
         MinecraftServer server = player.getServer();
+        //?}
         if (server == null) {
             return;
         }
@@ -451,26 +621,50 @@ public final class CorpseEntity extends Entity {
         //?}
     }
 
+    //? if >=1.21.11 {
+    /*@Override
+    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+        output.store("Look", CompoundTag.CODEC, look());
+        output.putLong("Deadline", deadline);
+        output.putBoolean("Blighted", blighted);
+        output.putBoolean("Salted", salted);
+        net.minecraft.world.level.storage.ValueOutput.TypedOutputList<ItemStack> items =
+                output.list("Loot", ItemStack.CODEC);
+        for (ItemStack stack : loot) {
+            items.add(stack);
+        }
+    }
+
+    @Override
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        setLook(input.read("Look", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+        deadline = input.getLongOr("Deadline", deadline);
+        blighted = input.getBooleanOr("Blighted", false);
+        salted = input.getBooleanOr("Salted", false);
+        loot.clear();
+        net.minecraft.world.level.storage.ValueInput.TypedInputList<ItemStack> items =
+                input.listOrEmpty("Loot", ItemStack.CODEC);
+        for (ItemStack stack : items) {
+            store(stack);
+        }
+    }
+    *///?} elif >=1.21 {
     @Override
     protected void addAdditionalSaveData(CompoundTag nbt) {
-        nbt.put("Look", entityData.get(LOOK).copy());
+        nbt.put("Look", look().copy());
         nbt.putLong("Deadline", deadline);
         nbt.putBoolean("Blighted", blighted);
         nbt.putBoolean("Salted", salted);
         ListTag items = new ListTag();
         for (ItemStack stack : loot) {
-            //? if >=1.21 {
-            /*items.add(stack.save(registryAccess()));
-            *///?} else {
-            items.add(stack.save(new CompoundTag()));
-            //?}
+            items.add(stack.save(registryAccess()));
         }
         nbt.put("Loot", items);
     }
 
     @Override
     protected void readAdditionalSaveData(CompoundTag nbt) {
-        entityData.set(LOOK, nbt.getCompound("Look"));
+        setLook(nbt.getCompound("Look"));
         if (nbt.contains("Deadline", Tag.TAG_ANY_NUMERIC)) {
             deadline = nbt.getLong("Deadline");
         }
@@ -479,11 +673,36 @@ public final class CorpseEntity extends Entity {
         loot.clear();
         ListTag items = nbt.getList("Loot", Tag.TAG_COMPOUND);
         for (int index = 0; index < items.size(); index++) {
-            //? if >=1.21 {
-            /*store(ItemStack.parse(registryAccess(), items.getCompound(index)).orElse(ItemStack.EMPTY));
-            *///?} else {
-            store(ItemStack.of(items.getCompound(index)));
-            //?}
+            store(ItemStack.parse(registryAccess(), items.getCompound(index)).orElse(ItemStack.EMPTY));
         }
     }
+    //?} else {
+    @Override
+    protected void addAdditionalSaveData(CompoundTag nbt) {
+        nbt.put("Look", look().copy());
+        nbt.putLong("Deadline", deadline);
+        nbt.putBoolean("Blighted", blighted);
+        nbt.putBoolean("Salted", salted);
+        ListTag items = new ListTag();
+        for (ItemStack stack : loot) {
+            items.add(stack.save(new CompoundTag()));
+        }
+        nbt.put("Loot", items);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(CompoundTag nbt) {
+        setLook(nbt.getCompound("Look"));
+        if (nbt.contains("Deadline", Tag.TAG_ANY_NUMERIC)) {
+            deadline = nbt.getLong("Deadline");
+        }
+        blighted = nbt.getBoolean("Blighted");
+        salted = nbt.getBoolean("Salted");
+        loot.clear();
+        ListTag items = nbt.getList("Loot", Tag.TAG_COMPOUND);
+        for (int index = 0; index < items.size(); index++) {
+            store(ItemStack.of(items.getCompound(index)));
+        }
+    }
+    //?}
 }

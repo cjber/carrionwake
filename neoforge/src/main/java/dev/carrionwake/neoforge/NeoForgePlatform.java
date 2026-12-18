@@ -27,6 +27,7 @@ public final class NeoForgePlatform implements CarrionPlatform {
             DeferredRegister.create(Registries.ENTITY_TYPE, Carrionwake.MOD_ID);
     private final DeferredRegister<Item> items =
             DeferredRegister.create(Registries.ITEM, Carrionwake.MOD_ID);
+    private static final Map<EntityType<?>, net.neoforged.neoforge.registries.DeferredHolder<EntityType<?>, ? extends EntityType<?>>> HOLDERS = new HashMap<>();
     private final Map<EntityType<? extends LivingEntity>, AttributeSupplier> attributes = new HashMap<>();
     private final List<Item> ingredients = new ArrayList<>();
     private final List<Item> food = new ArrayList<>();
@@ -45,9 +46,20 @@ public final class NeoForgePlatform implements CarrionPlatform {
 
     @Override
     public <T extends Entity> EntityType<T> registerEntity(String name, EntityType.Builder<T> builder) {
+        //? if >=1.21.11 {
+        /*EntityType<T> type = builder.build(net.minecraft.resources.ResourceKey.create(
+                Registries.ENTITY_TYPE, dev.carrionwake.Ids.of(name)));
+        *///?} else {
         EntityType<T> type = builder.build(Carrionwake.MOD_ID + ":" + name);
-        entityTypes.register(name, () -> type);
+        //?}
+        HOLDERS.put(type, entityTypes.register(name, () -> type));
         return type;
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static net.neoforged.neoforge.registries.DeferredHolder<EntityType<?>, ? extends EntityType<?>> holder(
+            EntityType<?> type) {
+        return HOLDERS.get(type);
     }
 
     @Override

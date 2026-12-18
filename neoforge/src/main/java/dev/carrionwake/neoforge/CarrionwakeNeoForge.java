@@ -8,5 +8,10 @@ import net.neoforged.fml.common.Mod;
 public final class CarrionwakeNeoForge {
     public CarrionwakeNeoForge(IEventBus modBus) {
         Carrionwake.init(new NeoForgePlatform(modBus));
+        //? if >=26.1 {
+        /*if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
+            NeoForgeClientEvents.initRenderers(modBus);
+        }
+        *///?}
     }
 }

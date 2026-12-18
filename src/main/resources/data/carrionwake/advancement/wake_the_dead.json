@@ -1,0 +1,23 @@
+{
+  "parent": "carrionwake:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:zombie_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.carrionwake.wake_the_dead.title"
+    },
+    "description": {
+      "translate": "advancements.carrionwake.wake_the_dead.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

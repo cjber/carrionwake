@@ -1,6 +1,6 @@
 [![Source on GitHub](https://img.shields.io/badge/source-GitHub-181717?logo=github)](https://github.com/cjber/carrionwake) [![Discord](https://img.shields.io/badge/help-Discord-5865F2?logo=discord&logoColor=white)](https://discord.gg/FpHugGxRJY)
 
-Carrionwake is a Fabric mod for Minecraft 1.20.1 in which a dead animal leaves a body instead of its loot. Right-click the body within 30 seconds to collect the drops, or it rises as a feral: an undead version of the animal that hunts the rest of the herd.
+Carrionwake is a mod for Minecraft 1.20.1, 1.21.1, 1.21.11 and 26.4.1, on Fabric, Forge and NeoForge, in which a dead animal leaves a body instead of its loot. Right-click the body within 30 seconds to collect the drops, or it rises as a feral: an undead version of the animal that hunts the rest of the herd.
 
 ![A Feral Mooshroom and a Feral Horse over a sheep corpse between two torches at the edge of a village at sunset](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/feral-outbreak.png)
 
@@ -80,7 +80,14 @@ With tamedAnimalsLeaveCorpses turned on, a tamed wolf leaves a corpse that keeps
 
 ## Compatibility
 
-Minecraft 1.20.1 with Fabric Loader 0.20.1 or newer and Fabric API. Install it on both the client and the server for multiplayer; singleplayer needs only the client. Data packs and other mods can choose which mobs leave bodies, and which body a modded animal rises with, through entity type tags.
+Carrionwake is built for Minecraft 1.20.1, 1.21.1, 1.21.11 and 26.4.1.
+
+- 1.20.1: Fabric with Fabric Loader 0.20.1 or newer and Fabric API, or Forge 47.3.0 or newer, on Java 17.
+- 1.21.1: Fabric with Fabric Loader 0.20.1 or newer and Fabric API, or NeoForge 21.1.268 or newer, on Java 21.
+- 1.21.11: Fabric with Fabric Loader 0.20.1 or newer and Fabric API, or NeoForge 21.11.48 or newer, on Java 21.
+- 26.4.1: Fabric with Fabric Loader 0.20.1 or newer and Fabric API, or NeoForge 26.4.1.1-beta, on Java 25.
+
+Install it on both the client and the server for multiplayer; singleplayer needs only the client. Data packs and other mods can choose which mobs leave bodies, and which body a modded animal rises with, through entity type tags.
 
 ## Support
 

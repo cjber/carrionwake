@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "carrionwake_capture",
+  "version": "1.0.0",
+  "name": "Carrionwake Capture",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.carrionwake.capture.CaptureClient"]
+  },
+  "depends": {
+    "carrionwake": "*",
+    "fabricloader": ">=0.20.1",
+    "minecraft": "1.21.1",
+    "fabric-api": "*"
+  }
+}

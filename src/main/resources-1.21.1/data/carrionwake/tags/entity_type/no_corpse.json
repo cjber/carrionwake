@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:skeleton_horse",
+    "minecraft:zombie_horse",
+    "minecraft:bee",
+    "minecraft:axolotl",
+    "minecraft:frog",
+    "minecraft:turtle",
+    "minecraft:strider",
+    "minecraft:sniffer",
+    "minecraft:armadillo"
+  ]
+}

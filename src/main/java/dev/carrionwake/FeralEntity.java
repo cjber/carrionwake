@@ -1,86 +1,121 @@
 package dev.carrionwake;
 
-import net.minecraft.entity.EntityDimensions;
-import net.minecraft.entity.EntityPose;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.ai.goal.ActiveTargetGoal;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.mob.ZombieEntity;
-import net.minecraft.entity.passive.AnimalEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.Registries;
-import net.minecraft.util.Identifier;
-import net.minecraft.world.World;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.level.Level;
 
 /** A zombie that keeps the body of the animal it rose from. */
-public class FeralEntity extends ZombieEntity {
-    private static final TrackedData<String> SPECIES =
-            DataTracker.registerData(FeralEntity.class, TrackedDataHandlerRegistry.STRING);
+public class FeralEntity extends Zombie {
+    private static final EntityDataAccessor<String> SPECIES =
+            SynchedEntityData.defineId(FeralEntity.class, EntityDataSerializers.STRING);
 
-    public FeralEntity(EntityType<? extends FeralEntity> type, World world) {
+    public FeralEntity(EntityType<? extends FeralEntity> type, Level world) {
         super(type, world);
     }
 
-    @Override
-    protected void initDataTracker() {
-        super.initDataTracker();
-        dataTracker.startTracking(SPECIES, "");
+    //? if >=1.21 {
+    /*@Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(SPECIES, "");
     }
+    *///?} else {
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(SPECIES, "");
+    }
+    //?}
 
-    public void setSpecies(Identifier species) {
-        dataTracker.set(SPECIES, species.toString());
+    public void setSpecies(ResourceLocation species) {
+        entityData.set(SPECIES, species.toString());
     }
 
     public EntityType<?> species() {
-        Identifier id = Identifier.tryParse(dataTracker.get(SPECIES));
-        return id == null ? null : Registries.ENTITY_TYPE.getOrEmpty(id).orElse(null);
+        ResourceLocation id = ResourceLocation.tryParse(entityData.get(SPECIES));
+        return id == null ? null : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
     }
 
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
-        super.onTrackedDataSet(data);
+    public void onSyncedDataUpdated(EntityDataAccessor<?> data) {
+        super.onSyncedDataUpdated(data);
         if (SPECIES.equals(data)) {
-            calculateDimensions();
+            refreshDimensions();
         }
     }
 
-    @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.putString("Species", dataTracker.get(SPECIES));
+    //? if >=1.21.11 {
+    /*@Override
+    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putString("Species", entityData.get(SPECIES));
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        dataTracker.set(SPECIES, nbt.getString("Species"));
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        super.readAdditionalSaveData(input);
+        entityData.set(SPECIES, input.getStringOr("Species", ""));
+    }
+    *///?} else {
+    @Override
+    public void addAdditionalSaveData(CompoundTag nbt) {
+        super.addAdditionalSaveData(nbt);
+        nbt.putString("Species", entityData.get(SPECIES));
     }
 
     @Override
-    public EntityDimensions getDimensions(EntityPose pose) {
+    public void readAdditionalSaveData(CompoundTag nbt) {
+        super.readAdditionalSaveData(nbt);
+        entityData.set(SPECIES, nbt.getString("Species"));
+    }
+    //?}
+
+    //? if >=1.21 {
+    /*@Override
+    public EntityDimensions getDefaultDimensions(Pose pose) {
         EntityType<?> species = species();
-        return species == null ? super.getDimensions(pose) : species.getDimensions().scaled(getScaleFactor());
+        return species == null ? super.getDefaultDimensions(pose) : species.getDimensions().scale(getAgeScale());
+    }
+    *///?} else {
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        EntityType<?> species = species();
+        return species == null ? super.getDimensions(pose) : species.getDimensions().scale(getScale());
     }
 
     @Override
-    protected float getActiveEyeHeight(EntityPose pose, EntityDimensions dimensions) {
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
         return dimensions.height * 0.85F;
     }
+    //?}
 
     /** A feral is already the animal's body, so water does not turn it into a drowned. */
     @Override
-    protected boolean canConvertInWater() {
+    protected boolean convertsInWater() {
         return false;
     }
 
     /** After players and villagers, a feral hunts the animals that would rise from their own corpses. */
     @Override
-    protected void initCustomGoals() {
-        super.initCustomGoals();
-        targetSelector.add(4, new ActiveTargetGoal<>(this, AnimalEntity.class, true,
+    protected void registerGoals() {
+        super.registerGoals();
+        //? if >=1.21.11 {
+        /*targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Animal.class, true,
+                (animal, serverLevel) -> Carrionwake.config().feralsHuntAnimals
+                        && CorpseEntity.leavesCorpse(animal) && !CorpseEntity.isTamed(animal)));
+        *///?} else {
+        targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Animal.class, true,
                 animal -> Carrionwake.config().feralsHuntAnimals && CorpseEntity.leavesCorpse(animal)
                         && !CorpseEntity.isTamed(animal)));
+        //?}
     }
 }

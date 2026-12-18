@@ -2,54 +2,57 @@ package dev.carrionwake;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.advancement.Advancement;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityDimensions;
-import net.minecraft.entity.EntityPose;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.MovementType;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.passive.AbstractHorseEntity;
-import net.minecraft.entity.passive.AnimalEntity;
-import net.minecraft.entity.passive.TameableEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.ProjectileUtil;
-import net.minecraft.inventory.SimpleInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.recipe.RecipeType;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.FluidTags;
-import net.minecraft.registry.tag.TagKey;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.World;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 
+@SuppressWarnings("deprecation")
 public final class CorpseEntity extends Entity {
     public static final TagKey<EntityType<?>> LEAVES_CORPSE =
-            TagKey.of(RegistryKeys.ENTITY_TYPE, new Identifier("carrionwake", "leaves_corpse"));
+            TagKey.create(Registries.ENTITY_TYPE, Ids.of("leaves_corpse"));
     public static final TagKey<EntityType<?>> NO_CORPSE =
-            TagKey.of(RegistryKeys.ENTITY_TYPE, new Identifier("carrionwake", "no_corpse"));
+            TagKey.create(Registries.ENTITY_TYPE, Ids.of("no_corpse"));
     private static final double ADVANCEMENT_RADIUS_SQUARED = 16.0 * 16.0;
     private static final double COUNTDOWN_REACH = 5.0;
     private static final double GRAVITY = 0.04;
@@ -57,8 +60,13 @@ public final class CorpseEntity extends Entity {
     private static final double FLOATING_DEPTH = 0.35;
     /** Caps the lift, so a corpse on the bottom drifts up instead of shooting out of the water. */
     private static final double MAX_LIFT = 1.25;
-    private static final TrackedData<NbtCompound> LOOK =
-            DataTracker.registerData(CorpseEntity.class, TrackedDataHandlerRegistry.NBT_COMPOUND);
+    //? if >=1.21.11 {
+    /*private static final EntityDataAccessor<String> LOOK =
+            SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.STRING);
+    *///?} else {
+    private static final EntityDataAccessor<CompoundTag> LOOK =
+            SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    //?}
     // These vanilla save fields describe the model. Inventory and owner data stay on the server.
     private static final List<String> MODEL_FIELDS = List.of("Variant", "variant", "Type", "RabbitType",
             "Color", "CollarColor", "Sheared", "MainGene", "HiddenGene", "HasLeftHorn",
@@ -73,18 +81,18 @@ public final class CorpseEntity extends Entity {
     private int burnTicks;
     private LivingEntity appearance;
 
-    public CorpseEntity(EntityType<? extends CorpseEntity> type, World world) {
+    public CorpseEntity(EntityType<? extends CorpseEntity> type, Level world) {
         super(type, world);
-        deadline = CarrionRules.deadline(world.getTime(), Carrionwake.config().harvestSeconds);
+        deadline = CarrionRules.deadline(world.getGameTime(), Carrionwake.config().harvestSeconds);
     }
 
     /** Animals leave corpses unless tagged no_corpse; any other mob type must be tagged leaves_corpse. */
     public static boolean canLeaveCorpse(LivingEntity entity) {
         EntityType<?> type = entity.getType();
-        if (entity instanceof PlayerEntity || type.isIn(NO_CORPSE)) {
+        if (entity instanceof Player || FeralFamily.isType(type, NO_CORPSE)) {
             return false;
         }
-        return entity instanceof AnimalEntity || type.isIn(LEAVES_CORPSE);
+        return entity instanceof Animal || FeralFamily.isType(type, LEAVES_CORPSE);
     }
 
     /** Whether this animal would leave a corpse if it died now, under the current config. */
@@ -93,78 +101,198 @@ public final class CorpseEntity extends Entity {
                 && CarrionRules.shouldLeaveCorpse(animal.isBaby(), isTamed(animal), Carrionwake.config());
     }
 
-    public static CorpseEntity leave(LivingEntity animal, ServerWorld world, DamageSource source) {
+    public static CorpseEntity leave(LivingEntity animal, ServerLevel world, DamageSource source) {
         if (!leavesCorpse(animal)) {
             return null;
         }
         CorpseEntity corpse = new CorpseEntity(Carrionwake.CORPSE, world);
-        if (source.getAttacker() instanceof FeralEntity) {
+        if (source.getEntity() instanceof FeralEntity) {
             corpse.blighted = true;
-            corpse.deadline = CarrionRules.deadline(world.getTime(), Carrionwake.config().blightedSeconds);
+            corpse.deadline = CarrionRules.deadline(world.getGameTime(), Carrionwake.config().blightedSeconds);
         }
-        NbtCompound look = new NbtCompound();
-        look.putString("Species", Registries.ENTITY_TYPE.getId(animal.getType()).toString());
-        look.putFloat("Width", Math.max(animal.getWidth(), animal.getHeight()));
-        look.putFloat("Height", animal.getWidth());
-        look.putDouble("FeralHealth", CarrionRules.feralZombieHealth(animal.getWidth(), animal.getHeight()));
-        NbtCompound animalData = new NbtCompound();
-        animal.writeCustomDataToNbt(animalData);
-        NbtCompound model = new NbtCompound();
+        CompoundTag look = new CompoundTag();
+        look.putString("Species", EntityType.getKey(animal.getType()).toString());
+        look.putFloat("Width", Math.max(animal.getBbWidth(), animal.getBbHeight()));
+        look.putFloat("Height", animal.getBbWidth());
+        look.putDouble("FeralHealth", CarrionRules.feralZombieHealth(animal.getBbWidth(), animal.getBbHeight()));
+        //? if >=1.21.11 {
+        /*net.minecraft.world.level.storage.TagValueOutput animalOutput =
+                net.minecraft.world.level.storage.TagValueOutput.createWithContext(
+                        net.minecraft.util.ProblemReporter.DISCARDING, world.registryAccess());
+        animal.saveWithoutId(animalOutput);
+        CompoundTag animalData = animalOutput.buildResult();
+        *///?} else {
+        CompoundTag animalData = new CompoundTag();
+        animal.addAdditionalSaveData(animalData);
+        //?}
+        CompoundTag model = new CompoundTag();
         for (String field : MODEL_FIELDS) {
-            if (animalData.contains(field)) model.put(field, animalData.get(field).copy());
+            if (animalData.contains(field)) {
+                model.put(field, animalData.get(field).copy());
+            }
         }
-        if (isTamed(animal)) model.putBoolean("Tamed", true);
+        if (isTamed(animal)) {
+            model.putBoolean("Tamed", true);
+        }
         look.put("Model", model);
-        corpse.dataTracker.set(LOOK, look);
-        corpse.refreshPositionAndAngles(animal.getX(), animal.getY(), animal.getZ(), animal.getYaw(), 0);
-        return world.spawnEntity(corpse) ? corpse : null;
+        corpse.setLook(look);
+        //? if >=1.21.11 {
+        /*corpse.snapTo(animal.getX(), animal.getY(), animal.getZ(), animal.getYRot(), 0);
+        *///?} else {
+        corpse.moveTo(animal.getX(), animal.getY(), animal.getZ(), animal.getYRot(), 0);
+        //?}
+        return world.addFreshEntity(corpse) ? corpse : null;
     }
 
     static boolean isTamed(LivingEntity animal) {
-        if (animal instanceof TameableEntity tameable) {
-            return tameable.isTamed();
+        if (animal instanceof TamableAnimal tameable) {
+            return tameable.isTame();
         }
-        if (animal instanceof AbstractHorseEntity horse) {
-            return horse.isTame();
+        if (animal instanceof AbstractHorse horse) {
+            return horse.isTamed();
         }
         return false;
     }
 
     public void store(ItemStack stack) {
-        if (!stack.isEmpty()) loot.add(stack.copy());
+        if (!stack.isEmpty()) {
+            loot.add(stack.copy());
+        }
     }
 
+    //? if >=1.21.11 {
+    /*@Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(LOOK, new CompoundTag().toString());
+    }
+    *///?} elif >=1.21 {
+    /*@Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(LOOK, new CompoundTag());
+    }
+    *///?} else {
     @Override
-    protected void initDataTracker() {
-        dataTracker.startTracking(LOOK, new NbtCompound());
+    protected void defineSynchedData() {
+        entityData.define(LOOK, new CompoundTag());
+    }
+    //?}
+
+    //? if >=1.21.11 {
+    /*@Override
+    public boolean hurtServer(ServerLevel world, DamageSource source, float amount) {
+        return false;
     }
 
+    private CompoundTag look() {
+        try {
+            return net.minecraft.nbt.TagParser.parseCompoundFully(entityData.get(LOOK));
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            return new CompoundTag();
+        }
+    }
+
+    private void setLook(CompoundTag look) {
+        entityData.set(LOOK, look.toString());
+    }
+
+    private static float lookFloat(CompoundTag tag, String key) {
+        return tag.getFloatOr(key, 0.0F);
+    }
+
+    private static String lookString(CompoundTag tag, String key) {
+        return tag.getStringOr(key, "");
+    }
+
+    private static CompoundTag lookCompound(CompoundTag tag, String key) {
+        return tag.getCompoundOrEmpty(key);
+    }
+
+    private static int lookInt(CompoundTag tag, String key) {
+        return tag.getIntOr(key, 0);
+    }
+
+    private static double lookDouble(CompoundTag tag, String key) {
+        return tag.getDoubleOr(key, 0.0);
+    }
+
+    private static boolean lookBoolean(CompoundTag tag, String key) {
+        return tag.getBooleanOr(key, false);
+    }
+    *///?} else {
+    private CompoundTag look() {
+        return entityData.get(LOOK);
+    }
+
+    private void setLook(CompoundTag look) {
+        entityData.set(LOOK, look);
+    }
+
+    private static float lookFloat(CompoundTag tag, String key) {
+        return tag.getFloat(key);
+    }
+
+    private static String lookString(CompoundTag tag, String key) {
+        return tag.getString(key);
+    }
+
+    private static CompoundTag lookCompound(CompoundTag tag, String key) {
+        return tag.getCompound(key);
+    }
+
+    private static int lookInt(CompoundTag tag, String key) {
+        return tag.getInt(key);
+    }
+
+    private static double lookDouble(CompoundTag tag, String key) {
+        return tag.getDouble(key);
+    }
+
+    private static boolean lookBoolean(CompoundTag tag, String key) {
+        return tag.getBoolean(key);
+    }
+    //?}
+
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
-        super.onTrackedDataSet(data);
+    public void onSyncedDataUpdated(EntityDataAccessor<?> data) {
+        super.onSyncedDataUpdated(data);
         if (LOOK.equals(data)) {
             appearance = null;
-            calculateDimensions();
+            refreshDimensions();
         }
     }
 
     @Override
-    public EntityDimensions getDimensions(EntityPose pose) {
-        NbtCompound look = dataTracker.get(LOOK);
-        return look.contains("Width") ? EntityDimensions.fixed(look.getFloat("Width"), look.getFloat("Height"))
+    public EntityDimensions getDimensions(Pose pose) {
+        CompoundTag look = look();
+        return look.contains("Width") ? EntityDimensions.fixed(lookFloat(look, "Width"), lookFloat(look, "Height"))
                 : super.getDimensions(pose);
     }
 
     public LivingEntity appearance() {
-        NbtCompound look = dataTracker.get(LOOK);
+        CompoundTag look = look();
         if (appearance == null && look.contains("Species")) {
-            Identifier species = Identifier.tryParse(look.getString("Species"));
-            if (species != null && Registries.ENTITY_TYPE.getOrEmpty(species)
-                    .map(type -> type.create(getWorld())).orElse(null) instanceof LivingEntity animal) {
-                NbtCompound model = look.getCompound("Model");
-                animal.readCustomDataFromNbt(model);
-                if (model.getBoolean("Tamed") && animal instanceof TameableEntity tameable) {
-                    tameable.setTamed(true);
+            ResourceLocation species = ResourceLocation.tryParse(lookString(look, "Species"));
+            //? if >=1.21.11 {
+            /*if (species != null && BuiltInRegistries.ENTITY_TYPE.getOptional(species)
+                    .map(type -> type.create(level(), net.minecraft.world.entity.EntitySpawnReason.LOAD))
+                    .orElse(null) instanceof LivingEntity animal) {
+            *///?} else {
+            if (species != null && BuiltInRegistries.ENTITY_TYPE.getOptional(species)
+                    .map(type -> type.create(level())).orElse(null) instanceof LivingEntity animal) {
+            //?}
+                CompoundTag model = lookCompound(look, "Model");
+                //? if >=1.21.11 {
+                /*animal.load(net.minecraft.world.level.storage.TagValueInput.create(
+                        net.minecraft.util.ProblemReporter.DISCARDING, level().registryAccess(), model));
+                *///?} else {
+                animal.readAdditionalSaveData(model);
+                //?}
+                if (lookBoolean(model, "Tamed") && animal instanceof TamableAnimal tameable) {
+                    //? if >=1.21 {
+                    /*tameable.setTame(true, false);
+                    *///?} else {
+                    tameable.setTame(true);
+                    //?}
                 }
                 appearance = animal;
             }
@@ -173,7 +301,7 @@ public final class CorpseEntity extends Entity {
     }
 
     @Override
-    public boolean canHit() {
+    public boolean isPickable() {
         return !isRemoved();
     }
 
@@ -182,142 +310,210 @@ public final class CorpseEntity extends Entity {
         return false;
     }
 
+    //? if >=26.1 {
+    /*@Override
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 pos) {
+    *///?} else {
     @Override
-    public ActionResult interact(PlayerEntity player, Hand hand) {
-        if (player.isSpectator() || isRemoved()) return ActionResult.PASS;
-        if (getWorld() instanceof ServerWorld world) {
-            ServerPlayerEntity serverPlayer = player instanceof ServerPlayerEntity ? (ServerPlayerEntity) player : null;
-            ItemStack held = player.getStackInHand(hand);
-            if (!salted && held.isOf(Carrionwake.GRAVE_SALT)) {
+    public InteractionResult interact(Player player, InteractionHand hand) {
+    //?}
+        if (player.isSpectator() || isRemoved()) {
+            return InteractionResult.PASS;
+        }
+        if (level() instanceof ServerLevel world) {
+            ServerPlayer serverPlayer = player instanceof ServerPlayer ? (ServerPlayer) player : null;
+            ItemStack held = player.getItemInHand(hand);
+            if (!salted && held.is(Carrionwake.GRAVE_SALT)) {
                 salt(world, serverPlayer);
-                if (!player.getAbilities().creativeMode) {
-                    held.decrement(1);
+                if (!player.getAbilities().instabuild) {
+                    held.shrink(1);
                 }
-            } else if (!salted && world.getTime() >= deadline) {
+            } else if (!salted && world.getGameTime() >= deadline) {
                 rise(world, serverPlayer);
             } else {
                 if (serverPlayer != null) {
                     award(serverPlayer, "still_fresh");
                 }
-                loot.forEach(this::dropStack);
-                world.playSound(null, getX(), getY(), getZ(), SoundEvents.ENTITY_ITEM_PICKUP,
-                        SoundCategory.NEUTRAL, 0.6F, 0.9F + world.random.nextFloat() * 0.2F);
-                world.spawnParticles(ParticleTypes.POOF, getX(), getY() + getHeight() * 0.5, getZ(),
+                for (ItemStack stack : loot) {
+                    dropItem(world, stack);
+                }
+                world.playSound(null, getX(), getY(), getZ(), SoundEvents.ITEM_PICKUP,
+                        SoundSource.NEUTRAL, 0.6F, 0.9F + random.nextFloat() * 0.2F);
+                world.sendParticles(ParticleTypes.POOF, getX(), getY() + getBbHeight() * 0.5, getZ(),
                         8, 0.3, 0.2, 0.3, 0.01);
                 discard();
             }
         }
-        return ActionResult.success(getWorld().isClient);
+        //? if >=1.21.11 {
+        /*return level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
+        *///?} else {
+        return InteractionResult.sidedSuccess(level().isClientSide);
+        //?}
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (getWorld() instanceof ServerWorld world) {
+        if (level() instanceof ServerLevel world) {
             if (Carrionwake.config().fireCooksCorpses) {
                 if (inLava(world)) {
                     burn(world, true);
                     return;
                 }
-                if (isTouchingWater()) {
+                if (isInWater()) {
                     burnTicks = 0;
                 }
                 if (isOnFire() || burnTicks > 0) {
                     // Once lit the corpse burns for a moment, so players see it alight before it is cooked.
-                    setFireTicks(Math.max(getFireTicks(), 2));
+                    setRemainingFireTicks(Math.max(getRemainingFireTicks(), 2));
                     if (++burnTicks >= BURN_DELAY_TICKS) {
                         burn(world, false);
                     }
                     return;
                 }
             }
-            if (!salted && world.getTime() >= deadline) {
+            if (!salted && world.getGameTime() >= deadline) {
                 rise(world, null);
                 return;
             }
-            updateWaterState();
-            long remaining = deadline - world.getTime();
+            long remaining = deadline - world.getGameTime();
             if (blighted && !salted && remaining % 4 == 0) {
-                world.spawnParticles(ParticleTypes.SCULK_SOUL, getX(), getY() + getHeight() * 0.5, getZ(),
+                world.sendParticles(ParticleTypes.SCULK_SOUL, getX(), getY() + getBbHeight() * 0.5, getZ(),
                         1, 0.3, 0.15, 0.3, 0.01);
             }
             if (!salted && CarrionRules.shouldEmitWarningParticles(remaining)) {
-                world.spawnParticles(ParticleTypes.SMOKE, getX(), getY() + getHeight() * 0.6, getZ(),
+                world.sendParticles(ParticleTypes.SMOKE, getX(), getY() + getBbHeight() * 0.6, getZ(),
                         1, 0.25, 0.15, 0.25, 0.0);
             }
             if (remaining % 10 == 0 && Carrionwake.config().showCountdown) {
-                for (ServerPlayerEntity player : world.getPlayers(this::withinCountdownRange)) {
-                    Text hint = countdownHint(player);
-                    if (hint != null) player.sendMessage(hint, true);
+                for (ServerPlayer player : world.getPlayers(this::withinCountdownRange)) {
+                    Component hint = countdownHint(player);
+                    if (hint != null) {
+                        //? if >=26.1 {
+                        /*player.sendOverlayMessage(hint);
+                        *///?} else {
+                        player.displayClientMessage(hint, true);
+                        //?}
+                    }
                 }
             }
             double lift = Math.min(MAX_LIFT,
-                    getFluidHeight(FluidTags.WATER) / (getHeight() * FLOATING_DEPTH));
-            Vec3d velocity = getVelocity().add(0.0, GRAVITY * (lift - 1.0), 0.0);
-            setVelocity(velocity);
-            move(MovementType.SELF, velocity);
-            if (isTouchingWater()) {
-                setVelocity(getVelocity().multiply(0.8));
-            } else if (isOnGround()) {
-                setVelocity(Vec3d.ZERO);
+                    getFluidHeight(FluidTags.WATER) / (getBbHeight() * FLOATING_DEPTH));
+            Vec3 velocity = getDeltaMovement().add(0.0, GRAVITY * (lift - 1.0), 0.0);
+            setDeltaMovement(velocity);
+            move(MoverType.SELF, velocity);
+            if (isInWater()) {
+                setDeltaMovement(getDeltaMovement().multiply(0.8, 0.8, 0.8));
+            } else if (onGround()) {
+                setDeltaMovement(Vec3.ZERO);
             } else {
-                setVelocity(getVelocity().multiply(0.98));
+                setDeltaMovement(getDeltaMovement().multiply(0.98, 0.98, 0.98));
             }
         }
     }
 
-    private boolean withinCountdownRange(ServerPlayerEntity player) {
-        return !player.isSpectator() && player.squaredDistanceTo(this) <= 64.0;
+    private boolean withinCountdownRange(ServerPlayer player) {
+        return !player.isSpectator() && player.distanceToSqr(this) <= 64.0;
     }
 
     /** The action bar text for a player who is aiming at this corpse, or null when they are not. */
-    public Text countdownHint(ServerPlayerEntity player) {
-        Vec3d eye = player.getEyePos();
-        Vec3d end = eye.add(player.getRotationVec(1.0F).multiply(COUNTDOWN_REACH));
-        Box area = player.getBoundingBox().stretch(end.subtract(eye)).expand(1.0);
-        EntityHitResult hit = ProjectileUtil.raycast(player, eye, end, area, target -> target == this,
+    public Component countdownHint(ServerPlayer player) {
+        Vec3 eye = player.getEyePosition();
+        Vec3 end = eye.add(player.getViewVector(1.0F).scale(COUNTDOWN_REACH));
+        AABB area = player.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1.0);
+        EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, eye, end, area, target -> target == this,
                 COUNTDOWN_REACH * COUNTDOWN_REACH);
-        if (hit == null) return null;
-        if (salted) return Text.translatable("message.carrionwake.salted");
-        long remaining = deadline - getWorld().getTime();
-        return Text.translatable("message.carrionwake.countdown", CarrionRules.secondsLeft(remaining));
+        if (hit == null) {
+            return null;
+        }
+        if (salted) {
+            return Component.translatable("message.carrionwake.salted");
+        }
+        long remaining = deadline - level().getGameTime();
+        return Component.translatable("message.carrionwake.countdown", CarrionRules.secondsLeft(remaining));
     }
 
-    private boolean inLava(ServerWorld world) {
-        return world.getFluidState(getBlockPos()).isIn(FluidTags.LAVA);
+    private boolean inLava(LevelAccessor world) {
+        BlockPos pos = blockPosition();
+        return world.getFluidState(pos).is(FluidTags.LAVA);
     }
 
     /** Fire stops the corpse rising. It cooks the loot, and lava destroys it. */
-    private void burn(ServerWorld world, boolean lava) {
+    private void burn(ServerLevel world, boolean lava) {
         if (!lava) {
             for (ItemStack stack : loot) {
-                dropStack(cooked(world, stack));
+                dropItem(world, cooked(world, stack));
             }
         }
-        world.playSound(null, getX(), getY(), getZ(), SoundEvents.ENTITY_GENERIC_BURN,
-                SoundCategory.NEUTRAL, 0.6F, 1.0F);
-        world.spawnParticles(ParticleTypes.FLAME, getX(), getY() + getHeight() * 0.5, getZ(),
+        world.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_BURN,
+                SoundSource.NEUTRAL, 0.6F, 1.0F);
+        world.sendParticles(ParticleTypes.FLAME, getX(), getY() + getBbHeight() * 0.5, getZ(),
                 12, 0.4, 0.2, 0.4, 0.02);
-        world.spawnParticles(ParticleTypes.SMOKE, getX(), getY() + getHeight() * 0.7, getZ(),
+        world.sendParticles(ParticleTypes.SMOKE, getX(), getY() + getBbHeight() * 0.7, getZ(),
                 8, 0.3, 0.2, 0.3, 0.01);
         discard();
     }
 
-    private static ItemStack cooked(ServerWorld world, ItemStack stack) {
-        return world.getRecipeManager().getFirstMatch(RecipeType.SMELTING, new SimpleInventory(stack), world)
-                .map(recipe -> {
-                    ItemStack result = recipe.getOutput(world.getRegistryManager()).copy();
+    private void dropItem(ServerLevel world, ItemStack stack) {
+        //? if >=1.21.11 {
+        /*spawnAtLocation(world, stack);
+        *///?} else {
+        spawnAtLocation(stack);
+        //?}
+    }
+
+    private static ItemStack cooked(ServerLevel world, ItemStack stack) {
+        //? if >=26.1 {
+        /*return world.getServer().getRecipeManager()
+                .getRecipeFor(RecipeType.SMELTING,
+                        new net.minecraft.world.item.crafting.SingleRecipeInput(stack), world)
+                .map(holder -> {
+                    ItemStack result = holder.value()
+                            .assemble(new net.minecraft.world.item.crafting.SingleRecipeInput(stack)).copy();
                     result.setCount(result.getCount() * stack.getCount());
                     return result;
                 }).orElse(stack);
+        *///?} elif >=1.21.11 {
+        /*return world.getServer().getRecipeManager()
+                .getRecipeFor(RecipeType.SMELTING,
+                        new net.minecraft.world.item.crafting.SingleRecipeInput(stack), world)
+                .map(holder -> {
+                    ItemStack result = holder.value()
+                            .assemble(new net.minecraft.world.item.crafting.SingleRecipeInput(stack),
+                                    world.registryAccess()).copy();
+                    result.setCount(result.getCount() * stack.getCount());
+                    return result;
+                }).orElse(stack);
+        *///?} elif >=1.21 {
+        /*return world.getRecipeManager()
+                .getRecipeFor(RecipeType.SMELTING,
+                        new net.minecraft.world.item.crafting.SingleRecipeInput(stack), world)
+                .map(holder -> {
+                    ItemStack result = holder.value().getResultItem(world.registryAccess()).copy();
+                    result.setCount(result.getCount() * stack.getCount());
+                    return result;
+                }).orElse(stack);
+        *///?} else {
+        return world.getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SimpleContainer(stack), world)
+                .map(recipe -> {
+                    ItemStack result = recipe.getResultItem(world.registryAccess()).copy();
+                    result.setCount(result.getCount() * stack.getCount());
+                    return result;
+                }).orElse(stack);
+        //?}
     }
 
     /** Grave salt stops the rise for good. The loot stays inside until a player harvests it. */
-    private void salt(ServerWorld world, ServerPlayerEntity player) {
+    private void salt(ServerLevel world, ServerPlayer player) {
         salted = true;
-        world.playSound(null, getX(), getY(), getZ(), SoundEvents.BLOCK_SAND_PLACE,
-                SoundCategory.NEUTRAL, 0.8F, 1.2F);
-        world.spawnParticles(ParticleTypes.WHITE_ASH, getX(), getY() + getHeight() * 0.7, getZ(),
+        //? if >=26.1 {
+        /*SoundEvents.SAND.placeSound().ifPresent(sound ->
+                world.playSound(null, getX(), getY(), getZ(), sound, SoundSource.NEUTRAL, 0.8F, 1.2F));
+        *///?} else {
+        world.playSound(null, getX(), getY(), getZ(), SoundEvents.SAND_PLACE,
+                SoundSource.NEUTRAL, 0.8F, 1.2F);
+        //?}
+        world.sendParticles(ParticleTypes.WHITE_ASH, getX(), getY() + getBbHeight() * 0.7, getZ(),
                 24, 0.4, 0.2, 0.4, 0.02);
         if (player != null) {
             award(player, "laid_to_rest");
@@ -332,64 +528,76 @@ public final class CorpseEntity extends Entity {
         return salted;
     }
 
-    private Text feralName() {
-        NbtCompound look = dataTracker.get(LOOK);
-        Identifier species = Identifier.tryParse(look.getString("Species"));
-        return species == null ? Text.translatable("entity.carrionwake.feral_zombie")
-                : Registries.ENTITY_TYPE.getOrEmpty(species)
-                        .<Text>map(type -> Text.translatable("entity.carrionwake.feral", type.getName()))
-                        .orElseGet(() -> Text.translatable("entity.carrionwake.feral_zombie"));
+    private Component feralName() {
+        CompoundTag look = look();
+        ResourceLocation species = ResourceLocation.tryParse(lookString(look, "Species"));
+        return species == null ? Component.translatable("entity.carrionwake.feral_zombie")
+                : BuiltInRegistries.ENTITY_TYPE.getOptional(species)
+                        .<Component>map(type -> Component.translatable("entity.carrionwake.feral", type.getDescription()))
+                        .orElseGet(() -> Component.translatable("entity.carrionwake.feral_zombie"));
     }
 
-    private void rise(ServerWorld world, ServerPlayerEntity player) {
+    private void rise(ServerLevel world, ServerPlayer player) {
         if (world.getDifficulty() == Difficulty.PEACEFUL) {
             discard();
             return;
         }
+        //? if >=1.21.11 {
+        /*FeralEntity zombie = Carrionwake.FERAL.create(world, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        *///?} else {
         FeralEntity zombie = Carrionwake.FERAL.create(world);
+        //?}
         if (zombie == null) {
             discard();
             return;
         }
-        zombie.refreshPositionAndAngles(getX(), getY(), getZ(), getYaw(), 0);
+        //? if >=1.21.11 {
+        /*zombie.snapTo(getX(), getY(), getZ(), getYRot(), 0);
+        *///?} else {
+        zombie.moveTo(getX(), getY(), getZ(), getYRot(), 0);
+        //?}
         zombie.setCustomName(feralName());
-        Identifier species = Identifier.tryParse(dataTracker.get(LOOK).getString("Species"));
+        ResourceLocation species = ResourceLocation.tryParse(lookString(look(), "Species"));
         if (species != null) {
             zombie.setSpecies(species);
         }
-        zombie.setBaby(dataTracker.get(LOOK).getCompound("Model").getInt("Age") < 0);
+        zombie.setBaby(lookInt(lookCompound(look(), "Model"), "Age") < 0);
         double speed = Carrionwake.config().feralZombieSpeed;
-        zombie.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(speed);
+        zombie.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(speed);
         double health = feralHealth();
-        zombie.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(health);
+        zombie.getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
         zombie.setHealth((float) health);
-        if (!world.spawnEntity(zombie)) {
+        if (!world.addFreshEntity(zombie)) {
             return;
         }
         if (player != null) {
             award(player, "wake_the_dead");
         } else {
-            for (ServerPlayerEntity nearby : world.getPlayers()) {
-                if (nearby.squaredDistanceTo(this) <= ADVANCEMENT_RADIUS_SQUARED) {
+            for (ServerPlayer nearby : world.players()) {
+                if (nearby.distanceToSqr(this) <= ADVANCEMENT_RADIUS_SQUARED) {
                     award(nearby, "wake_the_dead");
                 }
             }
         }
-        world.playSound(null, getX(), getY(), getZ(), SoundEvents.ENTITY_ZOMBIE_AMBIENT,
-                SoundCategory.HOSTILE, 1.0F, 0.8F + world.random.nextFloat() * 0.2F);
-        world.spawnParticles(ParticleTypes.SMOKE, getX(), getY() + getHeight() * 0.5, getZ(),
+        world.playSound(null, getX(), getY(), getZ(), SoundEvents.ZOMBIE_AMBIENT,
+                SoundSource.HOSTILE, 1.0F, 0.8F + random.nextFloat() * 0.2F);
+        world.sendParticles(ParticleTypes.SMOKE, getX(), getY() + getBbHeight() * 0.5, getZ(),
                 12, 0.4, 0.3, 0.4, 0.02);
         discard();
     }
 
     private double feralHealth() {
-        NbtCompound look = dataTracker.get(LOOK);
-        double stored = look.getDouble("FeralHealth");
+        CompoundTag look = look();
+        double stored = lookDouble(look, "FeralHealth");
         return stored > 0.0 ? stored : 20.0;
     }
 
-    private static void award(ServerPlayerEntity player, String advancementPath) {
+    private static void award(ServerPlayer player, String advancementPath) {
+        //? if >=1.21.11 {
+        /*MinecraftServer server = player.level().getServer();
+        *///?} else {
         MinecraftServer server = player.getServer();
+        //?}
         if (server == null) {
             return;
         }
@@ -397,34 +605,104 @@ public final class CorpseEntity extends Entity {
         awardCriterion(server, player, advancementPath, "done");
     }
 
-    private static void awardCriterion(MinecraftServer server, ServerPlayerEntity player,
+    private static void awardCriterion(MinecraftServer server, ServerPlayer player,
                                        String advancementPath, String criterion) {
-        Advancement advancement = server.getAdvancementLoader()
-                .get(new Identifier("carrionwake", advancementPath));
+        //? if >=1.21 {
+        /*net.minecraft.advancements.AdvancementHolder advancement =
+                server.getAdvancements().get(Ids.of(advancementPath));
         if (advancement != null) {
-            player.getAdvancementTracker().grantCriterion(advancement, criterion);
+            player.getAdvancements().award(advancement, criterion);
+        }
+        *///?} else {
+        Advancement advancement = server.getAdvancements().getAdvancement(Ids.of(advancementPath));
+        if (advancement != null) {
+            player.getAdvancements().award(advancement, criterion);
+        }
+        //?}
+    }
+
+    //? if >=1.21.11 {
+    /*@Override
+    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+        output.store("Look", CompoundTag.CODEC, look());
+        output.putLong("Deadline", deadline);
+        output.putBoolean("Blighted", blighted);
+        output.putBoolean("Salted", salted);
+        net.minecraft.world.level.storage.ValueOutput.TypedOutputList<ItemStack> items =
+                output.list("Loot", ItemStack.CODEC);
+        for (ItemStack stack : loot) {
+            items.add(stack);
         }
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound nbt) {
-        nbt.put("Look", dataTracker.get(LOOK).copy());
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        setLook(input.read("Look", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+        deadline = input.getLongOr("Deadline", deadline);
+        blighted = input.getBooleanOr("Blighted", false);
+        salted = input.getBooleanOr("Salted", false);
+        loot.clear();
+        net.minecraft.world.level.storage.ValueInput.TypedInputList<ItemStack> items =
+                input.listOrEmpty("Loot", ItemStack.CODEC);
+        for (ItemStack stack : items) {
+            store(stack);
+        }
+    }
+    *///?} elif >=1.21 {
+    /*@Override
+    protected void addAdditionalSaveData(CompoundTag nbt) {
+        nbt.put("Look", look().copy());
         nbt.putLong("Deadline", deadline);
         nbt.putBoolean("Blighted", blighted);
         nbt.putBoolean("Salted", salted);
-        NbtList items = new NbtList();
-        for (ItemStack stack : loot) items.add(stack.writeNbt(new NbtCompound()));
+        ListTag items = new ListTag();
+        for (ItemStack stack : loot) {
+            items.add(stack.save(registryAccess()));
+        }
         nbt.put("Loot", items);
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound nbt) {
-        dataTracker.set(LOOK, nbt.getCompound("Look"));
-        if (nbt.contains("Deadline", NbtElement.NUMBER_TYPE)) deadline = nbt.getLong("Deadline");
+    protected void readAdditionalSaveData(CompoundTag nbt) {
+        setLook(nbt.getCompound("Look"));
+        if (nbt.contains("Deadline", Tag.TAG_ANY_NUMERIC)) {
+            deadline = nbt.getLong("Deadline");
+        }
         blighted = nbt.getBoolean("Blighted");
         salted = nbt.getBoolean("Salted");
         loot.clear();
-        NbtList items = nbt.getList("Loot", NbtElement.COMPOUND_TYPE);
-        for (int index = 0; index < items.size(); index++) store(ItemStack.fromNbt(items.getCompound(index)));
+        ListTag items = nbt.getList("Loot", Tag.TAG_COMPOUND);
+        for (int index = 0; index < items.size(); index++) {
+            store(ItemStack.parse(registryAccess(), items.getCompound(index)).orElse(ItemStack.EMPTY));
+        }
     }
+    *///?} else {
+    @Override
+    protected void addAdditionalSaveData(CompoundTag nbt) {
+        nbt.put("Look", look().copy());
+        nbt.putLong("Deadline", deadline);
+        nbt.putBoolean("Blighted", blighted);
+        nbt.putBoolean("Salted", salted);
+        ListTag items = new ListTag();
+        for (ItemStack stack : loot) {
+            items.add(stack.save(new CompoundTag()));
+        }
+        nbt.put("Loot", items);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(CompoundTag nbt) {
+        setLook(nbt.getCompound("Look"));
+        if (nbt.contains("Deadline", Tag.TAG_ANY_NUMERIC)) {
+            deadline = nbt.getLong("Deadline");
+        }
+        blighted = nbt.getBoolean("Blighted");
+        salted = nbt.getBoolean("Salted");
+        loot.clear();
+        ListTag items = nbt.getList("Loot", Tag.TAG_COMPOUND);
+        for (int index = 0; index < items.size(); index++) {
+            store(ItemStack.of(items.getCompound(index)));
+        }
+    }
+    //?}
 }

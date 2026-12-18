@@ -120,10 +120,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.release.outputs.version }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "build/libs/carrionwake-$VERSION.jar" \
-            --title "Carrionwake $VERSION" \
-            --notes-file "$RUNNER_TEMP/release-notes.md" \
-            --verify-tag
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "GitHub release $GITHUB_REF_NAME already exists; leaving it as published."
+          else
+            gh release create "$GITHUB_REF_NAME" "build/libs/carrionwake-$VERSION.jar" \
+              --title "Carrionwake $VERSION" \
+              --notes-file "$RUNNER_TEMP/release-notes.md" \
+              --verify-tag
+          fi
       - name: Check for CurseForge credentials
         id: store
         env:

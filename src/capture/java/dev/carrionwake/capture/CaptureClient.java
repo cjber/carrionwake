@@ -42,7 +42,7 @@ public final class CaptureClient implements ClientModInitializer {
     private static final long WORLD_SEED = 20261217L;
     private static final String LEADER = "Feral Cow";
     /** How far the leader walks from where it rose before the picture is taken. */
-    private static final double STRIDE = 5.0;
+    private static final double STRIDE = 4.4;
     private static final int WALK_FOV = 64;
     private static final int DEFAULT_FOV = 70;
     private static final double REACH = 3.0;

@@ -1,12 +1,11 @@
 package dev.carrionwake.capture;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import dev.carrionwake.CorpseEntity;
 import dev.carrionwake.FeralEntity;
 import java.io.File;
-import java.lang.reflect.Field;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
@@ -14,9 +13,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.Screenshot;
-import net.minecraft.client.particle.Particle;
-import net.minecraft.client.particle.ParticleEngine;
-import net.minecraft.client.particle.SoulParticle;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.server.level.ServerLevel;
@@ -61,9 +57,7 @@ public final class CaptureClient implements ClientModInitializer {
     private enum Trigger {
         /** Photograph the scene as it settled. */
         NONE,
-        /**
-         * Stop the world's ticks while a sculk soul floats in front of the corpse, so the soul is in the picture.
-         */
+        /** Stop the world's ticks on a frame that shows a sculk soul, so the soul is in the picture. */
         SOUL,
         /** Right-click every corpse in reach as the player would. */
         HARVEST,
@@ -231,10 +225,16 @@ public final class CaptureClient implements ClientModInitializer {
                     return;
                 }
                 if (shot.trigger() == Trigger.SOUL && !soulHeld) {
-                    if (soulClearOfCorpse(client)) {
+                    // Freeze, let the frame draw and look at it; with no soul showing, let the world run on.
+                    if (ticks % 8 == 1) {
                         command(server, "tick freeze");
-                        soulHeld = true;
-                        ticks = 0;
+                    } else if (ticks % 8 == 5) {
+                        if (soulInView(client)) {
+                            soulHeld = true;
+                            ticks = 0;
+                        } else {
+                            command(server, "tick unfreeze");
+                        }
                     }
                     return;
                 }
@@ -273,41 +273,27 @@ public final class CaptureClient implements ClientModInitializer {
                 server.createCommandSourceStack().withPermission(4).withSuppressedOutput(), command));
     }
 
-    /** Whether a young sculk soul floats high on the camera's side of its corpse, where nothing hides it. */
-    private static boolean soulClearOfCorpse(Minecraft client) {
-        List<CorpseEntity> corpses = client.level.getEntitiesOfClass(CorpseEntity.class,
-                client.player.getBoundingBox().inflate(16.0), found -> true);
-        try {
-            Map<?, ?> byRenderType = (Map<?, ?>) read(ParticleEngine.class, "particles", client.particleEngine);
-            for (Object queue : byRenderType.values()) {
-                for (Object particle : (Iterable<?>) queue) {
-                    if (!(particle instanceof SoulParticle soul)
-                            || (int) read(Particle.class, "age", soul) * 2 > soul.getLifetime()) {
-                        continue;
-                    }
-                    Vec3 at = soul.getBoundingBox().getCenter();
-                    for (CorpseEntity corpse : corpses) {
-                        AABB body = corpse.getBoundingBox();
-                        // Souls spawn at half the corpse's height and barely rise, so ask only for the upper ones.
-                        Vec3 eye = client.player.getEyePosition();
-                        if (at.y > body.getCenter().y + 0.25 && horizontalLength(at.subtract(corpse.position())) < 1.0
-                                && horizontalLength(at.subtract(eye)) < horizontalLength(corpse.position().subtract(eye))) {
-                            return true;
-                        }
+    /**
+     * Whether the frame shows the bright cyan of a sculk soul. Most souls drift inside or behind the lying animal,
+     * and the drawn pixels are the one test of what the picture will show. Nothing else in the scene has the colour.
+     */
+    private static boolean soulInView(Minecraft client) {
+        try (NativeImage frame = Screenshot.takeScreenshot(client.getMainRenderTarget())) {
+            int cyan = 0;
+            for (int x = 0; x < frame.getWidth(); x++) {
+                for (int y = 0; y < frame.getHeight(); y++) {
+                    int abgr = frame.getPixelRGBA(x, y);
+                    int red = abgr & 0xff;
+                    int green = abgr >> 8 & 0xff;
+                    int blue = abgr >> 16 & 0xff;
+                    if (green > 150 && blue > 150 && green - red > 100) {
+                        cyan++;
                     }
                 }
             }
-            return false;
-        } catch (ReflectiveOperationException exception) {
-            throw new IllegalStateException("Cannot read the client's particles", exception);
+            // About the lit face of one soul, so a sliver peeking past a leg does not count.
+            return cyan >= 120;
         }
-    }
-
-    /** The capture runs in the development client, where the game keeps its source field names. */
-    private static Object read(Class<?> owner, String name, Object target) throws ReflectiveOperationException {
-        Field field = owner.getDeclaredField(name);
-        field.setAccessible(true);
-        return field.get(target);
     }
 
     /** A spectator cannot touch a corpse, so the camera turns into a player for the clicks. */

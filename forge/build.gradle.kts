@@ -23,11 +23,6 @@ architectury {
     forge()
 }
 
-// mixin-patched is only hosted by Architectury's repo; keep Maven Central from being queried for it.
-repositories.withType<MavenArtifactRepository>().configureEach {
-    if (url.host == "repo.maven.apache.org") content { excludeModule("dev.architectury", "mixin-patched") }
-}
-
 val commonBundle: Configuration by configurations.creating {
     isCanBeConsumed = false
     isCanBeResolved = true
@@ -61,14 +56,6 @@ dependencies.components {
                     filter { it.group == "org.apache.logging.log4j" && it.name in listOf("log4j-api", "log4j-core") }
                         .forEach { it.version { require("2.11.2") } }
                 }
-            }
-        }
-    }
-    withModule("net.minecraftforge:eventbus") {
-        allVariants {
-            withDependencies {
-                filter { it.group == "net.jodah" && it.name == "typetools" }.forEach { it.version { require("0.6.3") } }
-                filter { it.group == "cpw.mods" && it.name == "modlauncher" }.forEach { it.version { require("10.0.9") } }
             }
         }
     }

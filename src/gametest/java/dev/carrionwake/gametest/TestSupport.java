@@ -24,6 +24,7 @@ import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -238,6 +239,11 @@ final class TestSupport {
         return context.getLevel().getEntitiesOfClass(type, bounds,
                 entity -> entity.isAlive()
                         && bounds.contains(entity.getX(), entity.getY(), entity.getZ()));
+    }
+
+    static int countInside(net.minecraft.gametest.framework.GameTestHelper context, AABB bounds, Item item) {
+        return TestSupport.entitiesInside(context, bounds, ItemEntity.class).stream().map(ItemEntity::getItem)
+                .filter(stack -> stack.getItem() == item).mapToInt(ItemStack::getCount).sum();
     }
 
     static String describeEntities(List<? extends Entity> entities) {

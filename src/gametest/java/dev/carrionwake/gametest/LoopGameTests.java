@@ -132,7 +132,7 @@ public final class LoopGameTests {
 
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         TestSupport.interact(reloaded, player, InteractionHand.MAIN_HAND);
-        context.assertTrue(reloaded.isRemoved() && count(context, interior, Items.BEEF) > 0,
+        context.assertTrue(reloaded.isRemoved() && TestSupport.countInside(context, interior, Items.BEEF) > 0,
                 "A salted corpse must still be harvested for its beef");
         context.succeed();
     }
@@ -232,10 +232,6 @@ public final class LoopGameTests {
                 .filter(stack -> stack.getItem() == item).mapToInt(ItemStack::getCount).sum();
     }
 
-    private static int count(net.minecraft.gametest.framework.GameTestHelper context, AABB bounds, Item item) {
-        return TestSupport.entitiesInside(context, bounds, ItemEntity.class).stream().map(ItemEntity::getItem)
-                .filter(stack -> stack.getItem() == item).mapToInt(ItemStack::getCount).sum();
-    }
 
     private static List<FeralEntity> cowFerals(net.minecraft.gametest.framework.GameTestHelper context, AABB bounds) {
         return TestSupport.entitiesInside(context, bounds, FeralEntity.class).stream()

@@ -45,11 +45,11 @@ public final class CorpseGameTests {
                 "Death released loot before harvest");
         CorpseEntity restored = reload(context, corpse);
         TestSupport.interact(restored, player, InteractionHand.MAIN_HAND);
-        int beef = countOnGround(context, interior, Items.BEEF);
+        int beef = TestSupport.countInside(context, interior, Items.BEEF);
         context.assertTrue(beef > 0, "Harvested cow must release its beef after reload");
         context.assertTrue(restored.isRemoved(), "Harvested corpse must disappear");
         TestSupport.interact(restored, player, InteractionHand.MAIN_HAND);
-        context.assertTrue(countOnGround(context, interior, Items.BEEF) == beef,
+        context.assertTrue(TestSupport.countInside(context, interior, Items.BEEF) == beef,
                 "Second interaction duplicated the harvest");
         context.runAfterDelay(605, () -> {
             List<Zombie> zombies = TestSupport.entitiesInside(context, interior, Zombie.class);
@@ -199,14 +199,13 @@ public final class CorpseGameTests {
         BlockPos start = context.absolutePos(support.above());
         corpse.setPos(start.getX() + 0.5, start.getY(), start.getZ() + 0.5);
         double startY = corpse.getY();
-        context.runAfterDelay(5, () -> {
-            context.assertTrue(corpse.onGround(), "Corpse must settle on the isolated block");
-            context.setBlock(support, Blocks.AIR);
-        });
-        context.runAfterDelay(15, () -> {
-            context.assertTrue(corpse.getY() < startY, "Corpse must fall with its support gone");
-            context.succeed();
-        });
+        corpse.tick();
+        context.assertTrue(corpse.onGround() && corpse.getY() == startY,
+                "Corpse must settle on the isolated block");
+        context.setBlock(support, Blocks.AIR);
+        corpse.tick();
+        context.assertTrue(corpse.getY() < startY, "Corpse must fall with its support gone");
+        context.succeed();
     }
 
     public void corpseFloatsInWater(net.minecraft.gametest.framework.GameTestHelper context) {
@@ -420,8 +419,8 @@ public final class CorpseGameTests {
             corpse.tick();
         }
         context.assertTrue(corpse.isRemoved(), "A burning corpse must be consumed");
-        context.assertTrue(countOnGround(context, interior, Items.COOKED_BEEF) > 0, "Fire must cook the beef");
-        context.assertTrue(countOnGround(context, interior, Items.BEEF) == 0,
+        context.assertTrue(TestSupport.countInside(context, interior, Items.COOKED_BEEF) > 0, "Fire must cook the beef");
+        context.assertTrue(TestSupport.countInside(context, interior, Items.BEEF) == 0,
                 "No raw beef may survive the fire");
         List<Zombie> zombies = TestSupport.entitiesInside(context, interior, Zombie.class);
         context.assertTrue(zombies.isEmpty(),
@@ -558,10 +557,6 @@ public final class CorpseGameTests {
                 .filter(stack -> stack.getItem() == item).mapToInt(ItemStack::getCount).sum();
     }
 
-    private static int countOnGround(net.minecraft.gametest.framework.GameTestHelper context, AABB bounds, Item item) {
-        return TestSupport.entitiesInside(context, bounds, ItemEntity.class).stream().map(ItemEntity::getItem)
-                .filter(stack -> stack.getItem() == item).mapToInt(ItemStack::getCount).sum();
-    }
 
     private static <T extends Entity> List<T> nearby(net.minecraft.gametest.framework.GameTestHelper context,
             Class<T> type) {

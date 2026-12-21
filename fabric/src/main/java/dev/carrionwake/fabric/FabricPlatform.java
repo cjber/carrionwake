@@ -1,7 +1,6 @@
 package dev.carrionwake.fabric;
 
 import dev.carrionwake.CarrionPlatform;
-import dev.carrionwake.Carrionwake;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Consumer;
@@ -32,14 +31,20 @@ public final class FabricPlatform implements CarrionPlatform {
     }
 
     @Override
-    public <T extends Entity> Supplier<EntityType<T>> registerEntity(String name, EntityType.Builder<T> builder,
+    public <T extends Entity> Supplier<EntityType<T>> registerEntity(String name, EntitySpec<T> spec,
             Consumer<EntityType<T>> onRegistered) {
         ResourceLocation id = dev.carrionwake.Ids.of(name);
         //? if >=1.21.11 {
-        /*net.minecraft.world.entity.EntityType<T> type = builder.build(
-                ResourceKey.create(Registries.ENTITY_TYPE, dev.carrionwake.Ids.of(name)));
+        /*EntityType<T> type = spec.builder().build(ResourceKey.create(Registries.ENTITY_TYPE, id));
+        *///?} else if >=1.21.1 {
+        /*// Fabric accepts a null vanilla data fixer ID while keeping the entity saveable.
+        EntityType<T> type = spec.builder().build(null);
         *///?} else {
-        net.minecraft.world.entity.EntityType<T> type = builder.build(Carrionwake.MOD_ID + ":" + name);
+        EntityType<T> type = net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder
+                .create(spec.category(), spec.factory())
+                .dimensions(net.minecraft.world.entity.EntityDimensions.scalable(spec.width(), spec.height()))
+                .trackRangeChunks(spec.trackingChunks())
+                .build();
         //?}
         Registry.register(BuiltInRegistries.ENTITY_TYPE, id, type);
         onRegistered.accept(type);

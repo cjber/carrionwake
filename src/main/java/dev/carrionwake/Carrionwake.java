@@ -46,14 +46,12 @@ public final class Carrionwake {
         platform = loaderPlatform;
         config = ConfigLoader.loadOrCreate(platform.configDir().resolve(ConfigLoader.FILE_NAME));
 
-        CORPSE_REF = platform.registerEntity("corpse", EntityType.Builder
-                .of(CorpseEntity::new, MobCategory.MISC)
-                .sized(1.25F, 0.65F)
-                .clientTrackingRange(8), type -> CORPSE = type);
-        FERAL_REF = platform.registerEntity("feral_zombie", EntityType.Builder
-                .of(FeralEntity::new, MobCategory.MONSTER)
-                .sized(0.6F, 1.95F)
-                .clientTrackingRange(8), type -> {
+        CORPSE_REF = platform.registerEntity("corpse",
+                new CarrionPlatform.EntitySpec<>(CorpseEntity::new, MobCategory.MISC, 1.25F, 0.65F, 8),
+                type -> CORPSE = type);
+        FERAL_REF = platform.registerEntity("feral_zombie",
+                new CarrionPlatform.EntitySpec<>(FeralEntity::new, MobCategory.MONSTER, 0.6F, 1.95F, 8),
+                type -> {
                     FERAL = type;
                     platform.registerAttribute(type, Zombie.createAttributes().build());
                 });

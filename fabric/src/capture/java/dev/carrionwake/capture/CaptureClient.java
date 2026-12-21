@@ -3,14 +3,19 @@ package dev.carrionwake.capture;
 import dev.carrionwake.CorpseEntity;
 import dev.carrionwake.FeralEntity;
 import java.io.File;
+import java.lang.reflect.Field;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.ParticleEngine;
+import net.minecraft.client.particle.SoulParticle;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.server.level.ServerLevel;
@@ -55,6 +60,10 @@ public final class CaptureClient implements ClientModInitializer {
     private enum Trigger {
         /** Photograph the scene as it settled. */
         NONE,
+        /**
+         * Stop the world's ticks once a sculk soul has risen clear of the corpse, so the soul is in the picture.
+         */
+        SOUL,
         /** Right-click every corpse in reach as the player would. */
         HARVEST,
         /**
@@ -76,7 +85,7 @@ public final class CaptureClient implements ClientModInitializer {
     private static final List<Shot> SHOTS = List.of(
             new Shot("feral-zombie", true, 100, Trigger.WALK, 0),
             new Shot("feral-outbreak", false, 100, Trigger.NONE, 10),
-            new Shot("blighted-corpse", true, 60, Trigger.NONE, 20),
+            new Shot("blighted-corpse", true, 60, Trigger.SOUL, 10),
             new Shot("countdown-hint", true, 100, Trigger.NONE, 30),
             new Shot("harvest-loot", true, 100, Trigger.HARVEST, 60),
             new Shot("grave-salt", true, 100, Trigger.NONE, 30),
@@ -96,6 +105,7 @@ public final class CaptureClient implements ClientModInitializer {
     private static boolean walkArmed;
     private static Vec3 risenAt;
     private static boolean lootArmed;
+    private static boolean soulHeld;
     private static File pendingFile;
     private static String pendingName;
     private static int screenshotTicks;
@@ -190,6 +200,7 @@ public final class CaptureClient implements ClientModInitializer {
                 client.options.tutorialStep = TutorialSteps.NONE;
                 client.getTutorial().setStep(TutorialSteps.NONE);
                 client.options.fov().set(shot.trigger() == Trigger.WALK ? WALK_FOV : DEFAULT_FOV);
+                command(server, "tick unfreeze");
                 run(server, "reset");
                 run(server, shot.name());
                 nextStage();
@@ -216,6 +227,14 @@ public final class CaptureClient implements ClientModInitializer {
                 if (walkArmed || lootArmed) {
                     return;
                 }
+                if (shot.trigger() == Trigger.SOUL && !soulHeld) {
+                    if (soulClearOfCorpse(client)) {
+                        command(server, "tick freeze");
+                        soulHeld = true;
+                        ticks = 0;
+                    }
+                    return;
+                }
                 if (pendingFile == null) {
                     if (ticks < shot.captureTicks()) {
                         return;
@@ -227,6 +246,7 @@ public final class CaptureClient implements ClientModInitializer {
             case 3 -> {
                 if (screenshotReady()) {
                     shotIndex++;
+                    soulHeld = false;
                     nextStage();
                     stage = 0;
                 }
@@ -242,9 +262,46 @@ public final class CaptureClient implements ClientModInitializer {
     }
 
     private static void run(IntegratedServer server, String function) {
+        command(server, "function carrionwake_capture:" + function);
+    }
+
+    private static void command(IntegratedServer server, String command) {
         server.executeBlocking(() -> server.getCommands().performPrefixedCommand(
-                server.createCommandSourceStack().withPermission(4).withSuppressedOutput(),
-                "function carrionwake_capture:" + function));
+                server.createCommandSourceStack().withPermission(4).withSuppressedOutput(), command));
+    }
+
+    /** Whether a young sculk soul floats above the body of the corpse it came from, where nothing hides it. */
+    private static boolean soulClearOfCorpse(Minecraft client) {
+        List<CorpseEntity> corpses = client.level.getEntitiesOfClass(CorpseEntity.class,
+                client.player.getBoundingBox().inflate(16.0), found -> true);
+        try {
+            Map<?, ?> byRenderType = (Map<?, ?>) read(ParticleEngine.class, "particles", client.particleEngine);
+            for (Object queue : byRenderType.values()) {
+                for (Object particle : (Iterable<?>) queue) {
+                    if (!(particle instanceof SoulParticle soul)
+                            || (int) read(Particle.class, "age", soul) * 2 > soul.getLifetime()) {
+                        continue;
+                    }
+                    Vec3 at = soul.getBoundingBox().getCenter();
+                    for (CorpseEntity corpse : corpses) {
+                        AABB body = corpse.getBoundingBox();
+                        if (at.y > body.maxY + 0.2 && horizontalLength(at.subtract(corpse.position())) < 1.0) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Cannot read the client's particles", exception);
+        }
+    }
+
+    /** The capture runs in the development client, where the game keeps its source field names. */
+    private static Object read(Class<?> owner, String name, Object target) throws ReflectiveOperationException {
+        Field field = owner.getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(target);
     }
 
     /** A spectator cannot touch a corpse, so the camera turns into a player for the clicks. */

@@ -159,9 +159,8 @@ public final class CorpseGameTests {
         FeralEntity feral = TestSupport.createFeral(context.getLevel());
         context.assertTrue(feral != null, "Feral entity type must create an entity");
         feral.setSpecies(EntityType.getKey(EntityType.HORSE));
-        CompoundTag saved = TestSupport.saveWithoutId(feral, context.getLevel());
-        FeralEntity loaded = TestSupport.createFeral(context.getLevel());
-        TestSupport.loadWithoutId(loaded, saved, context.getLevel());
+        CompoundTag saved = TestSupport.saveFull(context, feral);
+        FeralEntity loaded = (FeralEntity) TestSupport.loadFull(Carrionwake.FERAL, saved, context.getLevel());
         context.assertTrue(loaded.species() == EntityType.HORSE, "Loaded feral must keep its species");
         context.assertTrue(loaded.getBbWidth() == EntityType.HORSE.getWidth()
                         && loaded.getBbHeight() == EntityType.HORSE.getHeight(),

@@ -47,14 +47,14 @@ public final class NeoForgePlatform implements CarrionPlatform {
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public <T extends Entity> Supplier<EntityType<T>> registerEntity(String name, EntityType.Builder<T> builder,
+    public <T extends Entity> Supplier<EntityType<T>> registerEntity(String name, EntitySpec<T> spec,
             Consumer<EntityType<T>> onRegistered) {
         return (Supplier) entityTypes.register(name, () -> {
             //? if >=1.21.11 {
-            /*EntityType<T> type = builder.build(net.minecraft.resources.ResourceKey.create(
+            /*EntityType<T> type = spec.builder().build(net.minecraft.resources.ResourceKey.create(
                     Registries.ENTITY_TYPE, dev.carrionwake.Ids.of(name)));
             *///?} else {
-            EntityType<T> type = builder.build(Carrionwake.MOD_ID + ":" + name);
+            EntityType<T> type = spec.builder().build(Carrionwake.MOD_ID + ":" + name);
             //?}
             onRegistered.accept(type);
             return type;

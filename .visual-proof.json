@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "4285c682d696e1ab66a37740db43383eb35709f75f940125857e567dbf3bbb73",
+  "input_digest": "2188f32ba9f26a782ae6f62ee2850ce7447ab107831ec47b6a9226ac5ef1c750",
   "digest_scheme": 3,
-  "source_commit": "b17073f05eed33b5911265bf69a29199bfbdd3af",
+  "source_commit": "3e316ce53c0b4f7591a5d20b4e7783dd958d794d",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "local",
-    "finished_at": "2026-12-18T20:03:16Z"
+    "where": "https://github.com/cjber/carrionwake/actions/runs/50834264545",
+    "finished_at": "2026-12-21T15:35:52Z"
   },
   "review": {
-    "reviewer": "model:claude-sonnet-5-5",
-    "reviewed_at": "2026-12-18T20:09:38Z",
+    "reviewer": "model:gpt-6",
+    "reviewed_at": "2026-12-21T15:37:20Z",
     "coverage": {
       "verdict": "pass",
-      "note": "Gallery covers corpses, the countdown, harvest, grave salt, fire, water, the items, and feral skins for farm, mount and wild families. The look matches the previous release, with skins now distinct per species."
+      "note": "The gallery covers species, hunting, countdowns, loot, salt and cooking, floating bodies and pets."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/blighted-corpse.png",
       "kind": "capture",
-      "sha256": "83f34d2c1d8f09f98ce3cbe80a303fca6ced45192e7124d23bb846ffb1164831",
+      "sha256": "f30300b8c7d0db8f9d1bda33373bc50bd4e35081aa7c0a6d9926958b6a5498fe",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -32,12 +32,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Blighted corpse beside a feral wolf, countdown and name tag readable."
+      "note": "Feral Wolf beside a downed sheep with a soul and a readable 16 second timer."
     },
     {
       "path": "docs/screenshots/burning-corpse.png",
       "kind": "capture",
-      "sha256": "26499cf1c49f7cd651c315a0a412c59e65da631c70240d76c9f4511ea2cbf57b",
+      "sha256": "a7cf533b2ad95501270d36f95c3fc476a87e7df0bb092e21250b794deb58cd4b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -48,12 +48,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "A pig corpse burning with fire, drop beside it."
+      "note": "Burning pig with a cooked drop to the right."
     },
     {
       "path": "docs/screenshots/config-in-use.png",
       "kind": "capture",
-      "sha256": "1246227c4bc09e27538507d565b5b7b6dc6e0076081db0d15b1dfa67795513c1",
+      "sha256": "4fe5aab3b77f529fb4dd74f862ddbc71fe936fe658e105ac1c3050d4790eb56b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -64,12 +64,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "A wolf corpse lying on a village ledge in daylight."
+      "note": "Red collar distinguishes a fallen tame wolf by the house."
     },
     {
       "path": "docs/screenshots/countdown-hint.png",
       "kind": "capture",
-      "sha256": "853696b44458319264fc1a7c8058d3d0516d7cb9f65749b291fd2cb0ff1088fc",
+      "sha256": "1eb65b1592b1918d9be87e40d1bcd4729014e2f522a1306c532bab471416415d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -80,12 +80,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Pig corpse with the Rises in 24s action bar hint."
+      "note": "Pig countdown above the hotbar leaves the body visible."
     },
     {
       "path": "docs/screenshots/feral-outbreak.png",
       "kind": "capture",
-      "sha256": "a25226c22e50b8de92475bfc6e0bbaf700337ec89e268445b57c15329a9e466e",
+      "sha256": "f402e492cae4d7605cf112b48804f0f3afd3519d39a37e27d7ae5416d1806c14",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -96,12 +96,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Corpses and risen feral horse and mooshroom at sunset, distinct skins."
+      "note": "The torchlit sheep between a risen horse and mooshroom makes a clearer lead than the darker hilltop."
     },
     {
       "path": "docs/screenshots/feral-zombie.png",
       "kind": "capture",
-      "sha256": "e9bf04605566d84beb9bb7b8069d0255cd1deca5b8cd143249b55848ad153b42",
+      "sha256": "fdf828d9d938c8b257737fdd6c385fd35121f79e5fa829f3cd6af25d767d8578",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -112,12 +112,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Feral cow and others rising at sunset beside a corpse."
+      "note": "Low hilltop view of the Feral Cow and pack in silhouette at sunset."
     },
     {
       "path": "docs/screenshots/ferals-farm.png",
       "kind": "capture",
-      "sha256": "50b68a8a4f42df4733c2266f3d5f91c782611c0ce58f0da121a6715253b5c290",
+      "sha256": "959fc55885587f5b5d3e3537cbe21b23bffe304bd1bcbcea9edfd523408db2da",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -128,12 +128,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Feral farm animals with name tags, each with its own skin."
+      "note": "Six farm species around the pen with a downed cow behind the goat."
     },
     {
       "path": "docs/screenshots/ferals-mounts.png",
       "kind": "capture",
-      "sha256": "b5461510c09600ec6001ca20ef662a0a42033d220da522225277672c58d82cdd",
+      "sha256": "e685532c782ee5fe229346ac1d6a0e327ea749e6c4c0fac5bcd8784dc0a64ca0",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -144,12 +144,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Feral horses, donkey, mule, llamas and camel in a field, each skinned."
+      "note": "Risen mounts in a wheat field with a fallen horse in the foreground."
     },
     {
       "path": "docs/screenshots/ferals-wild.png",
       "kind": "capture",
-      "sha256": "7dcd5185b6cda479d422b0cdc53dbf2862b1fc42c15405de4b764480a18e036f",
+      "sha256": "1e887b0d0ee94c9592555b33ca13696d2fe0b35f8d40adb3b212aef802698986",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -160,12 +160,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Feral wild animals on snow edge, each with its own skin."
+      "note": "Seven wild species in a snowy clearing with the fox in the middle."
     },
     {
       "path": "docs/screenshots/floating-corpse.png",
       "kind": "capture",
-      "sha256": "51ec4b387579382f845ccbe69bf97e2a16360fbf3c98ca0082041229c7f2cede",
+      "sha256": "189571f1271c6d9531b3aeb13c9dcd1997f1b4e5c2f1d8d040fe970499395a50",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -176,12 +176,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "A horse corpse floating on water."
+      "note": "Horse floating on its side against blue water."
     },
     {
       "path": "docs/screenshots/grave-salt.png",
       "kind": "capture",
-      "sha256": "3e91905be5c6595e4caf88e9ef547d5a13d168aec5f79b91cbfdda72f44ee374",
+      "sha256": "9129c995dd1e87c65165d598d9631048c90962417f6761391a045cd271996ebd",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -192,12 +192,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Salted cow corpse with the Salted, it will not rise message."
+      "note": "Salt bag and confirmation above the hotbar beside a cow."
     },
     {
       "path": "docs/screenshots/harvest-loot.png",
       "kind": "capture",
-      "sha256": "91b647eb006023fe9ee5382c2cf0313f82b779622ccb9157dd9bc58b5ad7b3bc",
+      "sha256": "5d48f94a9397c3714b79c8ca1bcc2bc77f7cad4987084fdbe189cd09b5bc42ad",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -208,12 +208,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Harvested sheep corpse with Still Fresh advancement and drops."
+      "note": "Wool and mutton beside the sheep with the Still Fresh toast."
     },
     {
       "path": "docs/screenshots/marrow-and-broth.png",
       "kind": "capture",
-      "sha256": "92106f1ba7bcecbd0215481ae6a1c87be51eb96ce1672689c8af340c2d07a5b4",
+      "sha256": "b3eb2dfeb90cd8e487a80d8783fb6357c9e50fd6a7d78c59342bec922765642e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -224,7 +224,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Item frames showing the three mod items on a wall."
+      "note": "Marrow, salt and broth centered between the torches."
     },
     {
       "path": "media/icon-400.png",
@@ -233,7 +233,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "Feral cow head in the mod's own pixel art on a plain dark background."
+      "note": "Bright eyes and open jaw give the cow a clear silhouette."
     }
   ]
 }

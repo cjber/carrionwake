@@ -410,21 +410,19 @@ public final class CorpseGameTests {
     public void fireCooksTheLootAndStopsTheRise(net.minecraft.gametest.framework.GameTestHelper context) {
         Carrionwake.resetConfig();
         AABB interior = TestSupport.buildEnclosure(context, ENCLOSURE_CENTER);
-        CorpseEntity corpse = killCow(context);
-        context.setBlock(SITE.below(), Blocks.NETHERRACK);
-        context.setBlock(SITE, Blocks.FIRE);
-        TestSupport.ignite(corpse, 5);
-        corpse.tick();
-        context.assertFalse(corpse.isRemoved(), "A burning corpse smoulders before it is consumed");
-        for (int i = 0; i < 40 && !corpse.isRemoved(); i++) {
-            corpse.tick();
-        }
-        context.assertTrue(corpse.isRemoved(), "A burning corpse must be consumed");
+        burnCow(context, killCow(context), SITE);
+        CorpseEntity straddling = killCowAt(context, ENCLOSURE_CENTER);
+        BlockPos edge = context.absolutePos(ENCLOSURE_CENTER);
+        straddling.setPos(edge.getX() + 0.01, edge.getY(), edge.getZ() + 0.5);
+        burnCow(context, straddling, ENCLOSURE_CENTER.west());
         // Let real item ticks run in persistent fire before checking what the player can collect.
         context.runAfterDelay(60, () -> {
             context.assertTrue(context.getBlockState(SITE).is(Blocks.FIRE), "The original fire must still burn");
-            context.assertTrue(TestSupport.countInside(context, interior, Items.COOKED_BEEF) > 0,
+            context.assertTrue(TestSupport.countInside(context, new AABB(context.absolutePos(SITE)).inflate(1),
+                    Items.COOKED_BEEF) > 0,
                     "Cooked beef must survive beside the fire");
+            context.assertTrue(TestSupport.countInside(context, new AABB(edge), Items.COOKED_BEEF) > 0,
+                    "Drops from a corpse straddling fire must stay clear of the flames");
             context.assertTrue(TestSupport.countInside(context, interior, Items.BEEF) == 0,
                     "No raw beef may survive the fire");
             List<Zombie> zombies = TestSupport.entitiesInside(context, interior, Zombie.class);
@@ -432,6 +430,19 @@ public final class CorpseGameTests {
                     "A burnt corpse must not rise: " + TestSupport.describeEntities(zombies));
             context.succeed();
         });
+    }
+
+    private static void burnCow(net.minecraft.gametest.framework.GameTestHelper context, CorpseEntity corpse,
+            BlockPos fire) {
+        context.setBlock(fire.below(), Blocks.NETHERRACK);
+        context.setBlock(fire, Blocks.FIRE);
+        TestSupport.ignite(corpse, 5);
+        corpse.tick();
+        context.assertFalse(corpse.isRemoved(), "A burning corpse smoulders before it is consumed");
+        for (int i = 0; i < 40 && !corpse.isRemoved(); i++) {
+            corpse.tick();
+        }
+        context.assertTrue(corpse.isRemoved(), "A burning corpse must be consumed");
     }
 
     public void lavaDestroysTheCorpseAndItsLoot(net.minecraft.gametest.framework.GameTestHelper context) {

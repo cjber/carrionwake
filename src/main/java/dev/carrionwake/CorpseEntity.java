@@ -444,9 +444,7 @@ public final class CorpseEntity extends Entity {
     /** Fire stops the corpse rising. It cooks the loot, and lava destroys it. */
     private void burn(ServerLevel world, boolean lava) {
         if (!lava) {
-            BlockPos center = blockPosition();
-            BlockPos dropAt = world.getBlockState(center).getBlock() instanceof BaseFireBlock
-                    ? adjacentDropSpot(world, center) : null;
+            BlockPos dropAt = cookedDropSpot(world);
             for (ItemStack stack : loot) {
                 ItemStack cookedStack = cooked(world, stack);
                 if (dropAt != null) {
@@ -465,17 +463,29 @@ public final class CorpseEntity extends Entity {
         discard();
     }
 
-    /** A clear, supported air block beside fire, so cooked drops do not land back in the flames. */
-    private static BlockPos adjacentDropSpot(ServerLevel world, BlockPos fire) {
+    private BlockPos cookedDropSpot(ServerLevel world) {
+        // The body can straddle a flame while its center is in the next block.
+        if (BlockPos.betweenClosedStream(getBoundingBox())
+                .noneMatch(pos -> world.getBlockState(pos).getBlock() instanceof BaseFireBlock)) {
+            return null;
+        }
+        BlockPos center = blockPosition();
+        if (canDropAt(world, center)) {
+            return center;
+        }
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            BlockPos candidate = fire.relative(direction);
-            BlockPos support = candidate.below();
-            if (world.getBlockState(candidate).isAir()
-                    && world.getBlockState(support).isFaceSturdy(world, support, Direction.UP)) {
+            BlockPos candidate = center.relative(direction);
+            if (canDropAt(world, candidate)) {
                 return candidate;
             }
         }
         return null;
+    }
+
+    private static boolean canDropAt(ServerLevel world, BlockPos pos) {
+        BlockPos support = pos.below();
+        return world.getBlockState(pos).isAir()
+                && world.getBlockState(support).isFaceSturdy(world, support, Direction.UP);
     }
 
     private static void dropItemAt(ServerLevel world, ItemStack stack, BlockPos pos) {

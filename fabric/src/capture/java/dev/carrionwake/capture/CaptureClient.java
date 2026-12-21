@@ -61,7 +61,7 @@ public final class CaptureClient implements ClientModInitializer {
         /** Photograph the scene as it settled. */
         NONE,
         /**
-         * Stop the world's ticks once a sculk soul has risen clear of the corpse, so the soul is in the picture.
+         * Stop the world's ticks while a sculk soul floats in front of the corpse, so the soul is in the picture.
          */
         SOUL,
         /** Right-click every corpse in reach as the player would. */
@@ -270,7 +270,7 @@ public final class CaptureClient implements ClientModInitializer {
                 server.createCommandSourceStack().withPermission(4).withSuppressedOutput(), command));
     }
 
-    /** Whether a young sculk soul floats above the body of the corpse it came from, where nothing hides it. */
+    /** Whether a young sculk soul floats high on the camera's side of its corpse, where nothing hides it. */
     private static boolean soulClearOfCorpse(Minecraft client) {
         List<CorpseEntity> corpses = client.level.getEntitiesOfClass(CorpseEntity.class,
                 client.player.getBoundingBox().inflate(16.0), found -> true);
@@ -285,7 +285,10 @@ public final class CaptureClient implements ClientModInitializer {
                     Vec3 at = soul.getBoundingBox().getCenter();
                     for (CorpseEntity corpse : corpses) {
                         AABB body = corpse.getBoundingBox();
-                        if (at.y > body.maxY + 0.2 && horizontalLength(at.subtract(corpse.position())) < 1.0) {
+                        // Souls spawn at half the corpse's height and barely rise, so ask only for the upper ones.
+                        Vec3 eye = client.player.getEyePosition();
+                        if (at.y > body.getCenter().y + 0.25 && horizontalLength(at.subtract(corpse.position())) < 1.0
+                                && horizontalLength(at.subtract(eye)) < horizontalLength(corpse.position().subtract(eye))) {
                             return true;
                         }
                     }

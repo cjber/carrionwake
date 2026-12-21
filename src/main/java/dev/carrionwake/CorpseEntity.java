@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -34,6 +35,7 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
@@ -42,6 +44,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
@@ -441,8 +444,14 @@ public final class CorpseEntity extends Entity {
     /** Fire stops the corpse rising. It cooks the loot, and lava destroys it. */
     private void burn(ServerLevel world, boolean lava) {
         if (!lava) {
+            BlockPos dropAt = cookedDropSpot(world);
             for (ItemStack stack : loot) {
-                dropItem(world, cooked(world, stack));
+                ItemStack cookedStack = cooked(world, stack);
+                if (dropAt != null) {
+                    dropItemAt(world, cookedStack, dropAt);
+                } else {
+                    dropItem(world, cookedStack);
+                }
             }
         }
         world.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_BURN,
@@ -452,6 +461,41 @@ public final class CorpseEntity extends Entity {
         world.sendParticles(ParticleTypes.SMOKE, getX(), getY() + getBbHeight() * 0.7, getZ(),
                 8, 0.3, 0.2, 0.3, 0.01);
         discard();
+    }
+
+    private BlockPos cookedDropSpot(ServerLevel world) {
+        // The body can straddle a flame while its center is in the next block.
+        if (BlockPos.betweenClosedStream(getBoundingBox())
+                .noneMatch(pos -> world.getBlockState(pos).getBlock() instanceof BaseFireBlock)) {
+            return null;
+        }
+        BlockPos center = blockPosition();
+        if (canDropAt(world, center)) {
+            return center;
+        }
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos candidate = center.relative(direction);
+            if (canDropAt(world, candidate)) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
+    private static boolean canDropAt(ServerLevel world, BlockPos pos) {
+        BlockPos support = pos.below();
+        return world.getBlockState(pos).isAir()
+                && world.getBlockState(support).isFaceSturdy(world, support, Direction.UP);
+    }
+
+    private static void dropItemAt(ServerLevel world, ItemStack stack, BlockPos pos) {
+        if (stack.isEmpty()) {
+            return;
+        }
+        ItemEntity item = new ItemEntity(world, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, stack);
+        item.setDefaultPickUpDelay();
+        item.setDeltaMovement(0.0, 0.0, 0.0);
+        world.addFreshEntity(item);
     }
 
     private void dropItem(ServerLevel world, ItemStack stack) {

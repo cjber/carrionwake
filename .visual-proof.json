@@ -1,17 +1,17 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "2188f32ba9f26a782ae6f62ee2850ce7447ab107831ec47b6a9226ac5ef1c750",
+  "input_digest": "c0c5b66422668214c428947ebf34b62c7fb7957a3446384934b3b0c9eaea81ed",
   "digest_scheme": 3,
-  "source_commit": "3e316ce53c0b4f7591a5d20b4e7783dd958d794d",
+  "source_commit": "9eded66e0bad874c2ae61431e408a24ad69f9644",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/carrionwake/actions/runs/50834264545",
-    "finished_at": "2026-12-21T15:35:52Z"
+    "where": "https://github.com/cjber/carrionwake/actions/runs/50841964658",
+    "finished_at": "2026-12-21T16:16:43Z"
   },
   "review": {
     "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-21T15:37:20Z",
+    "reviewed_at": "2026-12-21T16:17:26Z",
     "coverage": {
       "verdict": "pass",
       "note": "The gallery covers species, hunting, countdowns, loot, salt and cooking, floating bodies and pets."
@@ -21,7 +21,7 @@
     {
       "path": "docs/screenshots/blighted-corpse.png",
       "kind": "capture",
-      "sha256": "f30300b8c7d0db8f9d1bda33373bc50bd4e35081aa7c0a6d9926958b6a5498fe",
+      "sha256": "b84927633eed603b1be11c5690ea3cbc654a264c33105bae7c80ce4f03c192ba",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/burning-corpse.png",
       "kind": "capture",
-      "sha256": "a7cf533b2ad95501270d36f95c3fc476a87e7df0bb092e21250b794deb58cd4b",
+      "sha256": "8afa2e73994105db6359d97b5e869e617450ca4b7aa52e2ee6effdd92bb52b4c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -48,12 +48,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Burning pig with a cooked drop to the right."
+      "note": "The porkchop sits clear of the flames to the right of the pig."
     },
     {
       "path": "docs/screenshots/config-in-use.png",
       "kind": "capture",
-      "sha256": "4fe5aab3b77f529fb4dd74f862ddbc71fe936fe658e105ac1c3050d4790eb56b",
+      "sha256": "4095f843dceedbe5cf685380b68775c61e10479cc81a4a0d40397f4a3a82fc26",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -69,7 +69,7 @@
     {
       "path": "docs/screenshots/countdown-hint.png",
       "kind": "capture",
-      "sha256": "1eb65b1592b1918d9be87e40d1bcd4729014e2f522a1306c532bab471416415d",
+      "sha256": "2fcafd78a2bb71781906139fe3b85c71c0df4263ac29501e94589b2a2c8c6a28",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/feral-outbreak.png",
       "kind": "capture",
-      "sha256": "f402e492cae4d7605cf112b48804f0f3afd3519d39a37e27d7ae5416d1806c14",
+      "sha256": "f5899942b0103106f283450f441bfa9322ad52fb5a7993be4639c2a5e348c770",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +101,7 @@
     {
       "path": "docs/screenshots/feral-zombie.png",
       "kind": "capture",
-      "sha256": "fdf828d9d938c8b257737fdd6c385fd35121f79e5fa829f3cd6af25d767d8578",
+      "sha256": "a3f533ed6e23c4fd1e152cef2888086dcac76677359e948d1854885c35c588ad",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -112,12 +112,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Low hilltop view of the Feral Cow and pack in silhouette at sunset."
+      "note": "The Feral Cow and pack approach the fallen cow against a sunset."
     },
     {
       "path": "docs/screenshots/ferals-farm.png",
       "kind": "capture",
-      "sha256": "959fc55885587f5b5d3e3537cbe21b23bffe304bd1bcbcea9edfd523408db2da",
+      "sha256": "a4ea6e82770804a5b813ecc29c46a07577602a56ba2be0db14a96744455ef2d5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -133,7 +133,7 @@
     {
       "path": "docs/screenshots/ferals-mounts.png",
       "kind": "capture",
-      "sha256": "e685532c782ee5fe229346ac1d6a0e327ea749e6c4c0fac5bcd8784dc0a64ca0",
+      "sha256": "a16a9c0351d542f3da7667532e4c0f0a86ce9b43ceebb59529cca82c4e3df821",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -149,7 +149,7 @@
     {
       "path": "docs/screenshots/ferals-wild.png",
       "kind": "capture",
-      "sha256": "1e887b0d0ee94c9592555b33ca13696d2fe0b35f8d40adb3b212aef802698986",
+      "sha256": "b3e2a81b148c35b63a68afcae4c42dadee8ecdff8d2f5457ed8f3e7006cb53ed",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -165,7 +165,7 @@
     {
       "path": "docs/screenshots/floating-corpse.png",
       "kind": "capture",
-      "sha256": "189571f1271c6d9531b3aeb13c9dcd1997f1b4e5c2f1d8d040fe970499395a50",
+      "sha256": "49a8d073312bfc6786360a55edb622c42109c46265ef193496f1db94c0df542b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -181,7 +181,7 @@
     {
       "path": "docs/screenshots/grave-salt.png",
       "kind": "capture",
-      "sha256": "9129c995dd1e87c65165d598d9631048c90962417f6761391a045cd271996ebd",
+      "sha256": "3d06a73b8d533ed5c8f63c53764864ad9e4e3a98c9fbaefeda8856f182d6799a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -197,7 +197,7 @@
     {
       "path": "docs/screenshots/harvest-loot.png",
       "kind": "capture",
-      "sha256": "5d48f94a9397c3714b79c8ca1bcc2bc77f7cad4987084fdbe189cd09b5bc42ad",
+      "sha256": "d0e0f8c30ecf6b467362471ccd40dfaea64bc7b70a614e01158cbc029cbf1ced",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -208,12 +208,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Wool and mutton beside the sheep with the Still Fresh toast."
+      "note": "Mutton and contrasting black and white wool sit below the Still Fresh advancement."
     },
     {
       "path": "docs/screenshots/marrow-and-broth.png",
       "kind": "capture",
-      "sha256": "b3eb2dfeb90cd8e487a80d8783fb6357c9e50fd6a7d78c59342bec922765642e",
+      "sha256": "f7047c4302fcfc032b5c56f268fa7931966ad0fcfd316e8fae5e1d3791074a53",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",

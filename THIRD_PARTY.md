@@ -331,3 +331,9 @@ express Statement of Purpose.
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+## Player requests
+
+Built from the following peon.gg player requests:
+
+- [Spawn feral zombies from unharvested animal corpses](https://peon.gg/requests/133) (peon.gg #133)

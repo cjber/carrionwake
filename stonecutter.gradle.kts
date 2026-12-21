@@ -8,6 +8,16 @@ plugins {
 
 stonecutter active "1.20.1" /* [SC] DO NOT EDIT */
 
+// Fabric Loader and Architectury are not on Maven Central; keep their floating lookups off it.
+allprojects {
+    repositories.withType<MavenArtifactRepository>().configureEach {
+        if (url.host == "repo.maven.apache.org") content {
+            excludeGroup("net.fabricmc")
+            excludeGroup("dev.architectury")
+        }
+    }
+}
+
 stonecutter parameters {
     replacements {
         string(current.parsed >= "1.21.11") {

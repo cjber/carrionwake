@@ -6,6 +6,8 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Added
 
+- The README shows how to add herd, countdown and fire settings while keeping your existing configuration.
+
 - Ferals hunt animals that leave bodies. A body left by a feral's kill gives off sculk souls and rises after 10 seconds. Turn hunting off with `feralsHuntAnimals` and set the shorter window with `blightedSeconds`.
 - Ferals drop Carrion Marrow. Craft it with bone meal into Grave Salt, or with a brown mushroom and a bowl into Bone Broth.
 - Grave Salt used on a body stops it from rising and keeps its loot until collected. The Laid to Rest advancement marks the first one.

@@ -72,21 +72,30 @@ class ConfigLoaderTest {
     @Test
     void readsExistingConfig(@TempDir Path dir) throws IOException {
         Path file = dir.resolve(ConfigLoader.FILE_NAME);
-        Files.writeString(file, "{\"harvestSeconds\": 12, \"tamedAnimalsLeaveCorpses\": true}",
-                StandardCharsets.UTF_8);
+        String content = "{\n"
+                + "  \"harvestSeconds\": 12,\n"
+                + "  \"tamedAnimalsLeaveCorpses\": true,\n"
+                + "  \"unknownSection\": {\"nested\": [1, 2, 3]}\n"
+                + "}";
+        Files.writeString(file, content, StandardCharsets.UTF_8);
         CarrionConfig loaded = ConfigLoader.loadOrCreate(file);
         assertEquals(12, loaded.harvestSeconds);
         assertTrue(loaded.tamedAnimalsLeaveCorpses);
         assertTrue(loaded.fireCooksCorpses);
         assertTrue(loaded.showCountdown);
+        assertTrue(loaded.feralsHuntAnimals);
+        assertEquals(CarrionConfig.DEFAULT_BLIGHTED_SECONDS, loaded.blightedSeconds);
+        assertEquals(content, Files.readString(file, StandardCharsets.UTF_8));
     }
 
     @Test
     void malformedConfigFallsBackToDefaults(@TempDir Path dir) throws IOException {
         Path file = dir.resolve(ConfigLoader.FILE_NAME);
-        Files.writeString(file, "not json", StandardCharsets.UTF_8);
+        String content = "not json";
+        Files.writeString(file, content, StandardCharsets.UTF_8);
         CarrionConfig loaded = ConfigLoader.loadOrCreate(file);
         assertEquals(CarrionConfig.DEFAULT_HARVEST_SECONDS, loaded.harvestSeconds);
         assertEquals(CarrionConfig.DEFAULT_FERAL_ZOMBIE_SPEED, loaded.feralZombieSpeed);
+        assertEquals(content, Files.readString(file, StandardCharsets.UTF_8));
     }
 }

@@ -30,6 +30,7 @@ import net.minecraft.world.phys.AABB;
 @SuppressWarnings("deprecation")
 public final class LoopGameTests {
     private static final BlockPos SITE = new BlockPos(2, 1, 2);
+    private static final BlockPos ENCLOSURE_CENTER = new BlockPos(3, 1, 3);
 
     // Its own batch, so the feral cannot pick a cow from a neighbouring test.
     public void feralsHuntAnimalsThatLeaveCorpses(net.minecraft.gametest.framework.GameTestHelper context) {
@@ -70,24 +71,30 @@ public final class LoopGameTests {
     public void animalKilledByAFeralRisesSoon(net.minecraft.gametest.framework.GameTestHelper context) {
         Carrionwake.resetConfig();
         floor(context);
-        FeralEntity feral = spawnFeral(context, SITE.west(2));
+        AABB interior = TestSupport.buildEnclosure(context, ENCLOSURE_CENTER);
+        FeralEntity feral = spawnFeral(context, SITE.west(1));
         feral.setSpecies(BuiltInRegistries.ENTITY_TYPE.getKey(EntityType.PIG));
         feral.setNoAi(true);
         Cow cow = TestSupport.spawnMob(context, EntityType.COW, SITE);
         cow.setNoAi(true);
         TestSupport.kill(context, cow, cow.damageSources().mobAttack(feral));
-        List<CorpseEntity> corpses = near(context, CorpseEntity.class);
+        List<CorpseEntity> corpses = TestSupport.entitiesInside(context, interior, CorpseEntity.class);
         context.assertTrue(corpses.size() == 1 && corpses.get(0).isBlighted(),
                 "A feral's kill must leave a blighted corpse");
         CorpseEntity corpse = CorpseGameTests.reload(context, corpses.get(0));
         context.assertTrue(corpse.isBlighted(), "A blighted corpse must stay blighted through save and load");
-        context.runAfterDelay(190, () -> context.assertTrue(!corpse.isRemoved(),
-                "Blighted corpse rose before ten seconds"));
+        context.runAfterDelay(190, () -> {
+            context.assertTrue(!corpse.isRemoved(), "Blighted corpse rose before ten seconds");
+            List<FeralEntity> early = cowFerals(context, interior);
+            context.assertTrue(early.isEmpty(),
+                    "Blighted cow rose early: " + TestSupport.describeEntities(early));
+        });
         context.runAfterDelay(210, () -> {
             context.assertTrue(corpse.isRemoved(), "Blighted corpse must rise after ten seconds");
-            context.assertTrue(near(context, FeralEntity.class).stream()
-                            .anyMatch(risen -> risen.species() == EntityType.COW),
-                    "The blighted cow must rise as a feral cow");
+            List<FeralEntity> risen = cowFerals(context, interior);
+            context.assertTrue(risen.size() == 1,
+                    "The blighted cow must rise as exactly one feral cow, found "
+                            + TestSupport.describeEntities(risen));
             context.succeed();
         });
     }
@@ -105,6 +112,7 @@ public final class LoopGameTests {
     public void graveSaltStopsTheRiseAndKeepsTheLoot(net.minecraft.gametest.framework.GameTestHelper context) {
         Carrionwake.resetConfig();
         floor(context);
+        AABB interior = TestSupport.buildEnclosure(context, ENCLOSURE_CENTER);
         CorpseEntity corpse = killCow(context);
         Player player = TestSupport.mockSurvivalPlayer(context);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Carrionwake.GRAVE_SALT, 2));
@@ -112,17 +120,19 @@ public final class LoopGameTests {
         context.assertTrue(corpse.isSalted(), "Grave salt must salt the corpse");
         context.assertTrue(player.getItemInHand(InteractionHand.MAIN_HAND).getCount() == 1,
                 "Salting must use one grave salt");
-        context.assertTrue(near(context, ItemEntity.class).isEmpty(), "Salting must not release the loot");
+        context.assertTrue(TestSupport.entitiesInside(context, interior, ItemEntity.class).isEmpty(),
+                "Salting must not release the loot");
 
         CorpseEntity reloaded = CorpseGameTests.reload(context, corpse);
         context.assertTrue(reloaded.isSalted(), "A salted corpse must stay salted through save and load");
         CorpseGameTests.expire(reloaded, context);
-        context.assertTrue(!reloaded.isRemoved() && near(context, Zombie.class).isEmpty(),
-                "A salted corpse must not rise after its deadline");
+        List<Zombie> zombies = TestSupport.entitiesInside(context, interior, Zombie.class);
+        context.assertTrue(!reloaded.isRemoved() && zombies.isEmpty(),
+                "A salted corpse must not rise after its deadline: " + TestSupport.describeEntities(zombies));
 
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         TestSupport.interact(reloaded, player, InteractionHand.MAIN_HAND);
-        context.assertTrue(reloaded.isRemoved() && count(context, Items.BEEF) > 0,
+        context.assertTrue(reloaded.isRemoved() && TestSupport.countInside(context, interior, Items.BEEF) > 0,
                 "A salted corpse must still be harvested for its beef");
         context.succeed();
     }
@@ -212,7 +222,8 @@ public final class LoopGameTests {
     private static CorpseEntity killCow(net.minecraft.gametest.framework.GameTestHelper context) {
         Cow cow = TestSupport.spawnMob(context, EntityType.COW, SITE);
         TestSupport.kill(context, cow, cow.damageSources().generic());
-        List<CorpseEntity> corpses = near(context, CorpseEntity.class);
+        List<CorpseEntity> corpses = context.getLevel().getEntitiesOfClass(CorpseEntity.class,
+                new AABB(context.absolutePos(SITE)), Entity::isAlive);
         context.assertTrue(corpses.size() == 1, "Cow death must leave exactly one corpse");
         return corpses.get(0);
     }
@@ -220,6 +231,12 @@ public final class LoopGameTests {
     private static int count(net.minecraft.gametest.framework.GameTestHelper context, Item item) {
         return near(context, ItemEntity.class).stream().map(ItemEntity::getItem)
                 .filter(stack -> stack.getItem() == item).mapToInt(ItemStack::getCount).sum();
+    }
+
+
+    private static List<FeralEntity> cowFerals(net.minecraft.gametest.framework.GameTestHelper context, AABB bounds) {
+        return TestSupport.entitiesInside(context, bounds, FeralEntity.class).stream()
+                .filter(feral -> feral.species() == EntityType.COW).toList();
     }
 
     private static <T extends Entity> List<T> near(net.minecraft.gametest.framework.GameTestHelper context,

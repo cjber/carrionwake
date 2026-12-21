@@ -24,12 +24,15 @@ import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 
 final class TestSupport {
     private TestSupport() {
@@ -186,6 +189,79 @@ final class TestSupport {
         *///?} else {
         entity.load(data);
         //?}
+    }
+
+    static long savedDeadline(CorpseEntity corpse, ServerLevel level) {
+        CompoundTag saved = saveWithoutId(corpse, level);
+        //? if >=1.21.11 {
+        /*return saved.getLongOr("Deadline", Long.MIN_VALUE);
+        *///?} else {
+        return saved.getLong("Deadline");
+        //?}
+    }
+
+    static AABB buildEnclosure(net.minecraft.gametest.framework.GameTestHelper context, BlockPos center) {
+        int minX = center.getX() - 3;
+        int maxX = center.getX() + 3;
+        int minZ = center.getZ() - 3;
+        int maxZ = center.getZ() + 3;
+        int floorY = center.getY() - 1;
+        int wallBottomY = center.getY();
+        int wallTopY = center.getY() + 3;
+        int roofY = wallTopY + 1;
+        context.assertTrue(minX >= 0 && minZ >= 0 && maxX <= 7 && maxZ <= 7
+                        && floorY >= 0 && roofY <= 7,
+                "Enclosure centered at " + center + " must stay inside the 8x8x8 empty template");
+        for (int x = minX; x <= maxX; x++) {
+            for (int z = minZ; z <= maxZ; z++) {
+                // Older GameTest runners keep the structure block at the template origin.
+                if (x != 0 || floorY != 0 || z != 0) {
+                    context.setBlock(new BlockPos(x, floorY, z), Blocks.STONE);
+                }
+                context.setBlock(new BlockPos(x, roofY, z), Blocks.STONE);
+            }
+        }
+        for (int y = wallBottomY; y <= wallTopY; y++) {
+            for (int x = minX; x <= maxX; x++) {
+                context.setBlock(new BlockPos(x, y, minZ), Blocks.STONE);
+                context.setBlock(new BlockPos(x, y, maxZ), Blocks.STONE);
+            }
+            for (int z = minZ + 1; z < maxZ; z++) {
+                context.setBlock(new BlockPos(minX, y, z), Blocks.STONE);
+                context.setBlock(new BlockPos(maxX, y, z), Blocks.STONE);
+            }
+        }
+        BlockPos first = context.absolutePos(new BlockPos(minX + 1, wallBottomY, minZ + 1));
+        BlockPos last = context.absolutePos(new BlockPos(maxX - 1, wallTopY, maxZ - 1));
+        return new AABB(first).minmax(new AABB(last));
+    }
+
+    static <T extends Entity> List<T> entitiesInside(net.minecraft.gametest.framework.GameTestHelper context,
+            AABB bounds, Class<T> type) {
+        return context.getLevel().getEntitiesOfClass(type, bounds,
+                entity -> entity.isAlive()
+                        && bounds.contains(entity.getX(), entity.getY(), entity.getZ()));
+    }
+
+    static int countInside(net.minecraft.gametest.framework.GameTestHelper context, AABB bounds, Item item) {
+        return TestSupport.entitiesInside(context, bounds, ItemEntity.class).stream().map(ItemEntity::getItem)
+                .filter(stack -> stack.getItem() == item).mapToInt(ItemStack::getCount).sum();
+    }
+
+    static String describeEntities(List<? extends Entity> entities) {
+        StringBuilder text = new StringBuilder("[");
+        for (int index = 0; index < entities.size(); index++) {
+            if (index > 0) {
+                text.append(", ");
+            }
+            Entity entity = entities.get(index);
+            text.append(entity.getType()).append(" id=").append(entity.getId())
+                    .append(" pos=").append(entity.position());
+            if (entity instanceof FeralEntity feral) {
+                text.append(" species=").append(feral.species());
+            }
+        }
+        return text.append("]").toString();
     }
 
     static Entity createEntity(EntityType<?> type, ServerLevel level) {

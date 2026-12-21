@@ -411,6 +411,8 @@ public final class CorpseGameTests {
         Carrionwake.resetConfig();
         AABB interior = TestSupport.buildEnclosure(context, ENCLOSURE_CENTER);
         CorpseEntity corpse = killCow(context);
+        context.setBlock(SITE.below(), Blocks.NETHERRACK);
+        context.setBlock(SITE, Blocks.FIRE);
         TestSupport.ignite(corpse, 5);
         corpse.tick();
         context.assertFalse(corpse.isRemoved(), "A burning corpse smoulders before it is consumed");
@@ -418,13 +420,18 @@ public final class CorpseGameTests {
             corpse.tick();
         }
         context.assertTrue(corpse.isRemoved(), "A burning corpse must be consumed");
-        context.assertTrue(TestSupport.countInside(context, interior, Items.COOKED_BEEF) > 0, "Fire must cook the beef");
-        context.assertTrue(TestSupport.countInside(context, interior, Items.BEEF) == 0,
-                "No raw beef may survive the fire");
-        List<Zombie> zombies = TestSupport.entitiesInside(context, interior, Zombie.class);
-        context.assertTrue(zombies.isEmpty(),
-                "A burnt corpse must not rise: " + TestSupport.describeEntities(zombies));
-        context.succeed();
+        // Let real item ticks run in persistent fire before checking what the player can collect.
+        context.runAfterDelay(60, () -> {
+            context.assertTrue(context.getBlockState(SITE).is(Blocks.FIRE), "The original fire must still burn");
+            context.assertTrue(TestSupport.countInside(context, interior, Items.COOKED_BEEF) > 0,
+                    "Cooked beef must survive beside the fire");
+            context.assertTrue(TestSupport.countInside(context, interior, Items.BEEF) == 0,
+                    "No raw beef may survive the fire");
+            List<Zombie> zombies = TestSupport.entitiesInside(context, interior, Zombie.class);
+            context.assertTrue(zombies.isEmpty(),
+                    "A burnt corpse must not rise: " + TestSupport.describeEntities(zombies));
+            context.succeed();
+        });
     }
 
     public void lavaDestroysTheCorpseAndItsLoot(net.minecraft.gametest.framework.GameTestHelper context) {

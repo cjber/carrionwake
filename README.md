@@ -86,7 +86,23 @@ With tamedAnimalsLeaveCorpses turned on, a tamed wolf leaves a corpse that keeps
 
 ## Config
 
-The server writes `config/carrionwake.json` on first launch. The mod works without editing it. Restart after changes. Clients do not need the file.
+The server creates `config/carrionwake.json` on first launch. Clients do not need the file.
+
+When you upgrade, new settings use their defaults without appearing in your existing file. Stop the server and add only the settings you want to change inside the existing braces. Keep your other entries, including unfamiliar keys. Separate entries with commas and leave the last one without a trailing comma. Restart the server after saving.
+
+This example keeps a custom harvest time of 45 seconds, gives you 15 seconds to harvest a feral's kill and hides the countdown.
+
+```json
+{
+  "harvestSeconds": 45,
+  "blightedSeconds": 15,
+  "feralsHuntAnimals": true,
+  "showCountdown": false,
+  "fireCooksCorpses": true
+}
+```
+
+If the server cannot parse the file, it uses defaults and leaves the file untouched. Fix the JSON and restart.
 
 - `harvestSeconds`: seconds before a body rises. Default 30, clamped to 1 to 600.
 - `blightedSeconds`: seconds before a body left by a feral's kill rises. Default 10, clamped to 1 to 600.

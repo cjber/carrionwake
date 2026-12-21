@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
@@ -199,6 +200,8 @@ public final class CaptureClient implements ClientModInitializer {
                 client.options.hideGui = !shot.showHud();
                 client.options.tutorialStep = TutorialSteps.NONE;
                 client.getTutorial().setStep(TutorialSteps.NONE);
+                // Minimal particles, if saved in the run's options, would drop every sculk soul.
+                client.options.particles().set(ParticleStatus.ALL);
                 client.options.fov().set(shot.trigger() == Trigger.WALK ? WALK_FOV : DEFAULT_FOV);
                 command(server, "tick unfreeze");
                 run(server, "reset");

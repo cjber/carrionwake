@@ -34,21 +34,27 @@ import net.minecraft.world.phys.Vec3;
 
 public final class CorpseGameTests {
     private static final BlockPos SITE = new BlockPos(1, 1, 1);
+    private static final BlockPos ENCLOSURE_CENTER = new BlockPos(3, 1, 3);
 
     public void harvestedCorpsePaysOnceAndNeverRises(net.minecraft.gametest.framework.GameTestHelper context) {
         Carrionwake.resetConfig();
+        AABB interior = TestSupport.buildEnclosure(context, ENCLOSURE_CENTER);
         CorpseEntity corpse = killCow(context);
         Player player = TestSupport.mockSurvivalPlayer(context);
-        context.assertTrue(nearby(context, ItemEntity.class).isEmpty(), "Death released loot before harvest");
+        context.assertTrue(TestSupport.entitiesInside(context, interior, ItemEntity.class).isEmpty(),
+                "Death released loot before harvest");
         CorpseEntity restored = reload(context, corpse);
         TestSupport.interact(restored, player, InteractionHand.MAIN_HAND);
-        int beef = countOnGround(context, Items.BEEF);
+        int beef = countOnGround(context, interior, Items.BEEF);
         context.assertTrue(beef > 0, "Harvested cow must release its beef after reload");
         context.assertTrue(restored.isRemoved(), "Harvested corpse must disappear");
         TestSupport.interact(restored, player, InteractionHand.MAIN_HAND);
-        context.assertTrue(countOnGround(context, Items.BEEF) == beef, "Second interaction duplicated the harvest");
+        context.assertTrue(countOnGround(context, interior, Items.BEEF) == beef,
+                "Second interaction duplicated the harvest");
         context.runAfterDelay(605, () -> {
-            context.assertTrue(nearby(context, Zombie.class).isEmpty(), "Harvest spawned a zombie");
+            List<Zombie> zombies = TestSupport.entitiesInside(context, interior, Zombie.class);
+            context.assertTrue(zombies.isEmpty(),
+                    "Harvest spawned a zombie: " + TestSupport.describeEntities(zombies));
             context.succeed();
         });
     }
@@ -87,27 +93,62 @@ public final class CorpseGameTests {
 
     public void unharvestedCorpseKeepsDeadlineAndRises(net.minecraft.gametest.framework.GameTestHelper context) {
         Carrionwake.resetConfig();
+        AABB interior = TestSupport.buildEnclosure(context, ENCLOSURE_CENTER);
+        long startTime = context.getLevel().getGameTime();
         CorpseEntity corpse = killCow(context);
-        context.runAfterDelay(250, () -> reload(context, corpse));
+        long expectedDeadline = startTime + 600L;
+        long originalDeadline = TestSupport.savedDeadline(corpse, context.getLevel());
+        context.assertTrue(originalDeadline == expectedDeadline,
+                "Fresh corpse must save deadline " + expectedDeadline + ", got " + originalDeadline);
+        CorpseEntity[] reloadedHolder = new CorpseEntity[1];
+        context.runAfterDelay(250, () -> {
+            CorpseEntity reloaded = reload(context, corpse);
+            reloadedHolder[0] = reloaded;
+            long reloadedDeadline = TestSupport.savedDeadline(reloaded, context.getLevel());
+            context.assertTrue(reloadedDeadline == originalDeadline,
+                    "Reload changed the corpse deadline from " + originalDeadline + " to " + reloadedDeadline);
+        });
         context.runAfterDelay(590, () -> {
-            context.assertTrue(nearby(context, CorpseEntity.class).size() == 1, "Corpse disappeared early");
-            context.assertTrue(nearby(context, Zombie.class).isEmpty(), "Zombie rose early");
+            CorpseEntity reloaded = reloadedHolder[0];
+            context.assertTrue(reloaded != null, "Corpse was not reloaded at tick 250");
+            context.assertTrue(!reloaded.isRemoved(), "Corpse disappeared early");
+            List<CorpseEntity> corpses = TestSupport.entitiesInside(context, interior, CorpseEntity.class);
+            context.assertTrue(corpses.size() == 1 && corpses.get(0) == reloaded,
+                    "Enclosure must hold only the reloaded corpse, found "
+                            + TestSupport.describeEntities(corpses));
+            List<Zombie> zombies = TestSupport.entitiesInside(context, interior, Zombie.class);
+            context.assertTrue(zombies.isEmpty(),
+                    "Zombie rose early: " + TestSupport.describeEntities(zombies));
         });
         context.runAfterDelay(603, () -> {
-            context.assertTrue(nearby(context, CorpseEntity.class).isEmpty(), "Expired corpse remained");
-            List<Zombie> risen = nearby(context, Zombie.class);
-            context.assertTrue(risen.size() == 1, "Expected one zombie at the original deadline after reload");
-            context.assertTrue(risen.get(0) instanceof FeralEntity feral && feral.species() == EntityType.COW,
-                    "A cow corpse must rise as a feral that keeps the cow body");
-            context.assertTrue(nearby(context, ItemEntity.class).isEmpty(), "Expired corpse released loot");
+            CorpseEntity reloaded = reloadedHolder[0];
+            context.assertTrue(reloaded != null, "Corpse was not reloaded at tick 250");
+            context.assertTrue(reloaded.isRemoved(), "Expired corpse remained alive");
+            List<CorpseEntity> corpses = TestSupport.entitiesInside(context, interior, CorpseEntity.class);
+            context.assertTrue(corpses.isEmpty(),
+                    "Expired corpse remained: " + TestSupport.describeEntities(corpses));
+            List<FeralEntity> ferals = TestSupport.entitiesInside(context, interior, FeralEntity.class);
+            context.assertTrue(ferals.size() == 1,
+                    "Expected exactly one feral cow at the original deadline after reload, found "
+                            + TestSupport.describeEntities(ferals));
+            List<Zombie> risen = TestSupport.entitiesInside(context, interior, Zombie.class);
+            context.assertTrue(risen.size() == 1,
+                    "Expected exactly one zombie at the original deadline after reload, found "
+                            + TestSupport.describeEntities(risen));
+            FeralEntity feral = ferals.get(0);
+            context.assertTrue(feral.species() == EntityType.COW,
+                    "A cow corpse must rise as a feral that keeps the cow body, got " + feral.species());
+            List<ItemEntity> items = TestSupport.entitiesInside(context, interior, ItemEntity.class);
+            context.assertTrue(items.isEmpty(),
+                    "Expired corpse released loot: " + TestSupport.describeEntities(items));
             Player player = TestSupport.mockSurvivalPlayer(context);
-            Zombie zombie = risen.get(0);
-            context.assertTrue(zombie.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) > 0.3,
+            context.assertTrue(feral.getAttributeValue(
+                            net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) > 0.3,
                     "Risen zombie must move faster than an ordinary zombie");
-            player.setPos(zombie.position());
+            player.setPos(feral.position());
             float health = player.getHealth();
-            context.assertTrue(zombie.canAttack(player)
-                            && TestSupport.hurtTarget(zombie, context.getLevel(), player)
+            context.assertTrue(feral.canAttack(player)
+                            && TestSupport.hurtTarget(feral, context.getLevel(), player)
                             && player.getHealth() < health,
                     "Risen zombie must be hostile to a survival player");
             context.succeed();
@@ -130,15 +171,16 @@ public final class CorpseGameTests {
 
     public void babyCorpseRisesAsASmallFeral(net.minecraft.gametest.framework.GameTestHelper context) {
         Carrionwake.resetConfig();
+        AABB interior = TestSupport.buildEnclosure(context, ENCLOSURE_CENTER);
         context.setBlock(SITE.below(), Blocks.STONE);
         Cow calf = TestSupport.spawnMob(context, EntityType.COW, SITE);
         calf.setBaby(true);
         float calfWidth = calf.getBbWidth();
         TestSupport.kill(context, calf, calf.damageSources().generic());
-        List<CorpseEntity> corpses = nearby(context, CorpseEntity.class);
+        List<CorpseEntity> corpses = TestSupport.entitiesInside(context, interior, CorpseEntity.class);
         context.assertTrue(corpses.size() == 1, "Baby cow should leave a corpse by default");
         expire(corpses.get(0), context);
-        List<FeralEntity> risen = nearby(context, FeralEntity.class);
+        List<FeralEntity> risen = TestSupport.entitiesInside(context, interior, FeralEntity.class);
         context.assertTrue(risen.size() == 1 && risen.get(0).isBaby(), "A calf corpse must rise as a baby feral");
         FeralEntity loaded = TestSupport.createFeral(context.getLevel());
         CompoundTag data = TestSupport.saveWithoutId(risen.get(0), context.getLevel());
@@ -230,9 +272,10 @@ public final class CorpseGameTests {
 
     public void feralZombieHealthMatchesAnimalSize(net.minecraft.gametest.framework.GameTestHelper context) {
         Carrionwake.resetConfig();
+        AABB interior = TestSupport.buildEnclosure(context, ENCLOSURE_CENTER);
         CorpseEntity cowCorpse = killCow(context);
         expire(cowCorpse, context);
-        List<Zombie> cowZombies = nearby(context, Zombie.class);
+        List<Zombie> cowZombies = TestSupport.entitiesInside(context, interior, Zombie.class);
         context.assertTrue(cowZombies.size() == 1, "Cow corpse must rise as one zombie");
         context.assertTrue(cowZombies.get(0).getAttributeValue(
                         net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH) == 26.0,
@@ -242,10 +285,10 @@ public final class CorpseGameTests {
         context.setBlock(SITE.below(), Blocks.STONE);
         var chicken = TestSupport.spawnMob(context, EntityType.CHICKEN, SITE);
         TestSupport.kill(context, chicken, chicken.damageSources().generic());
-        List<CorpseEntity> chickenCorpses = nearby(context, CorpseEntity.class);
+        List<CorpseEntity> chickenCorpses = TestSupport.entitiesInside(context, interior, CorpseEntity.class);
         context.assertTrue(chickenCorpses.size() == 1, "Chicken death must leave one corpse");
         expire(chickenCorpses.get(0), context);
-        List<Zombie> chickenZombies = nearby(context, Zombie.class);
+        List<Zombie> chickenZombies = TestSupport.entitiesInside(context, interior, Zombie.class);
         context.assertTrue(chickenZombies.size() == 1, "Chicken corpse must rise as one zombie");
         context.assertTrue(chickenZombies.get(0).getAttributeValue(
                         net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH) == 15.0,
@@ -346,6 +389,7 @@ public final class CorpseGameTests {
 
     public void expiredCorpseDecaysInPeaceful(net.minecraft.gametest.framework.GameTestHelper context) {
         Carrionwake.resetConfig();
+        AABB interior = TestSupport.buildEnclosure(context, ENCLOSURE_CENTER);
         CorpseEntity corpse = killCow(context);
         CompoundTag data = TestSupport.saveWithoutId(corpse, context.getLevel());
         data.putLong("Deadline", context.getLevel().getGameTime());
@@ -356,7 +400,9 @@ public final class CorpseGameTests {
             server.setDifficulty(Difficulty.PEACEFUL, true);
             corpse.tick();
             context.assertTrue(corpse.isRemoved(), "Expired corpse remained in Peaceful");
-            context.assertTrue(nearby(context, Zombie.class).isEmpty(), "Spawned a zombie in Peaceful");
+            List<Zombie> zombies = TestSupport.entitiesInside(context, interior, Zombie.class);
+            context.assertTrue(zombies.isEmpty(),
+                    "Spawned a zombie in Peaceful: " + TestSupport.describeEntities(zombies));
         } finally {
             server.setDifficulty(initial, true);
         }
@@ -365,6 +411,7 @@ public final class CorpseGameTests {
 
     public void fireCooksTheLootAndStopsTheRise(net.minecraft.gametest.framework.GameTestHelper context) {
         Carrionwake.resetConfig();
+        AABB interior = TestSupport.buildEnclosure(context, ENCLOSURE_CENTER);
         CorpseEntity corpse = killCow(context);
         TestSupport.ignite(corpse, 5);
         corpse.tick();
@@ -373,20 +420,27 @@ public final class CorpseGameTests {
             corpse.tick();
         }
         context.assertTrue(corpse.isRemoved(), "A burning corpse must be consumed");
-        context.assertTrue(countOnGround(context, Items.COOKED_BEEF) > 0, "Fire must cook the beef");
-        context.assertTrue(countOnGround(context, Items.BEEF) == 0, "No raw beef may survive the fire");
-        context.assertTrue(nearby(context, Zombie.class).isEmpty(), "A burnt corpse must not rise");
+        context.assertTrue(countOnGround(context, interior, Items.COOKED_BEEF) > 0, "Fire must cook the beef");
+        context.assertTrue(countOnGround(context, interior, Items.BEEF) == 0,
+                "No raw beef may survive the fire");
+        List<Zombie> zombies = TestSupport.entitiesInside(context, interior, Zombie.class);
+        context.assertTrue(zombies.isEmpty(),
+                "A burnt corpse must not rise: " + TestSupport.describeEntities(zombies));
         context.succeed();
     }
 
     public void lavaDestroysTheCorpseAndItsLoot(net.minecraft.gametest.framework.GameTestHelper context) {
         Carrionwake.resetConfig();
+        AABB interior = TestSupport.buildEnclosure(context, ENCLOSURE_CENTER);
         CorpseEntity corpse = killCow(context);
         context.setBlock(SITE, Blocks.LAVA);
         corpse.tick();
         context.assertTrue(corpse.isRemoved(), "Lava must consume the corpse");
-        context.assertTrue(nearby(context, ItemEntity.class).isEmpty(), "Lava must destroy the loot");
-        context.assertTrue(nearby(context, Zombie.class).isEmpty(), "A corpse in lava must not rise");
+        List<ItemEntity> items = TestSupport.entitiesInside(context, interior, ItemEntity.class);
+        context.assertTrue(items.isEmpty(), "Lava must destroy the loot: " + TestSupport.describeEntities(items));
+        List<Zombie> zombies = TestSupport.entitiesInside(context, interior, Zombie.class);
+        context.assertTrue(zombies.isEmpty(),
+                "A corpse in lava must not rise: " + TestSupport.describeEntities(zombies));
         context.succeed();
     }
 
@@ -450,9 +504,10 @@ public final class CorpseGameTests {
 
     public void feralZombieIsNamedAfterItsAnimal(net.minecraft.gametest.framework.GameTestHelper context) {
         Carrionwake.resetConfig();
+        AABB interior = TestSupport.buildEnclosure(context, ENCLOSURE_CENTER);
         CorpseEntity corpse = killCow(context);
         expire(corpse, context);
-        List<Zombie> zombies = nearby(context, Zombie.class);
+        List<Zombie> zombies = TestSupport.entitiesInside(context, interior, Zombie.class);
         context.assertTrue(zombies.size() == 1, "The cow corpse must rise");
         Component name = zombies.get(0).getCustomName();
         context.assertTrue(name != null && name.getContents() instanceof TranslatableContents content
@@ -500,6 +555,11 @@ public final class CorpseGameTests {
 
     private static int countOnGround(net.minecraft.gametest.framework.GameTestHelper context, Item item) {
         return nearby(context, ItemEntity.class).stream().map(ItemEntity::getItem)
+                .filter(stack -> stack.getItem() == item).mapToInt(ItemStack::getCount).sum();
+    }
+
+    private static int countOnGround(net.minecraft.gametest.framework.GameTestHelper context, AABB bounds, Item item) {
+        return TestSupport.entitiesInside(context, bounds, ItemEntity.class).stream().map(ItemEntity::getItem)
                 .filter(stack -> stack.getItem() == item).mapToInt(ItemStack::getCount).sum();
     }
 

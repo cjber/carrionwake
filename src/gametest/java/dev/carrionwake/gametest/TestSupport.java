@@ -214,7 +214,10 @@ final class TestSupport {
                 "Enclosure centered at " + center + " must stay inside the 8x8x8 empty template");
         for (int x = minX; x <= maxX; x++) {
             for (int z = minZ; z <= maxZ; z++) {
-                context.setBlock(new BlockPos(x, floorY, z), Blocks.STONE);
+                // Older GameTest runners keep the structure block at the template origin.
+                if (x != 0 || floorY != 0 || z != 0) {
+                    context.setBlock(new BlockPos(x, floorY, z), Blocks.STONE);
+                }
                 context.setBlock(new BlockPos(x, roofY, z), Blocks.STONE);
             }
         }
@@ -228,10 +231,9 @@ final class TestSupport {
                 context.setBlock(new BlockPos(maxX, y, z), Blocks.STONE);
             }
         }
-        BlockPos interiorMin = context.absolutePos(new BlockPos(minX + 1, wallBottomY, minZ + 1));
-        BlockPos interiorMax = context.absolutePos(new BlockPos(maxX, roofY, maxZ));
-        return new AABB(interiorMin.getX(), interiorMin.getY(), interiorMin.getZ(),
-                interiorMax.getX(), interiorMax.getY(), interiorMax.getZ());
+        BlockPos first = context.absolutePos(new BlockPos(minX + 1, wallBottomY, minZ + 1));
+        BlockPos last = context.absolutePos(new BlockPos(maxX - 1, wallTopY, maxZ - 1));
+        return new AABB(first).minmax(new AABB(last));
     }
 
     static <T extends Entity> List<T> entitiesInside(net.minecraft.gametest.framework.GameTestHelper context,

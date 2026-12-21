@@ -222,7 +222,8 @@ public final class LoopGameTests {
     private static CorpseEntity killCow(net.minecraft.gametest.framework.GameTestHelper context) {
         Cow cow = TestSupport.spawnMob(context, EntityType.COW, SITE);
         TestSupport.kill(context, cow, cow.damageSources().generic());
-        List<CorpseEntity> corpses = near(context, CorpseEntity.class);
+        List<CorpseEntity> corpses = context.getLevel().getEntitiesOfClass(CorpseEntity.class,
+                new AABB(context.absolutePos(SITE)), Entity::isAlive);
         context.assertTrue(corpses.size() == 1, "Cow death must leave exactly one corpse");
         return corpses.get(0);
     }

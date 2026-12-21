@@ -96,7 +96,7 @@ public final class CorpseGameTests {
         AABB interior = TestSupport.buildEnclosure(context, ENCLOSURE_CENTER);
         long startTime = context.getLevel().getGameTime();
         CorpseEntity corpse = killCow(context);
-        long expectedDeadline = startTime + 600L;
+        long expectedDeadline = startTime + 20L * Carrionwake.config().harvestSeconds;
         long originalDeadline = TestSupport.savedDeadline(corpse, context.getLevel());
         context.assertTrue(originalDeadline == expectedDeadline,
                 "Fresh corpse must save deadline " + expectedDeadline + ", got " + originalDeadline);
@@ -527,7 +527,7 @@ public final class CorpseGameTests {
         Cow cow = TestSupport.spawnMob(context, EntityType.COW, pos);
         TestSupport.kill(context, cow, cow.damageSources().generic());
         List<CorpseEntity> corpses = context.getLevel().getEntitiesOfClass(CorpseEntity.class,
-                new AABB(context.absolutePos(pos)).inflate(1.5), Entity::isAlive);
+                new AABB(context.absolutePos(pos)), Entity::isAlive);
         context.assertTrue(corpses.size() == 1, "Cow death must leave exactly one corpse");
         return corpses.get(0);
     }

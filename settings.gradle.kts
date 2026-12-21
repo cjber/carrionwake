@@ -6,8 +6,9 @@ pluginManagement {
         maven("https://maven.neoforged.net/releases/") { name = "NeoForged" }
         maven("https://maven.kikugie.dev/releases") { name = "KikuGie Releases" }
         maven("https://maven.kikugie.dev/snapshots") { name = "KikuGie Snapshots" }
-        mavenCentral()
+        // The portal hosts the gradle.plugin.* artifacts Central lacks, so it is asked first.
         gradlePluginPortal()
+        mavenCentral()
     }
 }
 

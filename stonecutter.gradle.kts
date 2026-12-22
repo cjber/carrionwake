@@ -8,12 +8,18 @@ plugins {
 
 stonecutter active "1.20.1" /* [SC] DO NOT EDIT */
 
-// Fabric Loader and Architectury are not on Maven Central; keep their floating lookups off it.
+// Gradle queries every repository for each module, so Maven Central's 429 breaks artifacts hosted
+// elsewhere. Route all project Central repositories, including Loom's exclusive LWJGL repository,
+// through the Google mirror, and keep Fabric, Architectury and loader lookups off it.
+val mirror = "https://maven-central.storage-download.googleapis.com/maven2/"
 allprojects {
     repositories.withType<MavenArtifactRepository>().configureEach {
-        if (url.host == "repo.maven.apache.org") content {
+        if (name == "MavenCentralLWJGL" || url.host == "repo.maven.apache.org") setUrl(mirror)
+        if (url.host == "maven-central.storage-download.googleapis.com") content {
             excludeGroup("net.fabricmc")
             excludeGroup("dev.architectury")
+            excludeGroup("net.neoforged")
+            excludeGroup("net.minecraftforge")
         }
     }
 }

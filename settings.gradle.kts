@@ -8,7 +8,7 @@ pluginManagement {
         maven("https://maven.kikugie.dev/snapshots") { name = "KikuGie Snapshots" }
         // The portal hosts the gradle.plugin.* artifacts Central lacks, so it is asked first.
         gradlePluginPortal()
-        mavenCentral()
+        maven("https://maven-central.storage-download.googleapis.com/maven2/") { name = "MavenCentralMirror" }
     }
 }
 

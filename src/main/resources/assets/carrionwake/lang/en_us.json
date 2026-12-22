@@ -3,6 +3,7 @@
   "entity.carrionwake.feral_zombie": "Feral Zombie",
   "entity.carrionwake.feral": "Feral %s",
   "message.carrionwake.countdown": "Rises in %ss",
+  "message.carrionwake.decay": "Decays in %ss",
   "advancements.carrionwake.root.title": "Carrionwake",
   "advancements.carrionwake.root.description": "Deal with a fallen animal.",
   "advancements.carrionwake.still_fresh.title": "Still Fresh",

@@ -59,6 +59,12 @@ class CarrionRulesTest {
     }
 
     @Test
+    void countdownMessageDependsOnDifficulty() {
+        assertEquals("message.carrionwake.countdown", CarrionRules.countdownMessageKey(false));
+        assertEquals("message.carrionwake.decay", CarrionRules.countdownMessageKey(true));
+    }
+
+    @Test
     void warningParticlesRunNearExpiry() {
         assertFalse(CarrionRules.shouldEmitWarningParticles(201));
         assertTrue(CarrionRules.shouldEmitWarningParticles(200));

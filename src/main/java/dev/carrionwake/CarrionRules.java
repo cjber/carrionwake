@@ -29,6 +29,10 @@ public final class CarrionRules {
         return (int) Math.max(0L, (ticksRemaining + 19L) / 20L);
     }
 
+    public static String countdownMessageKey(boolean peaceful) {
+        return peaceful ? "message.carrionwake.decay" : "message.carrionwake.countdown";
+    }
+
     public static int clampInt(int value, int min, int max) {
         return Math.max(min, Math.min(max, value));
     }

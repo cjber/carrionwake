@@ -433,7 +433,8 @@ public final class CorpseEntity extends Entity {
             return Component.translatable("message.carrionwake.salted");
         }
         long remaining = deadline - level().getGameTime();
-        return Component.translatable("message.carrionwake.countdown", CarrionRules.secondsLeft(remaining));
+        String key = CarrionRules.countdownMessageKey(level().getDifficulty() == Difficulty.PEACEFUL);
+        return Component.translatable(key, CarrionRules.secondsLeft(remaining));
     }
 
     private boolean inLava(LevelAccessor world) {

@@ -490,8 +490,10 @@ public final class CorpseGameTests {
         player.setYRot((float) (net.minecraft.util.Mth.atan2(dz, dx) * 180.0F / (float) Math.PI) - 90.0F);
         player.setYHeadRot(player.getYRot());
         Component hint = corpse.countdownHint(player);
+        String expected = corpse.level().getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL
+                ? "message.carrionwake.decay" : "message.carrionwake.countdown";
         context.assertTrue(hint != null && hint.getContents() instanceof TranslatableContents content
-                        && content.getKey().equals("message.carrionwake.countdown")
+                        && content.getKey().equals(expected)
                         && content.getArgs()[0] instanceof Integer seconds && seconds >= 29 && seconds <= 30,
                 "A player aiming at a fresh corpse must read about 30 seconds left, got " + hint);
         player.setYRot(player.getYRot() + 90.0F);

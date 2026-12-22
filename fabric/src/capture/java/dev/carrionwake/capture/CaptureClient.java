@@ -1,5 +1,6 @@
 package dev.carrionwake.capture;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import dev.carrionwake.CorpseEntity;
 import dev.carrionwake.FeralEntity;
 import java.io.File;
@@ -10,6 +11,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.client.tutorial.TutorialSteps;
@@ -55,6 +57,8 @@ public final class CaptureClient implements ClientModInitializer {
     private enum Trigger {
         /** Photograph the scene as it settled. */
         NONE,
+        /** Stop the world's ticks on a frame that shows a sculk soul, so the soul is in the picture. */
+        SOUL,
         /** Right-click every corpse in reach as the player would. */
         HARVEST,
         /**
@@ -76,7 +80,7 @@ public final class CaptureClient implements ClientModInitializer {
     private static final List<Shot> SHOTS = List.of(
             new Shot("feral-zombie", true, 100, Trigger.WALK, 0),
             new Shot("feral-outbreak", false, 100, Trigger.NONE, 10),
-            new Shot("blighted-corpse", true, 60, Trigger.NONE, 20),
+            new Shot("blighted-corpse", true, 60, Trigger.SOUL, 10),
             new Shot("countdown-hint", true, 100, Trigger.NONE, 30),
             new Shot("harvest-loot", true, 100, Trigger.HARVEST, 60),
             new Shot("grave-salt", true, 100, Trigger.NONE, 30),
@@ -96,6 +100,7 @@ public final class CaptureClient implements ClientModInitializer {
     private static boolean walkArmed;
     private static Vec3 risenAt;
     private static boolean lootArmed;
+    private static boolean soulHeld;
     private static File pendingFile;
     private static String pendingName;
     private static int screenshotTicks;
@@ -189,7 +194,10 @@ public final class CaptureClient implements ClientModInitializer {
                 client.options.hideGui = !shot.showHud();
                 client.options.tutorialStep = TutorialSteps.NONE;
                 client.getTutorial().setStep(TutorialSteps.NONE);
+                // Minimal particles, if saved in the run's options, would drop every sculk soul.
+                client.options.particles().set(ParticleStatus.ALL);
                 client.options.fov().set(shot.trigger() == Trigger.WALK ? WALK_FOV : DEFAULT_FOV);
+                command(server, "tick unfreeze");
                 run(server, "reset");
                 run(server, shot.name());
                 nextStage();
@@ -216,6 +224,20 @@ public final class CaptureClient implements ClientModInitializer {
                 if (walkArmed || lootArmed) {
                     return;
                 }
+                if (shot.trigger() == Trigger.SOUL && !soulHeld) {
+                    // Freeze, let the frame draw and look at it; with no soul showing, let the world run on.
+                    if (ticks % 8 == 1) {
+                        command(server, "tick freeze");
+                    } else if (ticks % 8 == 5) {
+                        if (soulInView(client)) {
+                            soulHeld = true;
+                            ticks = 0;
+                        } else {
+                            command(server, "tick unfreeze");
+                        }
+                    }
+                    return;
+                }
                 if (pendingFile == null) {
                     if (ticks < shot.captureTicks()) {
                         return;
@@ -227,6 +249,7 @@ public final class CaptureClient implements ClientModInitializer {
             case 3 -> {
                 if (screenshotReady()) {
                     shotIndex++;
+                    soulHeld = false;
                     nextStage();
                     stage = 0;
                 }
@@ -242,9 +265,35 @@ public final class CaptureClient implements ClientModInitializer {
     }
 
     private static void run(IntegratedServer server, String function) {
+        command(server, "function carrionwake_capture:" + function);
+    }
+
+    private static void command(IntegratedServer server, String command) {
         server.executeBlocking(() -> server.getCommands().performPrefixedCommand(
-                server.createCommandSourceStack().withPermission(4).withSuppressedOutput(),
-                "function carrionwake_capture:" + function));
+                server.createCommandSourceStack().withPermission(4).withSuppressedOutput(), command));
+    }
+
+    /**
+     * Whether the frame shows the bright cyan of a sculk soul. Most souls drift inside or behind the lying animal,
+     * and the drawn pixels are the one test of what the picture will show. Nothing else in the scene has the colour.
+     */
+    private static boolean soulInView(Minecraft client) {
+        try (NativeImage frame = Screenshot.takeScreenshot(client.getMainRenderTarget())) {
+            int cyan = 0;
+            for (int x = 0; x < frame.getWidth(); x++) {
+                for (int y = 0; y < frame.getHeight(); y++) {
+                    int abgr = frame.getPixelRGBA(x, y);
+                    int red = abgr & 0xff;
+                    int green = abgr >> 8 & 0xff;
+                    int blue = abgr >> 16 & 0xff;
+                    if (green > 150 && blue > 150 && green - red > 100) {
+                        cyan++;
+                    }
+                }
+            }
+            // About the lit face of one soul, so a sliver peeking past a leg does not count.
+            return cyan >= 120;
+        }
     }
 
     /** A spectator cannot touch a corpse, so the camera turns into a player for the clicks. */

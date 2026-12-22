@@ -1,5 +1,3 @@
-sources:
-  - github: cjber/carrionwake
 keys:
   - id: curseforge-token
     service: curseforge

@@ -489,13 +489,22 @@ public final class CorpseGameTests {
         player.setXRot((float) (-(net.minecraft.util.Mth.atan2(dy, horizontal) * 180.0F / (float) Math.PI)));
         player.setYRot((float) (net.minecraft.util.Mth.atan2(dz, dx) * 180.0F / (float) Math.PI) - 90.0F);
         player.setYHeadRot(player.getYRot());
-        Component hint = corpse.countdownHint(player);
-        String expected = corpse.level().getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL
-                ? "message.carrionwake.decay" : "message.carrionwake.countdown";
-        context.assertTrue(hint != null && hint.getContents() instanceof TranslatableContents content
-                        && content.getKey().equals(expected)
-                        && content.getArgs()[0] instanceof Integer seconds && seconds >= 29 && seconds <= 30,
-                "A player aiming at a fresh corpse must read about 30 seconds left, got " + hint);
+        var server = context.getLevel().getServer();
+        Difficulty initial = context.getLevel().getDifficulty();
+        try {
+            for (Difficulty difficulty : List.of(Difficulty.NORMAL, Difficulty.PEACEFUL)) {
+                server.setDifficulty(difficulty, true);
+                Component hint = corpse.countdownHint(player);
+                String expected = difficulty == Difficulty.PEACEFUL
+                        ? "message.carrionwake.decay" : "message.carrionwake.countdown";
+                context.assertTrue(hint != null && hint.getContents() instanceof TranslatableContents content
+                                && content.getKey().equals(expected)
+                                && content.getArgs()[0] instanceof Integer seconds && seconds >= 29 && seconds <= 30,
+                        "Expected " + expected + " with about 30 seconds left, got " + hint);
+            }
+        } finally {
+            server.setDifficulty(initial, true);
+        }
         player.setYRot(player.getYRot() + 90.0F);
         player.setYHeadRot(player.getYRot());
         context.assertTrue(corpse.countdownHint(player) == null, "A player facing away must see no countdown");

@@ -7,3 +7,19 @@ keys:
       - github: CURSEFORGE_TOKEN
     expires: unknown
     limit: unknown
+  - id: curseforge-core-api-key
+    service: curseforge
+    group: carrionwake
+    owner: cjber
+    locations:
+      - github: CURSEFORGE_CORE_API_KEY
+    expires: unknown
+    limit: unknown
+  - id: modrinth-token
+    service: modrinth
+    group: carrionwake
+    owner: cjber
+    locations:
+      - github: MODRINTH_TOKEN
+    expires: unknown
+    limit: unknown

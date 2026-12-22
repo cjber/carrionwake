@@ -25,6 +25,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Fixed
 
+- The Bone Broth and Grave Salt recipes now appear in the recipe book once you pick up Carrion Marrow.
 - Cooked drops land beside the fire when a nearby block is clear, so you can collect them before they burn.
 - A corpse floating in water lies still, partly under the surface, instead of bobbing and splashing without end.
 - On Peaceful, the action bar shows how long until a corpse decays.

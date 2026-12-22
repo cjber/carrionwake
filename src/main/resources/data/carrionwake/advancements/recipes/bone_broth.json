@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_carrion_marrow": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "carrionwake:carrion_marrow"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_carrion_marrow"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "carrionwake:bone_broth"
+    ]
+  }
+}

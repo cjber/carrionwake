@@ -29,6 +29,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - Cooked drops land beside the fire when a nearby block is clear, so you can collect them before they burn.
 - A corpse floating in water lies still, partly under the surface, instead of bobbing and splashing without end.
 - On Peaceful, the action bar shows how long until a corpse decays.
+- Using Grave Salt on a body that is already salted leaves it in place instead of collecting its loot.
 
 ## [1.2.0] - 2026-12-17
 

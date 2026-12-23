@@ -130,6 +130,12 @@ public final class LoopGameTests {
         context.assertTrue(!reloaded.isRemoved() && zombies.isEmpty(),
                 "A salted corpse must not rise after its deadline: " + TestSupport.describeEntities(zombies));
 
+        TestSupport.interact(reloaded, player, InteractionHand.MAIN_HAND);
+        context.assertTrue(!reloaded.isRemoved() && TestSupport.countInside(context, interior, Items.BEEF) == 0,
+                "Grave salt on a salted corpse must leave it in place");
+        context.assertTrue(player.getItemInHand(InteractionHand.MAIN_HAND).getCount() == 1,
+                "Grave salt on a salted corpse must use no salt");
+
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         TestSupport.interact(reloaded, player, InteractionHand.MAIN_HAND);
         context.assertTrue(reloaded.isRemoved() && TestSupport.countInside(context, interior, Items.BEEF) > 0,

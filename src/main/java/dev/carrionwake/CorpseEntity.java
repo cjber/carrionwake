@@ -326,10 +326,13 @@ public final class CorpseEntity extends Entity {
         if (level() instanceof ServerLevel world) {
             ServerPlayer serverPlayer = player instanceof ServerPlayer ? (ServerPlayer) player : null;
             ItemStack held = player.getItemInHand(hand);
-            if (!salted && held.is(Carrionwake.GRAVE_SALT)) {
-                salt(world, serverPlayer);
-                if (!player.getAbilities().instabuild) {
-                    held.shrink(1);
+            if (held.is(Carrionwake.GRAVE_SALT)) {
+                // Salt never collects, so a repeated click leaves a salted body where it is.
+                if (!salted) {
+                    salt(world, serverPlayer);
+                    if (!player.getAbilities().instabuild) {
+                        held.shrink(1);
+                    }
                 }
             } else if (!salted && world.getGameTime() >= deadline) {
                 rise(world, serverPlayer);

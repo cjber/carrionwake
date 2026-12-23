@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "989e6202365688bd1a81bf7942990bb9143446c463e9029037d88014b5a0f384",
+  "input_digest": "3336a2cd1106904fb87184f10fc9eca75a4c336381956c3b45503b25832d129d",
   "digest_scheme": 3,
-  "source_commit": "83a1c8dea5e70cfedceb70cee9ac69f984f827e0",
+  "source_commit": "925c2c2f51110d5a7e1a7e8d01ab124d66223b9d",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/carrionwake/actions/runs/51154002403",
-    "finished_at": "2026-12-22T20:00:03Z"
+    "where": "https://github.com/cjber/carrionwake/actions/runs/51454955321",
+    "finished_at": "2026-12-23T22:47:14Z"
   },
   "review": {
     "reviewer": "model:claude-sonnet-5-6",
-    "reviewed_at": "2026-12-22T20:12:16Z",
+    "reviewed_at": "2026-12-23T22:49:07Z",
     "coverage": {
       "verdict": "pass",
-      "note": "the CI gallery matches the shot list in scripts/capture.sh; only recipe unlock data changed in this branch"
+      "note": "the CI gallery matches the shot list in scripts/capture.sh and covers the README features; the change is a corpse interaction rule with no new visual"
     }
   },
   "images": [
     {
       "path": "docs/screenshots/blighted-corpse.png",
       "kind": "capture",
-      "sha256": "bcf3b3e66366512072868f0501dac75ff5bf7b96505a97b08da0848ba8018e59",
+      "sha256": "c0ec1d041bbf26cfdb0029aa9f1128c9d593014307dcceb4f91ed0862392b9a3",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -32,12 +32,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "In-game capture of blighted corpse; subject clear, framed and readable"
+      "note": "feral wolf, sheep corpse, sculk soul and countdown all readable"
     },
     {
       "path": "docs/screenshots/burning-corpse.png",
       "kind": "capture",
-      "sha256": "3e1906b4d67a7c2d014f8da62d84fa1aab0516b1ff0450dab4ad08e92a1c139b",
+      "sha256": "7cb0f6f172626613c36a04e469c6137db2dd1773d1291b0359d9762b1e07d807",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -48,12 +48,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "In-game capture of burning corpse; subject clear, framed and readable"
+      "note": "pig corpse in flames with cooked porkchop beside it"
     },
     {
       "path": "docs/screenshots/config-in-use.png",
       "kind": "capture",
-      "sha256": "632320058e2b48e2c6d30f0357fe0a6f2c56df00c20ad54d0952781b53cce140",
+      "sha256": "f3c843b782402530901cb579538906aa46b173c1dedacea1b5db55862cba5e73",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -64,12 +64,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "In-game capture of config in use; subject clear, framed and readable"
+      "note": "collared wolf corpse beside a village house"
     },
     {
       "path": "docs/screenshots/countdown-hint.png",
       "kind": "capture",
-      "sha256": "1c123173b2af375ea0b81b958608ab0bdab0142c8e675b854ab79a15e20e15ce",
+      "sha256": "bbb43c121115b56f992a966f5112b715825e1aa8587de8e3e22a52a1fd2ade5f",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -80,12 +80,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "In-game capture of countdown hint; subject clear, framed and readable"
+      "note": "pig corpse under crosshair with the countdown message"
     },
     {
       "path": "docs/screenshots/feral-outbreak.png",
       "kind": "capture",
-      "sha256": "b7d4c213bfb89b753cd79a4faaba58e04b82beb3d79433dd51e44a58f9e695a0",
+      "sha256": "78f18b4aa42110bee86a6b69ed0348d95a4fec1e4cd9644ff79e98fd0932f1f7",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -96,12 +96,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "In-game capture of feral outbreak; subject clear, framed and readable"
+      "note": "lead scene: feral mooshroom and horse over a sheep corpse at sunset"
     },
     {
       "path": "docs/screenshots/feral-zombie.png",
       "kind": "capture",
-      "sha256": "8ac1912bf5e701c8346e9aa3ec77ab942590475b639b59c5c6c70cc5da8a6925",
+      "sha256": "32250c909fc5cbf269779d9dd85c4a203b34b9228eb415603ff9b7da24a080f9",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -112,12 +112,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "In-game capture of feral zombie; subject clear, framed and readable"
+      "note": "ferals on a hilltop at sunset past a cow corpse"
     },
     {
       "path": "docs/screenshots/ferals-farm.png",
       "kind": "capture",
-      "sha256": "0bce3048e570bc643ae9b0a74a9fd2900d27caac4a659ff9e65a56475eb941de",
+      "sha256": "9ce6f69aff2d5283ae0ff329468e726549db82a844fb545cee753efb1f173773",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -128,12 +128,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "In-game capture of ferals farm; subject clear, framed and readable"
+      "note": "six labelled ferals closing on a pen past a killed cow"
     },
     {
       "path": "docs/screenshots/ferals-mounts.png",
       "kind": "capture",
-      "sha256": "d1d9542a554644df04103d2768ca2664ea2011f0301d302eaff4a5738fb21e00",
+      "sha256": "68f6ec8193fb5159bce602bfb0b95f8d9fbcd38dc24889cd8c48b80a6d9cb1dc",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -144,12 +144,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "In-game capture of ferals mounts; subject clear, framed and readable"
+      "note": "six labelled mount ferals in a trampled wheat field with a downed horse"
     },
     {
       "path": "docs/screenshots/ferals-wild.png",
       "kind": "capture",
-      "sha256": "403cb17703f66add2ca11eb990265a245a848e7518acf7bff1c251c2079ac602",
+      "sha256": "b49f9dadd1b76e4dabb8c168e9a5404e3e78081d533f42f19e9c3589f2aada4b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -160,12 +160,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "In-game capture of ferals wild; subject clear, framed and readable"
+      "note": "seven labelled wild ferals around a dead fox at dusk"
     },
     {
       "path": "docs/screenshots/floating-corpse.png",
       "kind": "capture",
-      "sha256": "df2a47b2a567925ac8e2628f7b10194a1f5e97effdaaf74730ec348f9994541b",
+      "sha256": "f39a7d69d2b55cf47836170b46b17532f32736367f24af924a9e7d75e6c4dec9",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -176,12 +176,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "In-game capture of floating corpse; subject clear, framed and readable"
+      "note": "brown horse corpse floating on its side in a pond"
     },
     {
       "path": "docs/screenshots/grave-salt.png",
       "kind": "capture",
-      "sha256": "c50f7fa84b11b3c44dbe93423fba9f5cc1b648d05c69d9503a0c8f6bf48cfdd4",
+      "sha256": "1683026be99c2c19d41bf056af4decccbed1c69d59762bdb23b8f34c84af89e5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -192,12 +192,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "In-game capture of grave salt; subject clear, framed and readable"
+      "note": "salted cow corpse with Grave Salt in hand and the salted message"
     },
     {
       "path": "docs/screenshots/harvest-loot.png",
       "kind": "capture",
-      "sha256": "8f12d3df383297d64802ca56c9e4c5e97dfc7eb5811d7b37ce811395477f6ffd",
+      "sha256": "72dc91d1cf92d78af65425cbc7bfa8f3376b95acd2b2241815281f0649af06eb",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -208,12 +208,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "In-game capture of harvest loot; subject clear, framed and readable"
+      "note": "mutton and wool before a sheep corpse with the Still Fresh toast"
     },
     {
       "path": "docs/screenshots/marrow-and-broth.png",
       "kind": "capture",
-      "sha256": "5cdaf4d62c53acce5afbcd61612fe76e2c709fa4dba7582f45031f0b2dea81d8",
+      "sha256": "c9f08716f358fdb37c9c7c865be5f5f610ab48445f93a8ad2a4259a05020c667",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -224,7 +224,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "In-game capture of marrow and broth; subject clear, framed and readable"
+      "note": "the three items in frames between torches"
     },
     {
       "path": "media/icon-400.png",
@@ -233,7 +233,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "Pixel art icon, clean silhouette on a plain background"
+      "note": "isometric voxel feral cow head on a plain background, sharp at small size"
     }
   ]
 }

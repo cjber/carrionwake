@@ -27,6 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: main
           persist-credentials: false
       - uses: cjber/forever-core/.github/actions/store-drift@9380389a2d2082f75f50c45fa3cb6d810a7acfb2 # main
         with:

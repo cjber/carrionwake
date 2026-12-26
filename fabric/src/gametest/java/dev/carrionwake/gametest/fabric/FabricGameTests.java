@@ -108,6 +108,15 @@ public final class FabricGameTests {
     }
 
     //? if >=1.21.11 {
+    /*@net.fabricmc.fabric.api.gametest.v1.GameTest(maxTicks = 100, environment = "carrionwake_gametest:default")
+    *///?} else {
+    @net.minecraft.gametest.framework.GameTest(template = "fabric-gametest-api-v1:empty", timeoutTicks = 100)
+    //?}
+    public void camelsLeaveABodyUnlessSaddled(GameTestHelper context) {
+        corpse.camelsLeaveABodyUnlessSaddled(context);
+    }
+
+    //? if >=1.21.11 {
     /*@net.fabricmc.fabric.api.gametest.v1.GameTest(maxTicks = 60, environment = "carrionwake_gametest:config_window")
     *///?} else {
     @net.minecraft.gametest.framework.GameTest(template = "fabric-gametest-api-v1:empty", timeoutTicks = 60, batch = "config_window")
@@ -216,9 +225,9 @@ public final class FabricGameTests {
     }
 
     //? if >=1.21.11 {
-    /*@net.fabricmc.fabric.api.gametest.v1.GameTest(maxTicks = 80, environment = "carrionwake_gametest:hunting_pets")
+    /*@net.fabricmc.fabric.api.gametest.v1.GameTest(maxTicks = 200, environment = "carrionwake_gametest:hunting_pets")
     *///?} else {
-    @net.minecraft.gametest.framework.GameTest(template = "fabric-gametest-api-v1:empty", timeoutTicks = 80, batch = "hunting_pets")
+    @net.minecraft.gametest.framework.GameTest(template = "fabric-gametest-api-v1:empty", timeoutTicks = 200, batch = "hunting_pets")
     //?}
     public void feralsLeaveTamedPetsAlone(GameTestHelper context) {
         loop.feralsLeaveTamedPetsAlone(context);

@@ -17,6 +17,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
@@ -48,9 +49,19 @@ public final class LoopGameTests {
         Wolf wolf = TestSupport.spawnMob(context, EntityType.WOLF, SITE.east(2));
         TestSupport.setTamed(wolf, true);
         TestSupport.setWolfOwner(wolf, TestSupport.mockSurvivalPlayer(context));
+        BlockPos camelSpot = SITE.west(1).north(1);
+        Camel saddledCamel = TestSupport.spawnMob(context, EntityType.CAMEL, camelSpot);
+        saddledCamel.setBaby(false);
+        TestSupport.saddleHorse(saddledCamel);
         context.runAfterDelay(70, () -> {
             context.assertTrue(feral.getTarget() != wolf, "A feral must leave a tamed wolf alone");
-            context.succeed();
+            context.assertTrue(feral.getTarget() != saddledCamel,
+                    "A feral must leave a saddled camel alone");
+            saddledCamel.discard();
+            Camel camel = TestSupport.spawnMob(context, EntityType.CAMEL, camelSpot);
+            camel.setBaby(false);
+            context.succeedWhen(() ->
+                    context.assertTrue(feral.getTarget() == camel, "A feral must hunt an unsaddled camel"));
         });
     }
 

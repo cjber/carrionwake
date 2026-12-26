@@ -25,6 +25,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Fixed
 
+- Camels leave a body, rise and are hunted on default settings. A saddled camel counts as a tamed pet.
 - The Bone Broth and Grave Salt recipes now appear in the recipe book once you pick up Carrion Marrow.
 - Cooked drops land beside the fire when a nearby block is clear, so you can collect them before they burn.
 - A corpse floating in water lies still, partly under the surface, instead of bobbing and splashing without end.

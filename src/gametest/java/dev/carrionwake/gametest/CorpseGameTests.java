@@ -294,6 +294,34 @@ public final class CorpseGameTests {
         context.succeed();
     }
 
+    public void camelsLeaveABodyUnlessSaddled(net.minecraft.gametest.framework.GameTestHelper context) {
+        Carrionwake.resetConfig();
+        AABB interior = TestSupport.buildEnclosure(context, ENCLOSURE_CENTER);
+        var saddled = TestSupport.spawnMob(context, EntityType.CAMEL, ENCLOSURE_CENTER);
+        saddled.setBaby(false);
+        TestSupport.saddleHorse(saddled);
+        TestSupport.kill(context, saddled, saddled.damageSources().generic());
+        List<CorpseEntity> saddledCorpses = TestSupport.entitiesInside(context, interior, CorpseEntity.class);
+        context.assertTrue(saddledCorpses.isEmpty(),
+                "A saddled camel must leave no corpse: " + TestSupport.describeEntities(saddledCorpses));
+        context.assertTrue(TestSupport.countInside(context, interior, Items.SADDLE) > 0,
+                "A saddled camel must still drop its saddle");
+        TestSupport.entitiesInside(context, interior, ItemEntity.class).forEach(Entity::discard);
+
+        var camel = TestSupport.spawnMob(context, EntityType.CAMEL, ENCLOSURE_CENTER);
+        camel.setBaby(false);
+        TestSupport.kill(context, camel, camel.damageSources().generic());
+        List<CorpseEntity> corpses = TestSupport.entitiesInside(context, interior, CorpseEntity.class);
+        context.assertTrue(corpses.size() == 1,
+                "An unsaddled camel must leave one corpse, found " + TestSupport.describeEntities(corpses));
+        expire(corpses.get(0), context);
+        List<FeralEntity> ferals = TestSupport.entitiesInside(context, interior, FeralEntity.class);
+        context.assertTrue(ferals.size() == 1 && ferals.get(0).species() == EntityType.CAMEL,
+                "An unsaddled camel must rise as one feral camel, found "
+                        + TestSupport.describeEntities(ferals));
+        context.succeed();
+    }
+
     public void configControlsWindowAndFeralSpeed(net.minecraft.gametest.framework.GameTestHelper context) {
         Carrionwake.resetConfig();
         CarrionConfig config = CarrionConfig.defaults();

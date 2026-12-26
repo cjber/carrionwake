@@ -35,6 +35,7 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
@@ -150,6 +151,11 @@ public final class CorpseEntity extends Entity {
     static boolean isTamed(LivingEntity animal) {
         if (animal instanceof TamableAnimal tameable) {
             return tameable.isTame();
+        }
+        // Camel overrides AbstractHorse.isTamed to always return true, but a camel has no owner;
+        // only a saddle shows it is a player's pet.
+        if (animal instanceof Camel camel) {
+            return camel.isSaddled();
         }
         if (animal instanceof AbstractHorse horse) {
             return horse.isTamed();

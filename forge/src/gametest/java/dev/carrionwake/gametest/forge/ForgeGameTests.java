@@ -64,6 +64,11 @@ public final class ForgeGameTests {
         corpse.feralZombieHealthMatchesAnimalSize(context);
     }
 
+    @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100)
+    public void camelsLeaveABodyUnlessSaddled(GameTestHelper context) {
+        corpse.camelsLeaveABodyUnlessSaddled(context);
+    }
+
     @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 60, batch = "config_window")
     public void configControlsWindowAndFeralSpeed(GameTestHelper context) {
         corpse.configControlsWindowAndFeralSpeed(context);
@@ -124,7 +129,7 @@ public final class ForgeGameTests {
         loop.feralsHuntAnimalsThatLeaveCorpses(context);
     }
 
-    @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 80, batch = "hunting_pets")
+    @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 200, batch = "hunting_pets")
     public void feralsLeaveTamedPetsAlone(GameTestHelper context) {
         loop.feralsLeaveTamedPetsAlone(context);
     }

@@ -102,7 +102,7 @@ Here is one file after adding four settings to an existing 45-second harvest tim
 }
 ```
 
-If Carrionwake cannot parse the file, it uses defaults and leaves the file untouched. Fix the JSON and restart.
+If Carrionwake cannot parse the file, it uses defaults, leaves the file untouched and names it in the log. Fix the JSON and restart.
 
 - `harvestSeconds`: seconds before a body rises. Default 30, clamped to 1 to 600.
 - `blightedSeconds`: seconds before a body left by a feral's kill rises. Default 10, clamped to 1 to 600.

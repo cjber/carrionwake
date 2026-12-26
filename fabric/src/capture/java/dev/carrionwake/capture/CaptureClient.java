@@ -46,6 +46,8 @@ public final class CaptureClient implements ClientModInitializer {
     private static final String LEADER = "Feral Cow";
     /** How far the leader walks from where it rose before the picture is taken. */
     private static final double STRIDE = 4.4;
+    /** How far the leader's body extends from its centre, head and swinging legs included. */
+    private static final double LEADER_REACH = 1.3;
     private static final int WALK_FOV = 64;
     private static final int DEFAULT_FOV = 70;
     private static final double REACH = 3.0;
@@ -68,7 +70,8 @@ public final class CaptureClient implements ClientModInitializer {
         START,
         /**
          * Wait for the leader to rise, send the risen at the villager, run the shot's _cue function and
-         * photograph the leader once it has walked a set distance and the whole pack is on the ground.
+         * photograph the leader once it has walked a set distance, all of it is in the picture and the whole
+         * pack is on the ground.
          */
         WALK
     }
@@ -330,12 +333,23 @@ public final class CaptureClient implements ClientModInitializer {
                 sendAtVillager(client.getSingleplayerServer());
                 run(client.getSingleplayerServer(), shot + "_cue");
             }
-            if (horizontalLength(at.subtract(risenAt)) >= STRIDE && packGrounded(context, client)) {
+            if (horizontalLength(at.subtract(risenAt)) >= STRIDE && inPicture(context, at)
+                    && packGrounded(context, client)) {
                 walkArmed = false;
                 beginScreenshot(client, shot + ".png");
             }
             return;
         }
+    }
+
+    /** Whether the leader is clear of the picture's sides. Its path can swing close to the camera, where it fills more. */
+    private static boolean inPicture(WorldRenderContext context, Vec3 at) {
+        Vec3 toLeader = at.subtract(context.camera().getPosition());
+        Vec3 look = Vec3.directionFromRotation(0, context.camera().getYRot());
+        double ahead = toLeader.dot(look);
+        double aside = Math.abs(toLeader.x * look.z - toLeader.z * look.x);
+        double halfWidth = Math.tan(Math.toRadians(WALK_FOV / 2.0)) * 16 / 9;
+        return aside + LEADER_REACH <= (ahead - LEADER_REACH) * halfWidth;
     }
 
     /** Whether every feral in view stands on the ground, so none is caught mid-hop above its shadow. */

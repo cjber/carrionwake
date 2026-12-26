@@ -89,6 +89,23 @@ class ConfigLoaderTest {
     }
 
     @Test
+    void textInNumberFieldFallsBackToDefaults(@TempDir Path dir) throws IOException {
+        Path file = dir.resolve(ConfigLoader.FILE_NAME);
+        String content = "{\"harvestSeconds\": 12, \"feralZombieSpeed\": \"fast\"}";
+        Files.writeString(file, content, StandardCharsets.UTF_8);
+        CarrionConfig loaded = ConfigLoader.loadOrCreate(file);
+        assertEquals(CarrionConfig.DEFAULT_HARVEST_SECONDS, loaded.harvestSeconds);
+        assertEquals(CarrionConfig.DEFAULT_FERAL_ZOMBIE_SPEED, loaded.feralZombieSpeed);
+        assertEquals(content, Files.readString(file, StandardCharsets.UTF_8));
+
+        String valid = "{\"harvestSeconds\": 12, \"feralZombieSpeed\": 0.45}";
+        Files.writeString(file, valid, StandardCharsets.UTF_8);
+        CarrionConfig reloaded = ConfigLoader.loadOrCreate(file);
+        assertEquals(12, reloaded.harvestSeconds);
+        assertEquals(0.45, reloaded.feralZombieSpeed);
+    }
+
+    @Test
     void malformedConfigFallsBackToDefaults(@TempDir Path dir) throws IOException {
         Path file = dir.resolve(ConfigLoader.FILE_NAME);
         String content = "not json";

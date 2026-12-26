@@ -43,7 +43,10 @@ public final class LoopGameTests {
     }
 
     public void feralsLeaveTamedPetsAlone(net.minecraft.gametest.framework.GameTestHelper context) {
-        Carrionwake.resetConfig();
+        // With pets leaving bodies, only the pet rule itself keeps ferals off them.
+        CarrionConfig config = CarrionConfig.defaults();
+        config.tamedAnimalsLeaveCorpses = true;
+        Carrionwake.setConfig(config);
         floor(context);
         FeralEntity feral = spawnFeral(context, SITE);
         Wolf wolf = TestSupport.spawnMob(context, EntityType.WOLF, SITE.east(2));
@@ -60,8 +63,10 @@ public final class LoopGameTests {
             saddledCamel.discard();
             Camel camel = TestSupport.spawnMob(context, EntityType.CAMEL, camelSpot);
             camel.setBaby(false);
-            context.succeedWhen(() ->
-                    context.assertTrue(feral.getTarget() == camel, "A feral must hunt an unsaddled camel"));
+            context.succeedWhen(() -> {
+                context.assertTrue(feral.getTarget() == camel, "A feral must hunt an unsaddled camel");
+                Carrionwake.resetConfig();
+            });
         });
     }
 

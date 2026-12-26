@@ -155,7 +155,12 @@ public final class CorpseEntity extends Entity {
         // Camel overrides AbstractHorse.isTamed to always return true, but a camel has no owner;
         // only a saddle shows it is a player's pet.
         if (animal instanceof Camel camel) {
+            //? if >=1.21.11 {
+            /*// isSaddled is false for a dead camel, and this also runs as it dies.
+            return !camel.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.SADDLE).isEmpty();
+            *///?} else {
             return camel.isSaddled();
+            //?}
         }
         if (animal instanceof AbstractHorse horse) {
             return horse.isTamed();

@@ -72,7 +72,7 @@ A horse corpse floats on a pond.
 
 ## Pets and settings
 
-Tamed pets leave no body unless you turn that on. The server file `config/carrionwake.json` sets the harvest window, the blighted window, feral speed, whether ferals hunt, baby and pet bodies, the fire rule and the countdown. Four advancements track the loop: handling a body, harvesting one in time, letting one rise and salting one.
+Tamed pets, including saddled camels, leave no body unless you turn that on. The server file `config/carrionwake.json` sets the harvest window, the blighted window, feral speed, whether ferals hunt, baby and pet bodies, the fire rule and the countdown. Four advancements track the loop: handling a body, harvesting one in time, letting one rise and salting one.
 
 ![A wolf corpse with a red collar on the grass beside a house](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/config-in-use.png)
 

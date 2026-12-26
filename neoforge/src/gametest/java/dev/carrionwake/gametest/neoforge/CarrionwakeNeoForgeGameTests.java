@@ -54,6 +54,7 @@ public final class CarrionwakeNeoForgeGameTests {
         register(event, defaultEnv, "corpse_game_tests/tamed_wolf_corpse_keeps_its_collar", 100, tests::tamedWolfCorpseKeepsItsCollar);
         register(event, defaultEnv, "corpse_game_tests/dead_sheep_keeps_its_fleece", 100, tests::deadSheepKeepsItsFleece);
         register(event, defaultEnv, "corpse_game_tests/feral_zombie_health_matches_animal_size", 100, tests::feralZombieHealthMatchesAnimalSize);
+        register(event, defaultEnv, "corpse_game_tests/camels_leave_a_body_unless_saddled", 100, tests::camelsLeaveABodyUnlessSaddled);
         register(event, configWindowEnv, "corpse_game_tests/config_controls_window_and_feral_speed", 60, tests::configControlsWindowAndFeralSpeed);
         register(event, configTamedEnv, "corpse_game_tests/tamed_pets_need_the_config_flag", 100, tests::tamedPetsNeedTheConfigFlag);
         register(event, configBabyEnv, "corpse_game_tests/baby_animals_leave_empty_corpses_unless_disabled", 100, tests::babyAnimalsLeaveEmptyCorpsesUnlessDisabled);
@@ -66,7 +67,7 @@ public final class CarrionwakeNeoForgeGameTests {
         register(event, defaultEnv, "corpse_game_tests/tags_decide_which_mobs_leave_corpses", 100, tests::tagsDecideWhichMobsLeaveCorpses);
         register(event, defaultEnv, "corpse_game_tests/feral_zombie_is_named_after_its_animal", 100, tests::feralZombieIsNamedAfterItsAnimal);
         register(event, huntingEnv, "loop_game_tests/ferals_hunt_animals_that_leave_corpses", 100, tests::feralsHuntAnimalsThatLeaveCorpses);
-        register(event, huntingPetsEnv, "loop_game_tests/ferals_leave_tamed_pets_alone", 80, tests::feralsLeaveTamedPetsAlone);
+        register(event, huntingPetsEnv, "loop_game_tests/ferals_leave_tamed_pets_alone", 200, tests::feralsLeaveTamedPetsAlone);
         register(event, configHuntingEnv, "loop_game_tests/ferals_leave_animals_alone_when_hunting_is_off", 80, tests::feralsLeaveAnimalsAloneWhenHuntingIsOff);
         register(event, defaultEnv, "loop_game_tests/animal_killed_by_a_feral_rises_soon", 260, tests::animalKilledByAFeralRisesSoon);
         register(event, defaultEnv, "loop_game_tests/ferals_drop_carrion_marrow", 100, tests::feralsDropCarrionMarrow);

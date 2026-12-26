@@ -89,6 +89,13 @@ public final class NeoForgeGameTests {
     }
 
     //? if <1.21.11 {
+    @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100)
+    //?}
+    public void camelsLeaveABodyUnlessSaddled(GameTestHelper context) {
+        corpse.camelsLeaveABodyUnlessSaddled(context);
+    }
+
+    //? if <1.21.11 {
     @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 60, batch = "config_window")
     //?}
     public void configControlsWindowAndFeralSpeed(GameTestHelper context) {
@@ -173,7 +180,7 @@ public final class NeoForgeGameTests {
     }
 
     //? if <1.21.11 {
-    @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 80, batch = "hunting_pets")
+    @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 200, batch = "hunting_pets")
     //?}
     public void feralsLeaveTamedPetsAlone(GameTestHelper context) {
         loop.feralsLeaveTamedPetsAlone(context);

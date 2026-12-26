@@ -78,7 +78,7 @@ A horse corpse floats on a pond.
 
 ## Pets and settings
 
-Tamed pets leave no body unless `tamedAnimalsLeaveCorpses` is on. Four advancements track the loop: Carrionwake for handling a body, Still Fresh for harvesting one in time, Wake the Dead for letting one rise and Laid to Rest for salting one.
+Tamed pets, including saddled camels, leave no body unless `tamedAnimalsLeaveCorpses` is on. Four advancements track the loop: Carrionwake for handling a body, Still Fresh for harvesting one in time, Wake the Dead for letting one rise and Laid to Rest for salting one.
 
 ![A wolf corpse with a red collar on the grass beside a house](docs/screenshots/config-in-use.png)
 
@@ -109,7 +109,7 @@ If Carrionwake cannot parse the file, it uses defaults, leaves the file untouche
 - `feralsHuntAnimals`: whether ferals attack animals that leave bodies. Default true.
 - `feralZombieSpeed`: movement speed of a feral. Default 0.32, clamped to 0.1 to 0.6.
 - `babyAnimalsLeaveCorpses`: whether baby animals leave an empty body. Default true.
-- `tamedAnimalsLeaveCorpses`: whether tamed wolves, cats, parrots and horses leave a body. Default false.
+- `tamedAnimalsLeaveCorpses`: whether tamed pets (wolves, cats, parrots, horses and saddled camels) leave a body. Default false.
 - `fireCooksCorpses`: whether fire and lava deal with a body as described above. Default true.
 - `showCountdown`: whether the action bar shows the seconds left. Default true.
 

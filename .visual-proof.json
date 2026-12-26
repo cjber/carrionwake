@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "3336a2cd1106904fb87184f10fc9eca75a4c336381956c3b45503b25832d129d",
+  "input_digest": "4be23786a4520db76dec08774704fc2cca357684b14951061c2f85022599c5f9",
   "digest_scheme": 3,
-  "source_commit": "925c2c2f51110d5a7e1a7e8d01ab124d66223b9d",
+  "source_commit": "6772fdd9aa247e8cdd3022212994577406044bcf",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/carrionwake/actions/runs/51454955321",
-    "finished_at": "2026-12-23T22:47:14Z"
+    "where": "https://github.com/cjber/carrionwake/actions/runs/51958278439",
+    "finished_at": "2026-12-26T14:06:59Z"
   },
   "review": {
-    "reviewer": "model:claude-sonnet-5-6",
-    "reviewed_at": "2026-12-23T22:49:07Z",
+    "reviewer": "model:claude-opus-5-6",
+    "reviewed_at": "2026-12-26T14:11:40Z",
     "coverage": {
       "verdict": "pass",
-      "note": "the CI gallery matches the shot list in scripts/capture.sh and covers the README features; the change is a corpse interaction rule with no new visual"
+      "note": "the 13 captures cover the README features with no near-duplicates; the change adds no new visual"
     }
   },
   "images": [
     {
       "path": "docs/screenshots/blighted-corpse.png",
       "kind": "capture",
-      "sha256": "c0ec1d041bbf26cfdb0029aa9f1128c9d593014307dcceb4f91ed0862392b9a3",
+      "sha256": "b1c71a6f294670add1563f5c697821e662aeab071ee12381d1c986df43fa8a0c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -32,12 +32,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "feral wolf, sheep corpse, sculk soul and countdown all readable"
+      "note": "Feral Wolf over its sheep kill, sculk souls on the body, countdown readable"
     },
     {
       "path": "docs/screenshots/burning-corpse.png",
       "kind": "capture",
-      "sha256": "7cb0f6f172626613c36a04e469c6137db2dd1773d1291b0359d9762b1e07d807",
+      "sha256": "654757d4b50fc4573be0b4d3e2d23f69b81b93a0f2e7929da5d04493bbad682c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -48,12 +48,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "pig corpse in flames with cooked porkchop beside it"
+      "note": "pig corpse in flames, cooked porkchop from the other clear beside it"
     },
     {
       "path": "docs/screenshots/config-in-use.png",
       "kind": "capture",
-      "sha256": "f3c843b782402530901cb579538906aa46b173c1dedacea1b5db55862cba5e73",
+      "sha256": "e702dacb27fb1c385b28a933776ff1214073f307f84e0f8f3690591f87b695f4",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -64,12 +64,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "collared wolf corpse beside a village house"
+      "note": "collared wolf corpse whole in frame beside a village house"
     },
     {
       "path": "docs/screenshots/countdown-hint.png",
       "kind": "capture",
-      "sha256": "bbb43c121115b56f992a966f5112b715825e1aa8587de8e3e22a52a1fd2ade5f",
+      "sha256": "0828fdd2d0afb4c9b0c56845426e605b87477400d0854f718826a4c845ea9e51",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -80,12 +80,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "pig corpse under crosshair with the countdown message"
+      "note": "pig corpse under the crosshair with the countdown readable"
     },
     {
       "path": "docs/screenshots/feral-outbreak.png",
       "kind": "capture",
-      "sha256": "78f18b4aa42110bee86a6b69ed0348d95a4fec1e4cd9644ff79e98fd0932f1f7",
+      "sha256": "020ce068a79bca3de5243dce0bd0e3106a87b2502cd7ef912d79ef09f6c7e400",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -96,12 +96,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "lead scene: feral mooshroom and horse over a sheep corpse at sunset"
+      "note": "lead scene: Feral Mooshroom and Feral Horse over a sheep corpse between torches at sunset"
     },
     {
       "path": "docs/screenshots/feral-zombie.png",
       "kind": "capture",
-      "sha256": "32250c909fc5cbf269779d9dd85c4a203b34b9228eb415603ff9b7da24a080f9",
+      "sha256": "c1bfad8e654787aac46351775e7c0d205a2c2ee982241a6fee7b493a6e031ee4",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -112,12 +112,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "ferals on a hilltop at sunset past a cow corpse"
+      "note": "whole Feral Cow in frame leading the pack over a hilltop past a cow corpse"
     },
     {
       "path": "docs/screenshots/ferals-farm.png",
       "kind": "capture",
-      "sha256": "9ce6f69aff2d5283ae0ff329468e726549db82a844fb545cee753efb1f173773",
+      "sha256": "a9ca710127f1d107bc7011252038e030147fd0c3a14807681377da80a32d0730",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -128,12 +128,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "six labelled ferals closing on a pen past a killed cow"
+      "note": "six labelled farm ferals closing on the pen past a killed cow"
     },
     {
       "path": "docs/screenshots/ferals-mounts.png",
       "kind": "capture",
-      "sha256": "68f6ec8193fb5159bce602bfb0b95f8d9fbcd38dc24889cd8c48b80a6d9cb1dc",
+      "sha256": "08d8d04fba74a0a6ed83177b0426ba89b42dbd2175472cc405af55d9ef9cfda8",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -144,12 +144,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "six labelled mount ferals in a trampled wheat field with a downed horse"
+      "note": "six labelled mount ferals, camel included, in trampled wheat past a downed horse"
     },
     {
       "path": "docs/screenshots/ferals-wild.png",
       "kind": "capture",
-      "sha256": "b49f9dadd1b76e4dabb8c168e9a5404e3e78081d533f42f19e9c3589f2aada4b",
+      "sha256": "5929ac3079e9db55410ca4e0a3b0782a5338f7c2c8081321c45a284979bb1778",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -160,12 +160,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "seven labelled wild ferals around a dead fox at dusk"
+      "note": "seven labelled wild ferals around a dead fox in snowy spruce at dusk"
     },
     {
       "path": "docs/screenshots/floating-corpse.png",
       "kind": "capture",
-      "sha256": "f39a7d69d2b55cf47836170b46b17532f32736367f24af924a9e7d75e6c4dec9",
+      "sha256": "e77118debeb5a77b2e62087faa3dd163b6348a1cc04954c7aee06e303d823cae",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -176,12 +176,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "brown horse corpse floating on its side in a pond"
+      "note": "brown horse corpse whole in frame on the pond surface"
     },
     {
       "path": "docs/screenshots/grave-salt.png",
       "kind": "capture",
-      "sha256": "1683026be99c2c19d41bf056af4decccbed1c69d59762bdb23b8f34c84af89e5",
+      "sha256": "d0b20099ef4ce63419e772a7d0f379ce1eb18d5ed2a5d1cbe2d5b3a580ca5f09",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -192,12 +192,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "salted cow corpse with Grave Salt in hand and the salted message"
+      "note": "salted cow corpse, Grave Salt in hand, message readable"
     },
     {
       "path": "docs/screenshots/harvest-loot.png",
       "kind": "capture",
-      "sha256": "72dc91d1cf92d78af65425cbc7bfa8f3376b95acd2b2241815281f0649af06eb",
+      "sha256": "95501c04839caf4ad96609a4526995b711d242062c5162599856601892b74f36",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -208,12 +208,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "mutton and wool before a sheep corpse with the Still Fresh toast"
+      "note": "all wool and mutton drops visible before a sheep corpse, Still Fresh toast readable"
     },
     {
       "path": "docs/screenshots/marrow-and-broth.png",
       "kind": "capture",
-      "sha256": "c9f08716f358fdb37c9c7c865be5f5f610ab48445f93a8ad2a4259a05020c667",
+      "sha256": "400df5056006e79479929fbfdc1604cc4bf5b047d8ddc358d87fea69812745a3",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -224,7 +224,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "the three items in frames between torches"
+      "note": "the three items centred in frames between torches"
     },
     {
       "path": "media/icon-400.png",

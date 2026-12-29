@@ -10,7 +10,7 @@ A Feral Mooshroom and a Feral Horse stand over a sheep they killed at the edge o
 
 ## Install
 
-Download the Carrionwake jar for your Minecraft version and loader from [Modrinth](https://modrinth.com/mod/carrionwake) or [GitHub Releases](https://github.com/cjber/carrionwake/releases), and put it in the `mods` folder of both the client and the server. Singleplayer needs only the client folder. On Fabric, also install Fabric API for your Minecraft version and Fabric Loader 0.20.1 or newer. The Forge and NeoForge jars need only the loader.
+Download the Carrionwake jar for your Minecraft version and loader from [GitHub Releases](https://github.com/cjber/carrionwake/releases), and put it in the `mods` folder of both the client and the server. Singleplayer needs only the client folder. On Fabric, also install Fabric API for your Minecraft version and Fabric Loader 0.20.1 or newer. The Forge and NeoForge jars need only the loader.
 
 ## Harvest the body before it rises
 

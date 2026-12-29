@@ -32,7 +32,5 @@ jobs:
       - uses: cjber/forever-core/.github/actions/store-drift@43cf0d66f63aa35292afff1e6303926bc8f84d7e # main
         with:
           curseforge-api-key: ${{ secrets.CURSEFORGE_CORE_API_KEY }}
-          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
           github-token: ${{ github.token }}
           curseforge-project-id: ${{ vars.CURSEFORGE_PROJECT_ID }}
-          modrinth-project-id: ${{ vars.MODRINTH_PROJECT_ID }}

@@ -29,7 +29,7 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      - uses: cjber/forever-core/.github/actions/store-drift@9380389a2d2082f75f50c45fa3cb6d810a7acfb2 # main
+      - uses: cjber/forever-core/.github/actions/store-drift@43cf0d66f63aa35292afff1e6303926bc8f84d7e # main
         with:
           curseforge-api-key: ${{ secrets.CURSEFORGE_CORE_API_KEY }}
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}

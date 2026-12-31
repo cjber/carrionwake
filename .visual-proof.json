@@ -1,17 +1,17 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "6e673cd4d178db9386f1685e177f9d4eea2c90cb67d1913d8d1c2c6d64516911",
-  "digest_scheme": 3,
-  "source_commit": "49fd4356accaaf638aa8a5bbef18607526fa4a13",
+  "input_digest": "54321084086f835c64bbaf6217eee830d59ec7eda43ef5db9e22443d9f1bd2f4",
+  "digest_scheme": 4,
+  "source_commit": "8cacb27e677ed268f6c225d02745fb29c88ef6f6",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/carrionwake/actions/runs/51958280643",
-    "finished_at": "2026-12-26T14:07:06Z"
+    "where": "https://github.com/cjber/carrionwake/actions/runs/52926838889",
+    "finished_at": "2026-12-31T07:57:19Z"
   },
   "review": {
-    "reviewer": "model:claude-opus-5-6",
-    "reviewed_at": "2026-12-26T14:11:41Z",
+    "reviewer": "model:claude-sonnet-5-6",
+    "reviewed_at": "2026-12-31T07:58:37Z",
     "coverage": {
       "verdict": "pass",
       "note": "the 13 captures cover the README features with no near-duplicates; the change adds no new visual"
@@ -21,7 +21,7 @@
     {
       "path": "docs/screenshots/blighted-corpse.png",
       "kind": "capture",
-      "sha256": "d61b96e39703ef6f7398d0c64a4b4f17fcb529b7e20747896420757f689cd92b",
+      "sha256": "9479b8d5e83935a10ff0beafe5eb7a3228b55e462aef5813e0c75d861ff72e1c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/burning-corpse.png",
       "kind": "capture",
-      "sha256": "7864cc25dac7469614b9340eb88a95f4a8be039ad84e3c156338a43b8c4736c0",
+      "sha256": "b6586ab1677d71d7ff2275c45db7749ffc4816458c37fc56ffb2c4d910e033ff",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/config-in-use.png",
       "kind": "capture",
-      "sha256": "da324bdd86fd298b58672a27ebff71d652ce91a1645d436cc04115155b53d9fe",
+      "sha256": "0ea22cb8799265df147e880f4d9de2010832082f14cbaf4b42cb6fe38fc79529",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -69,7 +69,7 @@
     {
       "path": "docs/screenshots/countdown-hint.png",
       "kind": "capture",
-      "sha256": "ebb17e6883ce6881a3ac22ba137d638fc1d70164ee8c02ec9e6f97126913151d",
+      "sha256": "4a883f66bbb9e159a26cf84f2b73922ecd4a13e2ac8266e7bb7b68d39d74de1d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/feral-outbreak.png",
       "kind": "capture",
-      "sha256": "48d10b018326d4d0150f6eef562bee4fec76cb4e0f239e8f40417b79e37533a1",
+      "sha256": "a2d873b77b311055d3f26e7d0c38d50aa3c7f0c759ee3c40f08014c24332c451",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +101,7 @@
     {
       "path": "docs/screenshots/feral-zombie.png",
       "kind": "capture",
-      "sha256": "a796005f83d46c4cb681b40882f95449a0c40b5a4d12c731949372096dc3d71a",
+      "sha256": "a40834f886a6cd2d24601ac9817fefaff25191f98206438e0bb5a9d6ad35a095",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,7 +117,7 @@
     {
       "path": "docs/screenshots/ferals-farm.png",
       "kind": "capture",
-      "sha256": "0fbe72b712650ff4351659d5e2582e9462a47026056c0e90a3fd38dc9ad624a2",
+      "sha256": "7b2f106eb2b9e4a569e8bad518902d4500be7b1d633bffa92a3ef79cdf863f0f",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -133,7 +133,7 @@
     {
       "path": "docs/screenshots/ferals-mounts.png",
       "kind": "capture",
-      "sha256": "2077f05eb0f05a265f2dfaee9b00b42d90ffe40f7613197e4c89b5938d8e7036",
+      "sha256": "b8884774f14a242c23410378a0de175d959f222e07c35fbdddbb680f94c9dce8",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -149,7 +149,7 @@
     {
       "path": "docs/screenshots/ferals-wild.png",
       "kind": "capture",
-      "sha256": "7d6a9f8692af40fb4d3a74319c2f822c4b5aa05283c159717540714917e7f9aa",
+      "sha256": "4fa6c094ea8857f2e43618a15613be02c27eb6c7ad68a9f0c300a6ad7bad7480",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -165,7 +165,7 @@
     {
       "path": "docs/screenshots/floating-corpse.png",
       "kind": "capture",
-      "sha256": "b565762b8b1fe7cce5500913e5fdcb7e9ebc02eaf5d132953b5bbb2ce53cd8d5",
+      "sha256": "9b88fad7a508a8557b1b288eeb593e61630e5b539e819729e0c3e372b9d6e414",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -181,7 +181,7 @@
     {
       "path": "docs/screenshots/grave-salt.png",
       "kind": "capture",
-      "sha256": "94c5abb1ef5cdf2b6a2498d912d23eca73475413a44c4bd68b9f2aae2ea079d1",
+      "sha256": "2f84dca8732d954d7bde70930ef0decd755f048729ea52761e79005957f3c2c0",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -197,7 +197,7 @@
     {
       "path": "docs/screenshots/harvest-loot.png",
       "kind": "capture",
-      "sha256": "cb306aff54cb9c4bf835ff9565d19a703502010391e3b8c51ef64e3524c789bd",
+      "sha256": "6ba176ce4437a6f229f5ed163f6ac0dfe281fe58ca5a4bb5e4cc483ecc7dd3cd",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -213,7 +213,7 @@
     {
       "path": "docs/screenshots/marrow-and-broth.png",
       "kind": "capture",
-      "sha256": "e32bcc3cde53b9fe80c4f23ec560bfd77520b9d9198f4f9eec4ab9431c1feee8",
+      "sha256": "5b33c916b4a09ce6f669ff58aa277dba35047e7a0a948bfc422b80a0cb87f0da",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",

@@ -538,8 +538,9 @@ public final class CorpseGameTests {
         var before = level.getBlockState(wall);
         level.setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
         context.assertTrue(corpse.countdownHint(player) == null, "A wall in the way must hide the countdown");
+        level.setBlockAndUpdate(wall, Blocks.GLASS.defaultBlockState());
+        context.assertTrue(corpse.countdownHint(player) != null, "Glass must not hide the countdown");
         level.setBlockAndUpdate(wall, before);
-        context.assertTrue(corpse.countdownHint(player) != null, "Removing the wall must show the countdown");
         player.setYRot(player.getYRot() + 90.0F);
         player.setYHeadRot(player.getYRot());
         context.assertTrue(corpse.countdownHint(player) == null, "A player facing away must see no countdown");

@@ -43,12 +43,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 @SuppressWarnings("deprecation")
@@ -440,7 +442,8 @@ public final class CorpseEntity extends Entity {
         AABB area = player.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1.0);
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, eye, end, area, target -> target == this,
                 COUNTDOWN_REACH * COUNTDOWN_REACH);
-        if (hit == null) {
+        if (hit == null || level().clip(new ClipContext(eye, hit.getLocation(), ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, player)).getType() != HitResult.Type.MISS) {
             return null;
         }
         if (salted) {

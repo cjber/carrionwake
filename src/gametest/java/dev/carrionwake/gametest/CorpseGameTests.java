@@ -44,6 +44,9 @@ public final class CorpseGameTests {
         context.assertTrue(TestSupport.entitiesInside(context, interior, ItemEntity.class).isEmpty(),
                 "Death released loot before harvest");
         CorpseEntity restored = reload(context, corpse);
+        context.assertTrue(restored.appearance() instanceof Cow model
+                        && model.getId() == CorpseEntity.DISPLAY_ENTITY_ID,
+                "Cow corpse appearance must carry the display entity id");
         TestSupport.interact(restored, player, InteractionHand.MAIN_HAND);
         int beef = TestSupport.countInside(context, interior, Items.BEEF);
         context.assertTrue(beef > 0, "Harvested cow must release its beef after reload");

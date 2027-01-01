@@ -10,9 +10,9 @@ A Feral Mooshroom and a Feral Horse stand over a sheep they killed at the edge o
 
 Any animal leaves a body where it dies, including modded ones. Right-click it with an empty hand or any item but Grave Salt to collect the loot it would have dropped. Saddles, horse armour, carried items and experience still drop at death. Look at a body from within five blocks and the action bar shows the seconds left, and smoke rises from it in the last ten.
 
-![A pig corpse under the crosshair with the seconds before it rises shown above the hotbar](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/countdown-hint.png)
+![A pig corpse under the crosshair with smoke rising from it and the seconds before it rises shown above the hotbar](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/countdown-hint.png)
 
-Aiming at a pig corpse shows the seconds left before it rises.
+Aiming at a pig corpse shows the seconds left before it rises, and smoke rises from it in the last ten.
 
 ![Mutton and wool on the grass in front of a sheep corpse, with a Still Fresh advancement message](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/harvest-loot.png)
 
@@ -22,9 +22,9 @@ Harvesting three sheep corpses in time drops their wool and mutton and earns the
 
 A body left too long loses its loot and rises as a feral, named after its animal, so a cow becomes a Feral Cow. Ferals come in seven bodies (cattle, swine, sheep and goats, fowl, mounts, hounds and bears), and every species keeps its own look: a fox stays orange with black socks, a panda keeps its patches, a goat its horns and beard, and mushrooms rot on a mooshroom's back. They are faster than zombies, larger animals make tougher ones, and babies rise as small, quick ferals. On Peaceful the body decays and nothing rises.
 
-![A Feral Cow, Mooshroom, Pig, Sheep, Goat and Chicken closing on a fenced pen at sunset, past a cow they killed](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/ferals-farm.png)
+![A Feral Cow with a baby feral cow beside it, Mooshroom, Pig, Sheep, Goat and Chicken closing on a fenced pen at sunset, past a cow they killed](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/ferals-farm.png)
 
-A pack of farm ferals closes on a pen. Each keeps its animal's look: the mooshroom's rotting mushrooms, the goat's horns, the chicken's comb.
+A pack of farm ferals, including a small baby feral cow, closes on a pen. Each keeps its animal's look: the mooshroom's rotting mushrooms, the goat's horns, the chicken's comb.
 
 ![A Feral Horse, Donkey, Mule, Llama, Trader Llama and Camel trampling a wheat field past a downed horse](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/ferals-mounts.png)
 
@@ -36,7 +36,7 @@ Wolves, foxes, cats and rabbits rise as lean hounds, polar bears and pandas as b
 
 ![A Feral Cow and more ferals running over a hilltop at sunset, past a cow corpse on its back](https://raw.githubusercontent.com/cjber/carrionwake/main/docs/screenshots/feral-zombie.png)
 
-A Feral Cow leads a pack over a hilltop at sunset, past a cow corpse that has not risen yet.
+A Feral Cow and other ferals run over a hilltop at sunset, past a cow corpse that has not risen yet.
 
 ## Ferals hunt the herd
 

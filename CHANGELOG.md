@@ -33,6 +33,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - On Peaceful, the action bar shows how long until a corpse decays.
 - Using Grave Salt on a body that is already salted leaves it in place instead of collecting its loot.
 - A setting with text where a number belongs no longer stops the game from starting; defaults are used and the log names the file.
+- Killing an animal on Minecraft 26.4.1 no longer crashes the client when its corpse is drawn.
 
 ## [1.2.0] - 2026-12-17
 

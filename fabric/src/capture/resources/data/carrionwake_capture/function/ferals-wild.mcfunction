@@ -21,7 +21,7 @@ fill 143 64 286 156 64 295 snow[layers=1] replace air
 fill 144 64 306 156 64 314 snow[layers=1] replace air
 fill 137 64 291 141 64 294 snow[layers=1] replace air
 fill 141 64 307 145 64 310 snow[layers=1] replace air
-summon fox 139.6 64 301.0 {Rotation:[30f,0f],Tags:["prey"]}
+summon fox 139.6 64 301.0 {Rotation:[30f,0f],NoAI:1b,Tags:["prey"]}
 summon carrionwake:feral_zombie 139.2 64 297.4 {Species:"minecraft:wolf",NoAI:1b,Silent:1b,Rotation:[230f,0f],Tags:["hunter"],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.wolf"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",count:1}]}
 summon carrionwake:feral_zombie 141.2 64 299.2 {Species:"minecraft:fox",NoAI:1b,Silent:1b,Rotation:[250f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.fox"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",count:1}]}
 summon carrionwake:feral_zombie 141.6 64 302.4 {Species:"minecraft:cat",NoAI:1b,Silent:1b,Rotation:[280f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.cat"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",count:1}]}
@@ -29,5 +29,4 @@ summon carrionwake:feral_zombie 138.6 64 303.8 {Species:"minecraft:ocelot",NoAI:
 summon carrionwake:feral_zombie 142.6 64 298.6 {Species:"minecraft:rabbit",NoAI:1b,Silent:1b,Rotation:[240f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.rabbit"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",count:1}]}
 summon carrionwake:feral_zombie 136.4 64 299.0 {Species:"minecraft:polar_bear",NoAI:1b,Silent:1b,Rotation:[260f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.polar_bear"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",count:1}]}
 summon carrionwake:feral_zombie 136.2 64 302.8 {Species:"minecraft:panda",NoAI:1b,Silent:1b,Rotation:[285f,0f],CustomNameVisible:1b,CustomName:'{"translate":"entity.carrionwake.feral","with":[{"translate":"entity.minecraft.panda"}]}',ArmorItems:[{},{},{},{id:"minecraft:leather_helmet",count:1}]}
-execute as @e[tag=prey] run damage @s 100 minecraft:mob_attack by @e[tag=hunter,limit=1]
 tp @a 146.6 65.9 300.8 98 17

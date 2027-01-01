@@ -59,6 +59,8 @@ public final class CorpseEntity extends Entity {
             TagKey.create(Registries.ENTITY_TYPE, Ids.of("leaves_corpse"));
     public static final TagKey<EntityType<?>> NO_CORPSE =
             TagKey.create(Registries.ENTITY_TYPE, Ids.of("no_corpse"));
+    /** Non-zero entity ID for the display-only appearance model, matching vanilla spawners. */
+    public static final int DISPLAY_ENTITY_ID = -1;
     private static final double ADVANCEMENT_RADIUS_SQUARED = 16.0 * 16.0;
     private static final double COUNTDOWN_REACH = 5.0;
     private static final double GRAVITY = 0.04;
@@ -296,6 +298,7 @@ public final class CorpseEntity extends Entity {
             if (species != null && BuiltInRegistries.ENTITY_TYPE.getOptional(species)
                     .map(type -> type.create(level())).orElse(null) instanceof LivingEntity animal) {
             //?}
+                animal.setId(DISPLAY_ENTITY_ID);
                 CompoundTag model = lookCompound(look, "Model");
                 //? if >=1.21.11 {
                 /*animal.load(net.minecraft.world.level.storage.TagValueInput.create(

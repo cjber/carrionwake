@@ -61,6 +61,9 @@ public final class CaptureClient implements ClientModInitializer {
         NONE,
         /** Stop the world's ticks on a frame that shows a sculk soul, so the soul is in the picture. */
         SOUL,
+        /** Wait for terrain before starting the short-lived scene. */
+        PREY,
+        COUNTDOWN,
         /** Right-click every corpse in reach as the player would. */
         HARVEST,
         /**
@@ -82,18 +85,18 @@ public final class CaptureClient implements ClientModInitializer {
 
     private static final List<Shot> SHOTS = List.of(
             new Shot("feral-zombie", true, 100, Trigger.WALK, 0),
-            new Shot("feral-outbreak", false, 100, Trigger.NONE, 10),
+            new Shot("feral-outbreak", false, 100, Trigger.PREY, 50),
             new Shot("blighted-corpse", true, 60, Trigger.SOUL, 10),
             // Wait 24 seconds of the 30-second harvest window so the final warning smoke is visible.
-            new Shot("countdown-hint", true, 480, Trigger.NONE, 10),
+            new Shot("countdown-hint", true, 100, Trigger.COUNTDOWN, 480),
             new Shot("harvest-loot", true, 100, Trigger.HARVEST, 60),
             new Shot("grave-salt", true, 100, Trigger.NONE, 30),
             new Shot("burning-corpse", false, 140, Trigger.START, 14),
             new Shot("floating-corpse", false, 180, Trigger.NONE, 5),
             new Shot("config-in-use", false, 100, Trigger.NONE, 5),
-            new Shot("ferals-farm", true, 100, Trigger.NONE, 5),
-            new Shot("ferals-mounts", true, 100, Trigger.NONE, 5),
-            new Shot("ferals-wild", true, 100, Trigger.NONE, 5),
+            new Shot("ferals-farm", true, 100, Trigger.PREY, 50),
+            new Shot("ferals-mounts", true, 100, Trigger.PREY, 50),
+            new Shot("ferals-wild", true, 100, Trigger.PREY, 50),
             new Shot("marrow-and-broth", false, 100, Trigger.NONE, 5));
 
     private static boolean enabled;
@@ -200,7 +203,11 @@ public final class CaptureClient implements ClientModInitializer {
                 client.getTutorial().setStep(TutorialSteps.NONE);
                 // Minimal particles, if saved in the run's options, would drop every sculk soul.
                 client.options.particles().set(ParticleStatus.ALL);
-                client.options.fov().set(shot.trigger() == Trigger.WALK ? WALK_FOV : DEFAULT_FOV);
+                client.options.fov().set(switch (shot.trigger()) {
+                    case WALK -> WALK_FOV;
+                    case COUNTDOWN -> 42;
+                    default -> DEFAULT_FOV;
+                });
                 command(server, "tick unfreeze");
                 run(server, "reset");
                 run(server, shot.name());
@@ -213,6 +220,8 @@ public final class CaptureClient implements ClientModInitializer {
                 client.getToasts().clear();
                 client.gui.getChat().clearMessages(true);
                 switch (shot.trigger()) {
+                    case PREY -> run(server, "blight");
+                    case COUNTDOWN -> command(server, "kill @e[tag=first]");
                     case HARVEST -> harvest(server);
                     case START -> lootArmed = true;
                     case WALK -> {

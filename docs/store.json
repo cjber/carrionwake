@@ -42,7 +42,7 @@
     {
       "file": "docs/screenshots/countdown-hint.png",
       "title": "Seconds left",
-      "description": "Aiming at a pig corpse shows the seconds left before it rises.",
+      "description": "Aiming at a pig corpse shows the seconds left before it rises, and smoke rises from it in the last ten.",
       "featured": false
     },
     {
@@ -54,7 +54,7 @@
     {
       "file": "docs/screenshots/ferals-farm.png",
       "title": "Farm ferals",
-      "description": "A pack of farm ferals closes on a pen. Each keeps its animal's look: the mooshroom's rotting mushrooms, the goat's horns, the chicken's comb.",
+      "description": "A pack of farm ferals, including a small baby feral cow, closes on a pen. Each keeps its animal's look: the mooshroom's rotting mushrooms, the goat's horns, the chicken's comb.",
       "featured": false
     },
     {
@@ -72,7 +72,7 @@
     {
       "file": "docs/screenshots/feral-zombie.png",
       "title": "The pack rises",
-      "description": "A Feral Cow leads a pack over a hilltop at sunset, past a cow corpse that has not risen yet.",
+      "description": "A Feral Cow and other ferals run over a hilltop at sunset, past a cow corpse that has not risen yet.",
       "featured": false
     },
     {

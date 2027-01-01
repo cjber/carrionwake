@@ -27,7 +27,7 @@ cat > run/config/carrionwake.json <<'EOF'
   "fireCooksCorpses": true,
   "showCountdown": true,
   "feralsHuntAnimals": true,
-  "blightedSeconds": 20
+  "blightedSeconds": 10
 }
 EOF
 

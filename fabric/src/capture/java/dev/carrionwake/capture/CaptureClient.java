@@ -84,7 +84,8 @@ public final class CaptureClient implements ClientModInitializer {
             new Shot("feral-zombie", true, 100, Trigger.WALK, 0),
             new Shot("feral-outbreak", false, 100, Trigger.NONE, 10),
             new Shot("blighted-corpse", true, 60, Trigger.SOUL, 10),
-            new Shot("countdown-hint", true, 100, Trigger.NONE, 30),
+            // Wait 24 seconds of the 30-second harvest window so the final warning smoke is visible.
+            new Shot("countdown-hint", true, 480, Trigger.NONE, 10),
             new Shot("harvest-loot", true, 100, Trigger.HARVEST, 60),
             new Shot("grave-salt", true, 100, Trigger.NONE, 30),
             new Shot("burning-corpse", false, 140, Trigger.START, 14),
